@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thỏ ♡ 🐰 — Bot game Discord tiếng Việt: Ma Sói, Pet, Vườn, Câu Cá, Boss Thế Giới</title>
+<meta name="description" content="Thỏ ♡ — bot game Discord tiếng Việt: Ma Sói, nuôi Pet tiến hóa, trồng vườn, câu cá, Boss Thế Giới liên server, PvP, xổ số và kinh tế Xu Thỏ.">
+<style>
+  :root{
+    --bg:#191b1e; --bg2:#1e2023; --panel:#232529; --panel2:#2b2e33; --line:#3a3d42;
+    --text:#f2f3f5; --muted:#b5bac1; --pink:#ff9fb2; --pink2:#ff6b8a; --deep-pink:#e0447c;
+    --blurple:#5865f2; --blurple2:#4752c4; --green:#57f287; --gold:#fee75c;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg); color:var(--text); font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif; line-height:1.55}
+  a{color:var(--pink); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 20px}
+
+  /* ===== Nav ===== */
+  nav{position:sticky; top:0; z-index:10; background:rgba(25,27,30,.92); border-bottom:1px solid var(--line); backdrop-filter:blur(6px)}
+  .nav-in{display:flex; align-items:center; gap:14px; padding:12px 0}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:800; font-size:19px; color:var(--text)}
+  .brand:hover{text-decoration:none}
+  .brand .dot{font-size:24px}
+  .nav-links{margin-left:auto; display:flex; gap:20px; align-items:center; font-size:15px}
+  .nav-links a{color:var(--muted)}
+  .nav-links a:hover{color:var(--text); text-decoration:none}
+
+  /* ===== Buttons ===== */
+  .btn{display:inline-block; padding:13px 26px; border-radius:10px; font-weight:700; font-size:16px; border:0; cursor:pointer; transition:transform .08s ease, background .15s ease}
+  .btn:hover{text-decoration:none; transform:translateY(-1px)}
+  .btn-invite{background:var(--blurple); color:#fff}
+  .btn-invite:hover{background:var(--blurple2)}
+  .btn-ghost{background:var(--panel2); color:var(--text); border:1px solid var(--line)}
+  .btn-small{padding:9px 18px; font-size:14px}
+
+  /* ===== Hero ===== */
+  .hero{margin:28px 0 8px; background:linear-gradient(135deg,#2b2e33 0%,#33222b 55%,#3d2733 100%); border:1px solid var(--line); border-radius:22px; padding:44px 40px; display:flex; gap:36px; align-items:center}
+  .avatar{flex:0 0 auto; width:168px; height:168px; border-radius:50%; overflow:hidden; background:radial-gradient(circle at 50% 35%, #ffe3ec 0%, #ffc7d6 55%, #ff9fb2 100%); box-shadow:0 10px 34px rgba(255,107,138,.35); border:4px solid rgba(255,255,255,.25)}
+  .avatar img{width:100%; height:100%; display:block; object-fit:cover; border-radius:50%}
+  .hero h1{font-size:44px; line-height:1.15; letter-spacing:.2px}
+  .hero h1 .accent{color:var(--pink)}
+  .hero p.lead{color:var(--muted); font-size:18px; margin:14px 0 22px; max-width:640px}
+  .hero p.lead b{color:var(--text)}
+  .hero-btns{display:flex; gap:12px; flex-wrap:wrap}
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:22px}
+  .chip{background:rgba(0,0,0,.28); border:1px solid var(--line); color:var(--text); border-radius:999px; padding:5px 13px; font-size:13.5px}
+  .chip b{color:var(--gold)}
+
+  /* ===== Sections ===== */
+  section{padding:38px 0 6px}
+  h2{font-size:29px; margin-bottom:6px}
+  .sub{color:var(--muted); margin-bottom:22px}
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(235px,1fr)); gap:14px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px}
+  .card .ico{font-size:30px; margin-bottom:8px}
+  .card h3{font-size:18px; margin-bottom:5px}
+  .card p{color:var(--muted); font-size:14.5px}
+
+  .steps{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px}
+  .step{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px}
+  .step .n{display:inline-flex; width:30px; height:30px; border-radius:50%; background:var(--deep-pink); color:#fff; font-weight:800; align-items:center; justify-content:center; margin-bottom:10px}
+  .step h3{font-size:17px; margin-bottom:4px}
+  .step p{color:var(--muted); font-size:14.5px}
+  code.cmd{background:#1a1c1f; color:var(--pink); border:1px solid var(--line); border-radius:6px; padding:1px 7px; font-family:Consolas,"Courier New",monospace; font-size:14px; white-space:nowrap}
+
+  /* ===== Docs / commands ===== */
+  .searchbar{display:flex; gap:10px; align-items:center; margin-bottom:20px; flex-wrap:wrap}
+  .searchbar input{flex:1 1 260px; background:var(--panel); border:1px solid var(--line); border-radius:10px; color:var(--text); padding:12px 15px; font-size:15.5px; outline:none}
+  .searchbar input:focus{border-color:var(--pink2)}
+  .searchbar .count{color:var(--muted); font-size:14px}
+  .group{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; margin-bottom:14px}
+  .group h3{font-size:19px; margin-bottom:12px}
+  .group h3 .gcount{color:var(--muted); font-size:13.5px; font-weight:600}
+  ul.cmds{list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:7px 26px}
+  ul.cmds li{display:flex; gap:10px; align-items:baseline; padding:5px 0; border-bottom:1px dashed rgba(255,255,255,.05)}
+  ul.cmds li span{color:var(--muted); font-size:14.5px}
+  .note{background:#26241d; border:1px solid #4a4433; border-radius:var(--radius); padding:16px 20px; color:#e8e3cf; font-size:15px}
+  .note b{color:var(--gold)}
+
+  footer{margin-top:44px; border-top:1px solid var(--line); background:var(--bg2)}
+  .foot-in{padding:28px 0 34px; text-align:center; color:var(--muted); font-size:15px}
+  .foot-in .big{color:var(--text); font-weight:700; margin-bottom:8px}
+
+  @media (max-width:760px){
+    .hero{flex-direction:column; text-align:center; padding:32px 22px}
+    .avatar{width:132px; height:132px}
+    .hero h1{font-size:33px}
+    .hero-btns{justify-content:center}
+    .chips{justify-content:center}
+    ul.cmds{grid-template-columns:1fr}
+    .nav-links a:not(.btn){display:none}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="brand" href="#"><span class="dot">🐰</span> Thỏ ♡</a>
+    <div class="nav-links">
+      <a href="#tinh-nang">Tính năng</a>
+      <a href="#lenh">Danh sách lệnh</a>
+      <a class="btn btn-invite btn-small" href="https://discord.com/oauth2/authorize?client_id=891584482472255538" target="_blank" rel="noopener">➕ Mời bot</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- ===== HERO ===== -->
+  <header class="hero">
+    <div class="avatar">
+      <img src="data:image/webp;base64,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" alt="Thỏ ♡" width="168" height="168">
+    </div>
+    <div>
+      <h1>Thỏ ♡ <span class="accent">🐰</span></h1>
+      <p class="lead">Bot game Discord <b>tiếng Việt</b> do <b>Thỏ ♡</b> vận hành — chơi <b>Ma Sói</b>, nuôi <b>Pet tiến hóa</b>, trồng vườn, câu cá, cùng cả làng đánh <b>Boss Thế Giới liên server</b>, PvP leo rank, xổ số và cả một nền kinh tế <b>Xu Thỏ</b> dùng chung mọi server.</p>
+      <div class="hero-btns">
+        <a class="btn btn-invite" href="https://discord.com/oauth2/authorize?client_id=891584482472255538" target="_blank" rel="noopener">➕ Mời bot về server</a>
+        <a class="btn btn-ghost" href="#lenh">📖 Xem danh sách lệnh</a>
+      </div>
+      <div class="chips">
+        <span class="chip">🎮 <b>59</b> lệnh slash</span>
+        <span class="chip">🌐 Ví &amp; Boss <b>liên server</b></span>
+        <span class="chip">🐾 Pet tiến hóa theo cấp</span>
+        <span class="chip">🇻🇳 Tiếng Việt 100%</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== TÍNH NĂNG ===== -->
+  <section id="tinh-nang">
+    <h2>🎡 Tính năng nổi bật</h2>
+    <p class="sub">Một con bot — nguyên một làng game. Mọi hệ thống đều nối vào ví Xu Thỏ chung, chơi ở server nào cũng tiếp nối được.</p>
+    <div class="grid">
+      <div class="card"><div class="ico">🐺</div><h3>Ma Sói</h3><p>Mở phòng chờ bằng <code class="cmd">/masoi</code>, chia vai bí mật qua tin nhắn riêng, thảo luận &amp; vote treo cổ từng ngày.</p></div>
+      <div class="card"><div class="ico">🐾</div><h3>Pet &amp; Tiến Hóa</h3><p>Nhận nuôi pet thần thú, cho ăn, mặc trang bị, khảm ngọc. Pet lên cấp là <b>tiến hóa đổi dạng</b> và mạnh dần theo từng mốc 10 cấp.</p></div>
+      <div class="card"><div class="ico">🌱</div><h3>Vườn Cây</h3><p>Mua hạt giống, gieo trồng, tưới nước, bón phân, trừ sâu và thu hoạch ra Xu Thỏ + trái cho pet ăn — có cả trái đột biến &amp; khổng lồ.</p></div>
+      <div class="card"><div class="ico">🎣</div><h3>Câu Cá</h3><p>Mua mồi, thả cần, chờ cá cắn câu rồi kéo lên hiện hình cá. Cá xịn cho pet ăn là <b>tăng chỉ số vĩnh viễn</b>.</p></div>
+      <div class="card"><div class="ico">👹</div><h3>Boss Thế Giới</h3><p>Một con boss <b>chung cho mọi server</b> — cả làng cùng đánh trong 1 giờ, hạ boss mở tầng cao hơn, top sát thương &amp; kết liễu nhận thưởng lớn.</p></div>
+      <div class="card"><div class="ico">⚔️</div><h3>PvP &amp; Đấu Đội</h3><p>Đấu Rank PvP 1v1 bằng pet chính, leo rank từ Đồng tới Huyền Thoại; thêm đấu đội và thách đấu ca rô có đặt cược.</p></div>
+      <div class="card"><div class="ico">🏪</div><h3>Chợ Trời &amp; Lò Rèn</h3><p>Mua bán trang bị/ngọc với người chơi khác bằng Xu Thỏ; Lò Rèn để rã đồ, nâng cấp, chế tạo vũ khí và nâng balo.</p></div>
+      <div class="card"><div class="ico">💍</div><h3>Hẹn Hò &amp; Kết Hôn</h3><p>Tỏ tình, cầu hôn bằng nhẫn, panel cặp đôi, điểm tình cảm &amp; tình bạn — kèm 7 hành động ôm, hôn, xoa đầu… có GIF.</p></div>
+      <div class="card"><div class="ico">🎰</div><h3>Mini-game Cược Xu</h3><p>Chẵn lẻ, tài xỉu, slot, vòng quay, oẳn tù xì, xì dách, đua thỏ và cả Plants vs Zombies thủ nhà 5 màn.</p></div>
+      <div class="card"><div class="ico">🎫</div><h3>Vé Số &amp; Xổ Số</h3><p>Mua vé số Xu Thỏ, quay số <b>18:30 mỗi ngày</b>, trúng nhận ×80. Thêm lì xì cho cả kênh giành nhau mỗi dịp vui.</p></div>
+    </div>
+  </section>
+
+  <!-- ===== BẮT ĐẦU NHANH ===== -->
+  <section id="bat-dau">
+    <h2>🚀 Bắt đầu trong 30 giây</h2>
+    <p class="sub">Mời bot về server rồi làm 3 bước này là vào làng được ngay.</p>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><h3>Nhận xu mỗi ngày</h3><p>Gõ <code class="cmd">/diemdanh</code> để điểm danh nhận Xu Thỏ, xem ví bằng <code class="cmd">/xu</code>.</p></div>
+      <div class="step"><span class="n">2</span><h3>Nhận nuôi pet</h3><p>Gõ <code class="cmd">/pet</code> chọn loài, ấp trứng và bắt đầu nuôi — pet là bạn đồng hành trong PvP, đi ải và đánh Boss.</p></div>
+      <div class="step"><span class="n">3</span><h3>Khám phá làng</h3><p>Trồng vườn ở <code class="cmd">/vuon</code>, câu cá ở <code class="cmd">/cauca</code>, mở phòng <code class="cmd">/masoi</code> rủ bạn bè — và <code class="cmd">/help</code> khi cần tra lệnh.</p></div>
+    </div>
+  </section>
+
+  <!-- ===== DANH SÁCH LỆNH (DOCS) ===== -->
+  <section id="lenh">
+    <h2>📖 Danh sách lệnh</h2>
+    <p class="sub">Toàn bộ <b>59 lệnh slash</b> đang chạy thật của bot, chia nhóm giống hệt lệnh <code class="cmd">/help</code> trong Discord. Gõ <b>/</b> trong kênh rồi chọn lệnh, hoặc tra nhanh tại đây:</p>
+    <div class="searchbar">
+      <input id="q" type="search" placeholder="🔎 Tìm lệnh… ví dụ: pet, vuon, boss" aria-label="Tìm lệnh">
+      <span class="count" id="count"></span>
+    </div>
+
+    <div class="group" data-group>
+      <h3>🐰 Ví Xu &amp; May Mắn <span class="gcount">· 9 lệnh</span></h3>
+      <ul class="cmds">
+        <li><code class="cmd">/xu</code><span>Xem ví Xu Thỏ của bạn (ví chung mọi server)</span></li>
+        <li><code class="cmd">/diemdanh</code><span>Điểm danh mỗi ngày nhận Xu Thỏ 🎁</span></li>
+        <li><code class="cmd">/bxh</code><span>Bảng xếp hạng Xu Thỏ toàn hệ thống — ai giàu nhất 🏆</span></li>
+        <li><code class="cmd">/caunguyen</code><span>Cầu nguyện nhận may mắn 🍀 (3 tiếng 1 lần, cho mình hoặc cho bạn)</span></li>
+        <li><code class="cmd">/nguyenrua</code><span>Nguyền rủa trừ may mắn 😈 (5 tiếng 1 lần)</span></li>
+        <li><code class="cmd">/pizza</code><span>Ăn pizza 🍕: +1 🍀 + xu 10–100, tối đa 10 lần/ngày — hoặc tặng @người khác ăn</span></li>
+        <li><code class="cmd">/trasua</code><span>Uống trà sữa 🧋: +1 🍀 + xu 10–100, tối đa 10 lần/ngày</span></li>
+        <li><code class="cmd">/comtam</code><span>Ăn cơm tấm 🍛: +1 🍀 + xu 10–100, tối đa 10 lần/ngày</span></li>
+        <li><code class="cmd">/giat</code><span>Giật Xu Thỏ từ người chơi khác 🥷 — hụt là bị phạt!</span></li>
+      </ul>
+    </div>
+
+    <div class="group" data-group>
+      <h3>🐾 Pet &amp; Vườn <span class="gcount">· 6 lệnh</span></h3>
+      <ul class="cmds">
+        <li><code class="cmd">/pet</code><span>Xem / nhận nuôi pet thần thú 🐾 (loài Boss tốn 2.000.000 Xu Thỏ, loài thường miễn phí)</span></li>
+        <li><code class="cmd">/vuon</code><span>Vườn cây 🌱: gieo hạt, tưới nước, bón phân, trừ sâu, thu hoạch ra xu + trái</span></li>
+        <li><code class="cmd">/hatgiong</code><span>Cửa Hàng Hạt Giống 🌰 — hạn mức riêng mỗi người, làm mới 10 phút · hạt Bí Ẩn kho chung toàn cầu</span></li>
+        <li><code class="cmd">/cauca</code><span>Câu cá 🎣 — mua mồi, thả cần, câu cá về cho pet ăn (cá xịn tăng chỉ số vĩnh viễn)</span></li>
+        <li><code class="cmd">/hoso</code><span>Xem hồ sơ nhân vật 🪪 — thẻ hình gọn đẹp + trạng thái tình cảm 💔/💕/💍</span></li>
+        <li><code class="cmd">/thongbao</code><span>Bật/tắt thông báo DM khi cây khát/sâu, pet đói/buồn 🔔</span></li>
+      </ul>
+    </div>
+
+    <div class="group" data-group>
+      <h3>🏪 Chợ &amp; Lò Rèn <span class="gcount">· 5 lệnh</span></h3>
+      <ul class="cmds">
+        <li><code class="cmd">/inv</code><span>Xem túi đồ 🎒 — trang bị, ngọc, trái cây kèm mã vật phẩm</span></li>
+        <li><code class="cmd">/cho</code><span>Chợ Trời 🏪 — mua bán trang bị/ngọc với người chơi khác bằng Xu Thỏ</span></li>
+        <li><code class="cmd">/loren</code><span>Lò Rèn 🔨 — rã đồ lấy mảnh, nâng cấp trang bị/ngọc, chế tạo vũ khí, nâng balo</span></li>
+        <li><code class="cmd">/traodoi</code><span>Trao đổi vật phẩm theo mã cho người chơi khác trong server 🎁</span></li>
+        <li><code class="cmd">/give</code><span>Tặng xu / vật phẩm / trái cây / mảnh cho người chơi khác — chuyển ngay 🎁</span></li>
+      </ul>
+    </div>
+
+    <div class="group" data-group>
+      <h3>🎲 Mini-game &amp; Cờ Bạc <span class="gcount">· 12 lệnh</span></h3>
+      <ul class="cmds">
+        <li><code class="cmd">/keobuabao</code><span>Kéo búa bao với bot ✊✋✌️</span></li>
+        <li><code class="cmd">/treoco</code><span>Mở game treo cổ đoán chữ cho cả kênh 🪢</span></li>
+        <li><code class="cmd">/doanso</code><span>Mở game đoán số 1–100 cho cả kênh 🔢</span></li>
+        <li><code class="cmd">/dovui</code><span>Câu đố vui ❓ — nhanh tay đúng đáp án ăn Xu Thỏ</span></li>
+        <li><code class="cmd">/noitu</code><span>Mở game nối từ tiếng Việt cho cả kênh 🔤</span></li>
+        <li><code class="cmd">/ketthuc</code><span>Kết thúc game nối từ / đoán số đang chạy ở kênh này</span></li>
+        <li><code class="cmd">/bocuoc</code><span>Bỏ cuộc / dọn mọi ván game đang mở của bạn 🏳️ (PvZ, xì dách, ca rô…)</span></li>
+        <li><code class="cmd">/veso</code><span>Mua vé số 🎫 — quay 18:30 mỗi ngày, trúng ×80</span></li>
+        <li><code class="cmd">/xoso</code><span>Xem vé số của bạn + kết quả xổ số kỳ gần nhất 🎱</span></li>
+        <li><code class="cmd">/xidach</code><span>Chơi xì dách đấu nhà cái, đặt cược Xu Thỏ 🃏</span></li>
+        <li><code class="cmd">/lixi</code><span>Phát lì xì Xu Thỏ cho cả kênh giành nhau 🧧</span></li>
+        <li><code class="cmd">/duatho</code><span>Đua thỏ đặt cược 🏁 — thỏ của bạn về nhất nhận ×4</span></li>
+      </ul>
+    </div>
+
+    <div class="group" data-group>
+      <h3>🎰 Mini-game Cược Nhanh <span class="gcount">· 6 lệnh</span></h3>
+      <ul class="cmds">
+        <li><code class="cmd">/chanle</code><span>Chẵn lẻ 🎲 — đoán tổng 2 xúc xắc chẵn/lẻ, thắng nhận ×2 tiền cược</span></li>
+        <li><code class="cmd">/taixiu</code><span>Tài xỉu 🎲 — 3 xúc xắc thắng ×2 · ra bão (3 mặt giống nhau) nhà cái ăn cả 2 cửa</span></li>
+        <li><code class="cmd">/slot</code><span>Slot 3 ô 🎰 — 3 💎 ăn ×20, đúng 2 ô giống nhau ăn ×2</span></li>
+        <li><code class="cmd">/vongquay</code><span>Vòng quay may mắn 🎡 — quay trúng ô ×0 tới ×4 tiền cược</span></li>
+        <li><code class="cmd">/ott</code><span>Oẳn tù xì ăn xu cược ✊ — thắng ×2, chuỗi thắng liên tiếp tới ×3</span></li>
+        <li><code class="cmd">/pvz</code><span>Plants vs Zombies 🌻 — thủ nhà 5 màn × 10 đợt zombie, màn càng cao thưởng càng to</span></li>
+      </ul>
+    </div>
+
+    <div class="group" data-group>
+      <h3>💍 Tạp Hóa &amp; Hôn Nhân <span class="gcount">· 6 lệnh</span></h3>
+      <ul class="cmds">
+        <li><code class="cmd">/taphoa</code><span>Cửa hàng tạp hóa 🏪 — mua nhẫn 💍, nhà 🏠, xe 🚗 và hình nền cho /hoso bằng Xu Thỏ</span></li>
+        <li><code class="cmd">/henho</code><span>Tỏ tình hẹn hò 💕 — phí 88.888 xu, chỉ trừ khi đối phương đồng ý</span></li>
+        <li><code class="cmd">/cuoi</code><span>Cầu hôn bằng nhẫn 💍 / xem thông tin hôn nhân</span></li>
+        <li><code class="cmd">/nen-rieng</code><span>Tải hình nền /hoso riêng của bạn 🖼️ — phí 500.000 xu/lần, ảnh ≤ 8MB</span></li>
+        <li><code class="cmd">/couple</code><span>Panel cặp đôi 💑 — ngày cưới, số ngày bên nhau &amp; 💌 lời nhắn yêu thương chung</span></li>
+        <li><code class="cmd">/tinhban</code><span>Xem 💙 điểm + danh hiệu tình bạn với 1 người bạn</span></li>
+      </ul>
+    </div>
+
+    <div class="group" data-group>
+      <h3>💑 Hành Động Cặp Đôi &amp; Bạn Bè <span class="gcount">· 7 lệnh</span></h3>
+      <ul class="cmds">
+        <li><code class="cmd">/om</code><span>Ôm người yêu/vợ chồng 🤗 — cộng xu + EXP pet (lên bạn bè: +💙 tình bạn)</span></li>
+        <li><code class="cmd">/hon</code><span>Hôn người yêu/vợ chồng 💋 — cộng xu + EXP pet theo trần tương tác hôm nay</span></li>
+        <li><code class="cmd">/xoadau</code><span>Xoa đầu người yêu/vợ chồng 🖐️ — tăng 💗 tình cảm</span></li>
+        <li><code class="cmd">/danhdit</code><span>Đánh đít yêu 🍑 — tinh nghịch, tăng 💗 tình cảm (lên bạn bè bị trừ 1 điểm tình bạn)</span></li>
+        <li><code class="cmd">/lamang</code><span>La mắng yêu 💢 — mắng kiểu tsundere, vẫn tăng 💗 tình cảm</span></li>
+        <li><code class="cmd">/cuddle</code><span>Ôm ấp người yêu/vợ chồng đi ngủ 🌙 — tăng 💗 tình cảm</span></li>
+        <li><code class="cmd">/together</code><span>Khoảnh khắc hạnh phúc bên người yêu/vợ chồng 💞 — tăng 💗 tình cảm</span></li>
+      </ul>
+    </div>
+
+    <div class="group" data-group>
+      <h3>🎯 Game Bàn &amp; Đối Kháng <span class="gcount">· 5 lệnh</span></h3>
+      <ul class="cmds">
+        <li><code class="cmd">/caro</code><span>Cờ ca rô bàn 5x7, ăn 4 liên tiếp ⚔️ — thách đấu bạn bè hoặc đấu bot có đặt cược</span></li>
+        <li><code class="cmd">/pvp</code><span>Đấu Rank PvP 🏆 — tìm trận 1v1 bằng pet, leo bậc rank</span></li>
+        <li><code class="cmd">/rank</code><span>Xem Rank PvP của bạn + TOP 10 Rank PvP toàn hệ thống 🏆</span></li>
+        <li><code class="cmd">/boss</code><span>Boss Thế Giới 👹 LIÊN SERVER — triệu hồi / hẹn giờ (chỉ Chủ bot)</span></li>
+        <li><code class="cmd">/danhboss</code><span>Đánh Boss Thế Giới liên server ⚔️ — theo ATK pet chính, đánh ở server nào cũng được</span></li>
+      </ul>
+    </div>
+
+    <div class="group" data-group>
+      <h3>🐺 Ma Sói <span class="gcount">· 1 lệnh</span></h3>
+      <ul class="cmds">
+        <li><code class="cmd">/masoi</code><span>Mở phòng chờ Ma Sói 🐺</span></li>
+      </ul>
+    </div>
+
+    <div class="group" data-group>
+      <h3>🛠️ Quản Trị Server <span class="gcount">· 1 lệnh</span></h3>
+      <ul class="cmds">
+        <li><code class="cmd">/phatxu-cai-dat</code><span>Cài phát Xu Thỏ tự động 10:00 &amp; 20:00 mỗi ngày + tin đăng ký role bằng reaction 🎁 (chỉ quản trị viên)</span></li>
+      </ul>
+    </div>
+
+    <div class="group" data-group>
+      <h3>📖 Trợ Giúp <span class="gcount">· 1 lệnh</span></h3>
+      <ul class="cmds">
+        <li><code class="cmd">/help</code><span>Xem danh sách tất cả lệnh của Thỏ ♡ ngay trong Discord 📖</span></li>
+      </ul>
+    </div>
+
+    <div class="note">💡 <b>Mẹo:</b> nhiều lệnh ở trên cũng gõ được bằng chữ với tiền tố <b>!</b> ngay trong kênh (ví dụ <code class="cmd">!pet</code>, <code class="cmd">!xu</code>, <code class="cmd">!vuon</code>) — kết quả y hệt bản lệnh slash.</div>
+  </section>
+
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="wrap foot-in">
+    <div class="big">Thỏ ♡ — làm bằng ❤️ tại Việt Nam</div>
+    <div>🐰 Thỏ ♡ cảm ơn bạn đã ghé làng chơi!</div>
+    <div style="margin-top:14px">
+      <a class="btn btn-invite btn-small" href="https://discord.com/oauth2/authorize?client_id=891584482472255538" target="_blank" rel="noopener">➕ Mời bot về server</a>
+    </div>
+    <div style="margin-top:14px; font-size:14px">
+      <a href="terms.html">Điều khoản dịch vụ</a> · <a href="privacy.html">Chính sách bảo mật</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    var q = document.getElementById('q');
+    var count = document.getElementById('count');
+    var groups = Array.prototype.slice.call(document.querySelectorAll('[data-group]'));
+    var total = document.querySelectorAll('ul.cmds li').length;
+    function update(shown){
+      count.textContent = 'Đang hiện ' + shown + ' / ' + total + ' lệnh';
+    }
+    update(total);
+    if(!q) return;
+    q.addEventListener('input', function(){
+      var kw = q.value.trim().toLowerCase().replace(/^\//,'');
+      var shown = 0;
+      groups.forEach(function(g){
+        var any = false;
+        g.querySelectorAll('ul.cmds li').forEach(function(li){
+          var hit = !kw || li.textContent.toLowerCase().indexOf(kw) !== -1;
+          li.style.display = hit ? '' : 'none';
+          if(hit){ any = true; shown++; }
+        });
+        g.style.display = any ? '' : 'none';
+      });
+      update(shown);
+    });
+  })();
+</script>
+</body>
+</html>
