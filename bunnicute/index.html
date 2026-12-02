@@ -191,7 +191,7 @@ function apply(p,l){const kind=B.kind,r=B.size/100,S=B.str/100,asp=cv.width/cv.h
   if(!kinds()){data[i]=Math.max(-.098,Math.min(.098,data[i]));data[i+1]=Math.max(-.098,Math.min(.098,data[i+1]))}}}
 function loop(){if(!down)return;apply(cur,last);last={...cur};draw();requestAnimationFrame(loop)}
 function pmode(){return tab=='rm'?'rm':tab=='face'&&fsub=='acne'?'heal':tab=='liq'?'brush':null}
-cv.onpointerdown=e=>{if(!has)return;const m=pmode();if(!m)return;cv.setPointerCapture(e.pointerId);const p=pos(e);
+cv.onpointerdown=e=>{if(!has||e.button===2||e.button===1)return;const m=pmode();if(!m)return;cv.setPointerCapture(e.pointerId);const p=pos(e);
  if(m=='heal'){healAt(p);return}
  if(m=='rm'){if(rmMode=='pick'){doPick(p);return}down=true;cur=p;rmPaint(p);draw();return}
  hist.push(data.slice());hk.push('d');if(hist.length>30){hist.shift();hk.shift()}redo=[];down=true;cur=p;last={...p};loop()};
@@ -322,5 +322,10 @@ $('#empty').onclick=()=>$('#f').click();
 ['dragover','dragleave','drop'].forEach(ev=>vw.addEventListener(ev,e=>{e.preventDefault();if(!has)$('#empty').classList.toggle('hov',ev==='dragover')}));
 vw.addEventListener('drop',e=>{if(has)return;const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f&&f.type.indexOf('image/')===0){const dt=new DataTransfer();dt.items.add(f);const inp=$('#f');inp.files=dt.files;inp.dispatchEvent(new Event('change'))}});
 vw.addEventListener('wheel',e=>{if(!has)return;e.preventDefault();zoom=Math.max(.3,Math.min(6,zoom*(e.deltaY<0?1.12:0.89)));fit()},{passive:false});
+let pan=null;
+vw.addEventListener('contextmenu',e=>e.preventDefault());
+vw.addEventListener('pointerdown',e=>{if(e.button!==2&&e.button!==1)return;pan={x:e.clientX,y:e.clientY,l:vw.scrollLeft,t:vw.scrollTop};try{vw.setPointerCapture(e.pointerId)}catch(err){}e.preventDefault()});
+vw.addEventListener('pointermove',e=>{if(!pan)return;vw.scrollLeft=pan.l-(e.clientX-pan.x);vw.scrollTop=pan.t-(e.clientY-pan.y)});
+vw.addEventListener('pointerup',()=>pan=null);vw.addEventListener('pointercancel',()=>pan=null);
 try{segInit().then(()=>fmInit())}catch(e){}
 </script></body></html>
