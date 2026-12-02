@@ -364,12 +364,12 @@ async function bodyDetect(){const ok=await poseInit();if(!ok||!poseSS||!srcC)ret
 function bodyRecompute(){if(brq)return;brq=true;requestAnimationFrame(()=>{brq=false;bodyD.fill(0);
  if(POSE){const gx=i=>POSE[i].x*G,gy=i=>(1-POSE[i].y)*G;
   const bfld=(cx,cy,rx,ry,mode,amt)=>{if(!amt)return;const x0=Math.max(0,Math.floor(cx-rx)),x1=Math.min(G-1,Math.ceil(cx+rx)),y0=Math.max(0,Math.floor(cy-ry)),y1=Math.min(G-1,Math.ceil(cy+ry));for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const nx=(x-cx)/rx,ny=(y-cy)/ry,q=nx*nx+ny*ny;if(q>=1)continue;let f=Math.cos(q*Math.PI*.5);f*=f;const i=(y*G+x)*3;
-   if(mode=='pinch'){bodyD[i]+=(x-cx)*amt*f;bodyD[i+1]+=(y-cy)*amt*f}else if(mode=='bloat'){bodyD[i]-=(x-cx)*amt*f;bodyD[i+1]-=(y-cy)*amt*f}else if(mode=='xpinch'){bodyD[i]+=(x-cx)*amt*f}}};
+   if(mode=='pinch'){bodyD[i]+=nx*amt*f;bodyD[i+1]+=ny*amt*f}else if(mode=='bloat'){bodyD[i]-=nx*amt*f;bodyD[i+1]-=ny*amt*f}else if(mode=='xpinch'){bodyD[i]+=nx*amt*f}}};
   const shX=(gx(11)+gx(12))/2,shY=(gy(11)+gy(12))/2,hpX=(gx(23)+gx(24))/2,hpY=(gy(23)+gy(24))/2;
   const shW=Math.max(10,Math.hypot(gx(11)-gx(12),gy(11)-gy(12))),hpW=Math.max(10,Math.hypot(gx(23)-gx(24),gy(23)-gy(24))),torso=Math.max(10,Math.abs(shY-hpY));
-  if(BD.bust)bfld(shX,shY-torso*.3,shW*.6,torso*.36,'bloat',BD.bust/100*.5);
-  if(BD.waist)bfld(hpX,hpY+torso*.34,hpW*.8,torso*.3,'xpinch',BD.waist/100*.55);
-  if(BD.hips)bfld(hpX,hpY,hpW*.9,torso*.32,'xpinch',-BD.hips/100*.45);
+  if(BD.bust)bfld(shX,shY-torso*.3,shW*.6,torso*.36,'bloat',BD.bust/100*.06);
+  if(BD.waist)bfld(hpX,hpY+torso*.34,hpW*.8,torso*.3,'xpinch',BD.waist/100*.05);
+  if(BD.hips)bfld(hpX,hpY,hpW*.9,torso*.32,'xpinch',-BD.hips/100*.05);
   if(BD.width){const ankVisW=Math.min(POSE[27].visibility||0,POSE[28].visibility||0),botY=ankVisW>.4?(gy(27)+gy(28))/2:G*.04,topY=Math.min(G-1,shY+torso*.18),s=BD.width/100*.3,span=Math.max(20,topY-botY);
    for(let y=Math.max(0,Math.floor(botY));y<=Math.ceil(topY);y++){const ty=(y-hpY)/Math.max(1,shY-hpY),ax=hpX+(shX-hpX)*Math.max(0,Math.min(1,ty)),f=Math.min(1,Math.min((y-botY)/span,(topY-y)/span)/.1);if(f<=0)continue;const kk=s*f/G;for(let x=0;x<G;x++)bodyD[(y*G+x)*3]-=(x-ax)*kk}}
   if(BD.legs){const ankVis=Math.min(POSE[27].visibility||0,POSE[28].visibility||0),ankY=ankVis>.4?(gy(27)+gy(28))/2:G*.04,smax=BD.legs/100*.095,span=Math.max(24,hpY-ankY),yTop=Math.min(G-1,Math.ceil(hpY));
@@ -379,19 +379,19 @@ function bodyRecompute(){if(brq)return;brq=true;requestAnimationFrame(()=>{brq=f
 function faceRecompute(){if(frq)return;frq=true;requestAnimationFrame(()=>{frq=false;faceD.fill(0);
  if(LM){const gx=i=>LM[i].x*G,gy=i=>(1-LM[i].y)*G,dG=(i,j)=>Math.hypot((LM[i].x-LM[j].x)*G,(LM[i].y-LM[j].y)*G),fw=dG(234,454),ew=dG(33,133);
   const fld=(cx,cy,rx,ry,mode,amt)=>{if(!amt)return;const x0=Math.max(0,Math.floor(cx-rx)),x1=Math.min(G-1,Math.ceil(cx+rx)),y0=Math.max(0,Math.floor(cy-ry)),y1=Math.min(G-1,Math.ceil(cy+ry));for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const nx=(x-cx)/rx,ny=(y-cy)/ry,q=nx*nx+ny*ny;if(q>=1)continue;let f=Math.cos(q*Math.PI*.5);f*=f;const i=(y*G+x)*3;
-   if(mode=='pinch'){faceD[i]+=(x-cx)*amt*f;faceD[i+1]+=(y-cy)*amt*f}else if(mode=='bloat'){faceD[i]-=(x-cx)*amt*f;faceD[i+1]-=(y-cy)*amt*f}else if(mode=='xpinch'){faceD[i]+=(x-cx)*amt*f}else if(mode=='shifty'){faceD[i+1]+=amt*f}}};
+   if(mode=='pinch'){faceD[i]+=nx*amt*f;faceD[i+1]+=ny*amt*f}else if(mode=='bloat'){faceD[i]-=nx*amt*f;faceD[i+1]-=ny*amt*f}else if(mode=='xpinch'){faceD[i]+=nx*amt*f}else if(mode=='shifty'){faceD[i+1]+=amt*f}}};
   const eL=[(gx(33)+gx(133))/2,(gy(159)+gy(145))/2],eR=[(gx(362)+gx(263))/2,(gy(386)+gy(374))/2],bm=v=>v>0?'bloat':'pinch',av=v=>Math.abs(v)/100;
-  if(F.slim){const a=F.slim/100*.45;fld(gx(234),gy(234),fw*.32,fw*.5,'xpinch',a);fld(gx(454),gy(454),fw*.32,fw*.5,'xpinch',a);fld(gx(152),gy(152),fw*.3,fw*.3,'xpinch',a*.5)}
-  if(F.head)fld((gx(10)+gx(152))/2,(gy(10)+gy(152))/2,fw*.78,fw*.98,bm(F.head),av(F.head)*.35);
-  if(F.hair)fld(gx(10),gy(10)+fw*.05,fw*.55,fw*.18,'shifty',F.hair/100*G*.02);
-  if(F.eye){fld(eL[0],eL[1],ew*.95,ew*.95,bm(F.eye),av(F.eye)*.5);fld(eR[0],eR[1],ew*.95,ew*.95,bm(F.eye),av(F.eye)*.5)}
-  if(F.pupil){fld(eL[0],eL[1],ew*.42,ew*.42,bm(F.pupil),av(F.pupil)*.6);fld(eR[0],eR[1],ew*.42,ew*.42,bm(F.pupil),av(F.pupil)*.6)}
-  if(F.eshape){fld(eL[0],eL[1],ew*1.05,ew*.5,'xpinch',-F.eshape/100*.4);fld(eR[0],eR[1],ew*1.05,ew*.5,'xpinch',-F.eshape/100*.4)}
-  if(F.nose)fld(gx(1),gy(1),ew*.95,ew*.95,bm(F.nose),av(F.nose)*.45);
-  if(F.nwidth)fld(gx(1),gy(1),ew*.95,ew*.7,'xpinch',F.nwidth/100*.5);
-  if(F.nbridge)fld(gx(168),gy(168),ew*.5,ew*.95,'xpinch',F.nbridge/100*.45);
-  if(F.nroot)fld(gx(168),gy(168)+ew*.35,ew*.42,ew*.5,'xpinch',F.nroot/100*.4);
-  if(F.lip){const lw=dG(61,291);fld((gx(13)+gx(14))/2,(gy(13)+gy(14))/2,lw*.62,lw*.34,bm(F.lip),av(F.lip)*.5)}
+  if(F.slim){const a=F.slim/100*.03;fld(gx(234),gy(234),fw*.32,fw*.5,'xpinch',a);fld(gx(454),gy(454),fw*.32,fw*.5,'xpinch',a);fld(gx(152),gy(152),fw*.3,fw*.3,'xpinch',a*.5)}
+  if(F.head)fld((gx(10)+gx(152))/2,(gy(10)+gy(152))/2,fw*.78,fw*.98,bm(F.head),av(F.head)*.04);
+  if(F.hair)fld(gx(10),gy(10)+fw*.05,fw*.55,fw*.18,'shifty',F.hair/100*.03);
+  if(F.eye){fld(eL[0],eL[1],ew*.95,ew*.95,bm(F.eye),av(F.eye)*.035);fld(eR[0],eR[1],ew*.95,ew*.95,bm(F.eye),av(F.eye)*.035)}
+  if(F.pupil){fld(eL[0],eL[1],ew*.42,ew*.42,bm(F.pupil),av(F.pupil)*.02);fld(eR[0],eR[1],ew*.42,ew*.42,bm(F.pupil),av(F.pupil)*.02)}
+  if(F.eshape){fld(eL[0],eL[1],ew*1.05,ew*.5,'xpinch',-F.eshape/100*.025);fld(eR[0],eR[1],ew*1.05,ew*.5,'xpinch',-F.eshape/100*.025)}
+  if(F.nose)fld(gx(1),gy(1),ew*.95,ew*.95,bm(F.nose),av(F.nose)*.03);
+  if(F.nwidth)fld(gx(1),gy(1),ew*.95,ew*.7,'xpinch',F.nwidth/100*.03);
+  if(F.nbridge)fld(gx(168),gy(168),ew*.5,ew*.95,'xpinch',F.nbridge/100*.025);
+  if(F.nroot)fld(gx(168),gy(168)+ew*.35,ew*.42,ew*.5,'xpinch',F.nroot/100*.02);
+  if(F.lip){const lw=dG(61,291);fld((gx(13)+gx(14))/2,(gy(13)+gy(14))/2,lw*.62,lw*.34,bm(F.lip),av(F.lip)*.03)}
   for(let i=0;i<G*G*3;i++)faceD[i]=Math.max(-.09,Math.min(.09,faceD[i]))}
  draw()})}
 function uploadImage(){gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,srcC);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)}
