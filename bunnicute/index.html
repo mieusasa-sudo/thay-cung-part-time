@@ -64,6 +64,10 @@ canvas{display:block;outline:2px solid var(--ac);touch-action:none;background:va
 .ctss button{flex:1;background:var(--bg);border:1.5px solid var(--bd);border-radius:12px;padding:7px 2px 6px;font-size:11px;color:var(--mut)}
 .ctss button.on{border-color:var(--ac);color:var(--ac);font-weight:700}
 .ctss svg{display:block;margin:0 auto 4px}
+.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.looks button{background:var(--bg);border:1.5px solid var(--bd);border-radius:12px;padding:6px;font-size:12px;color:var(--tx)}
+.looks button.on{border-color:var(--ac);color:var(--ac);font-weight:700}
+.lth{display:block;height:44px;border-radius:8px;margin-bottom:5px}
 @media(max-width:820px){#main{flex-direction:column}#st{order:1}#rail{order:2;width:auto;flex-direction:row;overflow-x:auto;border:0;border-top:1px solid var(--bd)}#panel{order:3;width:auto;max-height:34vh}.tabs span:last-child,#strip .note,.web{display:none}#strip{height:76px}}
 </style></head><body>
 <header><span class="logo">BunniCute</span><span class="web">WEB</span><div class="tabs"><span class="on">Chỉnh ảnh</span><span>Chỉnh video</span></div><span>Tài khoản</span><button class="exp" id="ex">⭳ Xuất ảnh</button></header>
@@ -93,14 +97,17 @@ const TABS={face:['☺','Mặt','Face Editor','Fine-tune — chỉnh từng nét
 let tab='liq',seg=0,opt=0,zoom=1,redo=[],hist=[],has=false,orig=0,down=false,last=null,cur=null,ck=false,R=[],autoOn=false,autoReady=false,srcC=null,W=0,H=0,fsub='pre',LM=null,rgPending=false,rmDirty=false,rmPx=null,healSize=16,rmMode='paint',rmSize=10,rmTol=26,faceBusy=false;
 const G=512,data=new Float32Array(G*G*3),u8=new Uint8Array(G*G*4),auto=new Float32Array(G*G);
 const faceD=new Float32Array(G*G*3),F={head:0,slim:0,hair:0,eye:0,pupil:0,eshape:0,nose:0,nwidth:0,nbridge:0,nroot:0,lip:0},phist=[],hk=[];
-const MKC={mkB:'#f76d8a',mkBr:'#3a2a24',mkEy:'#14100f',mkS:'#8a5a3b',mkL:'#d92344',mkC:'#8a6a52'};
+const MKC={mkB:'#f76d8a',mkBr:'#3a2a24',mkEy:'#14100f',mkS:'#8a5a3b',mkL:'#d92344',mkC:'#8a6a52',mkMs:'#0d0b0c'};
+const MSSTYLES=[['Tự nhiên',1],['Doll · búp bê',1.15],['Cat eye · mắt mèo',1.1],['Wispy · sợi mảnh',.95],['Volume · dày đậm',1.4]];let msStyle=0,lookSel=-1;
+const LOOKS=[['None',null,'linear-gradient(135deg,#e8e8ec,#c9c9d4)'],['Healthy',{P:{sm:.35,ev:.3,sh:.05,mkB:.35,tw:.25,eb:.3}},'linear-gradient(135deg,#ffd9a0,#ff9e7a)'],['Natural',{F:{slim:10},P:{sm:.25,ev:.2,mkB:.2,mkL:.25,na:.2,bl2:.3}},'linear-gradient(135deg,#f7c6d9,#f3e5f5)'],['Attractive',{F:{slim:25,eye:20},P:{sm:.3,mkB:.4,mkL:.5,mkEy:.4,mkMs:.45,mkC:.2}},'linear-gradient(135deg,#e34a6b,#8e2438)'],['Sculpted',{F:{slim:35,head:-10,nwidth:-10},P:{sm:.2,mkC:.55,mkBr:.3,mkEy:.3}},'linear-gradient(135deg,#8a6a52,#3a2a24)'],['Trong trẻo',{P:{sm:.3,sh:.06,mkB:.3,mkS:.2,eb:.35,tw:.3,bl2:.25}},'linear-gradient(135deg,#bfe8ff,#f7c6d9)']];
 const CTS=[['Tự nhiên',.1,.55,0,.8,'#9a7250'],['Sắc nét',.05,.45,.3,1.3,'#8a5f43'],['Thon V-line',.1,.55,1,1,'#8a6a52'],['Nâng gò má',.3,.75,0,1.1,'#a06a4a']];let ctStyle=0;
-const bodyD=new Float32Array(G*G*3),BD={legs:0};let POSE=null,poseSS=null,poseWarm=null,brq=false;
+const bodyD=new Float32Array(G*G*3),BD={legs:0,width:0,waist:0,bust:0,hips:0};let POSE=null,poseSS=null,poseWarm=null,brq=false,shapeSel=-1;
+const SHAPES=[['Đồng hồ cát',70,45,55],['Quả lê',45,15,80],['Người mẫu',55,20,25],['Thanh lịch',35,25,30],['Manga',85,70,65]];
 let rmC=document.createElement('canvas');rmC.width=rmC.height=G;let RG1C=null,RG2C=null;
 const vs=`#version 300 es
 out vec2 v;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);v=p;gl_Position=vec4(p*2.-1.,0,1);}`;
 const fs=`#version 300 es
-precision highp float;in vec2 v;out vec4 o;uniform sampler2D I,D,R1,R2;uniform float asp,sm,sh,ct,sa,wm,bl,vg,orig,ov,ev,bl2,mo,eb,na,tw,st,mkB,mkL,mkLt,mkS,mkEy,mkC,mkBr,mkMs,rmv,ctLo,ctHi,ctE,ctM;uniform vec3 mkBC,mkLC,mkSC,mkEC,mkBrC,mkCC;
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D I,D,R1,R2;uniform float asp,sm,sh,ct,sa,wm,bl,vg,orig,ov,ev,bl2,mo,eb,na,tw,st,mkB,mkL,mkLt,mkS,mkEy,mkC,mkBr,mkMs,rmv,ctLo,ctHi,ctE,ctM,msM;uniform vec3 mkBC,mkLC,mkSC,mkEC,mkBrC,mkCC,mkMsC;
 float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
 vec3 blur8(vec2 uv){vec3 a=texture(I,uv).rgb;for(int i=0;i<8;i++){float f=float(i),an=f*.7853;a+=texture(I,uv+vec2(cos(an)/asp,sin(an))*.006).rgb;}return a/9.;}
 void main(){vec4 t=texture(D,v);vec2 d=(t.rg-.5)/5.;float m=t.b;vec2 uv=orig>.5?v:v-d*(1.-m);vec3 c=texture(I,uv).rgb;
@@ -119,7 +126,7 @@ if(orig<.5){
  if(mkC>0.){float band=smoothstep(ctLo,ctLo+.3,r1.b)*(1.-smoothstep(ctHi,ctHi+.35,r1.b));float eg=r2.a*(1.-r2.a)*4.;c=mix(c,mkCC*(.3+lc),mkC*ctM*(band*.45+eg*ctE*.4));}
  if(mkS>0.)c=mix(c,mkSC,mkS*r1.g*.5);
  if(mkEy>0.)c=mix(c,mkEC,mkEy*r1.g*smoothstep(.5,.12,lc)*.7);
- if(mkMs>0.)c=mix(c,mkEC,mkMs*r1.g*smoothstep(.55,.2,lc)*.4);
+ if(mkMs>0.)c=mix(c,mkMsC,mkMs*msM*r1.a*smoothstep(.65,.15,lc)*.65);
  if(mkBr>0.)c=mix(c,mkBrC,mkBr*r2.r*smoothstep(.65,.25,lc)*.6);
  if(mkL>0.){float sat=(max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)));c=mix(c,mkLC,mkL*r1.r*smoothstep(.06,.28,sat)*.55);}
  if(mkLt>0.)c+=mkLt*r1.r*pow(max(0.,lc-.4),2.)*1.2;
@@ -138,12 +145,12 @@ function draw(){if(!has)return;if(rmDirty){const px=rmC.getContext('2d').getImag
  if(rgPending&&RG1C){gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.activeTexture(gl.TEXTURE2);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,RG1C);gl.activeTexture(gl.TEXTURE3);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,RG2C);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);rgPending=false}
  for(let i=0;i<G*G;i++){const pr2=autoOn?1-auto[i]:1;u8[i*4]=Math.max(0,Math.min(1,.5+(data[i*3]+(faceD[i*3]+bodyD[i*3])*pr2)*5))*255;u8[i*4+1]=Math.max(0,Math.min(1,.5+(data[i*3+1]+(faceD[i*3+1]+bodyD[i*3+1])*pr2)*5))*255;u8[i*4+2]=Math.max(0,Math.min(1,(autoOn?auto[i]:0)+data[i*3+2]))*255;u8[i*4+3]=rmPx?rmPx[(G-1-(i/G|0))*G+(i%G)]:255}
  gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,G,G,0,gl.RGBA,gl.UNSIGNED_BYTE,u8);
- gl.viewport(0,0,cv.width,cv.height);gl.uniform1f(U('asp'),cv.width/cv.height);for(const k in P)gl.uniform1f(U(k),P[k]);gl.uniform1f(U('orig'),orig);for(const [k,u] of[['mkB','mkBC'],['mkL','mkLC'],['mkS','mkSC'],['mkEy','mkEC'],['mkBr','mkBrC'],['mkC','mkCC']]){const n=parseInt(MKC[k].slice(1),16);gl.uniform3f(U(u),(n>>16&255)/255,(n>>8&255)/255,(n&255)/255)}gl.uniform1f(U('rmv'),tab=='rm'?1:0);{const s=CTS[ctStyle];gl.uniform1f(U('ctLo'),s[1]);gl.uniform1f(U('ctHi'),s[2]);gl.uniform1f(U('ctE'),s[3]);gl.uniform1f(U('ctM'),s[4])}gl.uniform1f(U('ov'),ck||(tab=='liq'&&kinds())?1:0);gl.drawArrays(gl.TRIANGLES,0,3)}
+ gl.viewport(0,0,cv.width,cv.height);gl.uniform1f(U('asp'),cv.width/cv.height);for(const k in P)gl.uniform1f(U(k),P[k]);gl.uniform1f(U('orig'),orig);for(const [k,u] of[['mkB','mkBC'],['mkL','mkLC'],['mkS','mkSC'],['mkEy','mkEC'],['mkBr','mkBrC'],['mkC','mkCC'],['mkMs','mkMsC']]){const n=parseInt(MKC[k].slice(1),16);gl.uniform3f(U(u),(n>>16&255)/255,(n>>8&255)/255,(n&255)/255)}gl.uniform1f(U('msM'),MSSTYLES[msStyle][1]);gl.uniform1f(U('rmv'),tab=='rm'?1:0);{const s=CTS[ctStyle];gl.uniform1f(U('ctLo'),s[1]);gl.uniform1f(U('ctHi'),s[2]);gl.uniform1f(U('ctE'),s[3]);gl.uniform1f(U('ctM'),s[4])}gl.uniform1f(U('ov'),ck||(tab=='liq'&&kinds())?1:0);gl.drawArrays(gl.TRIANGLES,0,3)}
 function fit(){const v=$('#view'),a=cv.width/cv.height,h=Math.max(120,Math.min(v.clientHeight-90,(v.clientWidth-50)/a))*zoom;cv.style.height=h+'px';cv.style.width=h*a+'px';$('#zv').textContent=Math.round(zoom*100)+'%'}
 function say(t){$('#msg').textContent=t}
 function sl(l,k,min,max,step,sc,suf){R.push([k,sc||1]);const i=R.length-1,v=B[k]!==undefined&&k in B&&!(k in P)?B[k]:P[k];return `<div class="r"><span>${l}</span><b id="v${i}">${Math.round(v*(sc||1)*100)/100}${suf||''}</b></div><input type="range" data-i="${i}" min="${min}" max="${max}" step="${step}" value="${v}">`}
 function fsl(l,k,min,max){return `<div class="r"><span>${l}</span><b id="fv_${k}">${F[k]}</b></div><input type="range" data-fk="${k}" min="${min}" max="${max}" step="1" value="${F[k]}">`}
-function bsl(l,k){return `<div class="r"><span>${l}</span><b id="bv_${k}">${BD[k]}</b></div><input type="range" data-bk="${k}" min="0" max="100" step="1" value="${BD[k]}">`}
+function bsl(l,k,mn,mx){return `<div class="r"><span>${l}</span><b id="bv_${k}">${BD[k]}</b></div><input type="range" data-bk="${k}" min="${mn||0}" max="${mx||100}" step="1" value="${BD[k]}">`}
 function sws(k,cols){return `<div class="sws">${cols.map(c=>`<button data-mkc="${k}" data-c="${c}" class="${MKC[k]==c?'on':''}" style="background:${c}" title="${c}"></button>`).join('')}</div>`}
 function ctsvg(i){const face='<ellipse cx="20" cy="24" rx="13" ry="17" fill="var(--soft)" stroke="var(--mut)" stroke-width="1.2"/>';
  const cheek='<ellipse cx="11.5" cy="27" rx="4.2" ry="2.6" fill="var(--ac)" opacity=".55" transform="rotate(-18 11.5 27)"/><ellipse cx="28.5" cy="27" rx="4.2" ry="2.6" fill="var(--ac)" opacity=".55" transform="rotate(18 28.5 27)"/>';
@@ -152,14 +159,18 @@ function ctsvg(i){const face='<ellipse cx="20" cy="24" rx="13" ry="17" fill="var
  return `<svg width="40" height="48" viewBox="0 0 40 48">${face}${[cheek,cheek+jaw,cheek+jaw,cheekHi][i]}</svg>`}
 function render(fresh){R.length=0;const T=TABS[tab];let h=`<h2>${T[2]}</h2><p class="sub">${T[3]}</p>`,opts=null,hint='';if(['face','liq','skin','bg','mk'].includes(tab))h+=`<button class="prot${autoOn?' on':''}" data-p>🛡 Bảo vệ nền: ${autoOn?'BẬT':'TẮT'}</button>`;
  if(tab=='liq'){h+=`<div class="fg">CHÂN DÀI — KÉO TRỰC TIẾP, KHÔNG CẦN CỌ</div>`;
-  if(!POSE)h+='<p class="hint">Đang nhận diện cơ thể… cần thấy rõ hông tới chân trong ảnh thì thanh trượt Chân dài mới mở.</p>';
-  h+=`<div class="${POSE?'':'dim'}">`+bsl('Chân dài','legs')+`<button class="rst" data-rb>⟲ Reset chân dài</button></div><div class="fg">CỌ TAY — THON EO / VÒNG 1 / HÔNG / ĐẨY / BÓP</div>`;
+  if(!POSE)h+='<p class="hint">Đang nhận diện cơ thể… cần thấy rõ vai tới chân trong ảnh thì các thanh trượt thân mới mở.</p>';
+  h+=`<div class="${POSE?'':'dim'}">`+bsl('Chân dài','legs')
+  +`<div class="fg">BODY SHAPE — AI CÓ SẴN</div><div class="chips">${SHAPES.map((s,i)=>`<button data-sh="${i}" class="${shapeSel==i?'on':''}">${s[0]}</button>`).join('')}</div>`
+  +`<div class="fg">BODY SHAPE — THỦ CÔNG</div>`+bsl('Bề ngang thân (mập ↔ thon)','width',-100,100)+bsl('Thon eo','waist')+bsl('Vòng 1','bust')+bsl('Hông','hips')
+  +`<button class="rst" data-rb>⟲ Reset thân</button></div><div class="fg">CỌ TAY — CHỈNH TIẾP TỪNG CHỖ</div>`;
   h+=`<div class="seg">${SEG.map((s,i)=>`<button data-s="${i}" class="${i==seg?'on':''}">${s[0]}</button>`).join('')}</div>`;opts=SEG[seg][1];hint=SEG[seg][2];
   opt=Math.min(opt,opts.length-1);if(fresh){const o=opts[opt];B.kind=o[1];B.size=o[2];B.str=o[3]*100}
   if(opts.length>1)h+=`<div class="chips">${opts.map((o,i)=>`<button data-o="${i}" class="${i==opt?'on':''}">${o[0]}</button>`).join('')}</div>`;
   h+=sl('Cỡ cọ','size',2,40,1,1,'%')+sl('Cường độ','str',0,100,1,1,'')+`<label class="ck"><input type="checkbox" id="ck" ${ck?'checked':''}> Hiện vùng bảo vệ</label><p class="hint">${hint}</p>`}
  else if(tab=='face'){h+=`<div class="ftabs">${[['pre','Presets'],['teeth','Teeth'],['wr','Wrinkle'],['acne','Acne']].map(s=>`<button data-fs="${s[0]}" class="${fsub==s[0]?'on':''}">${s[1]}</button>`).join('')}</div>`;
-  if(fsub=='pre'){if(!LM)h+='<p class="hint">Đang nhận diện khuôn mặt… cần thấy mặt rõ trong ảnh thì các thanh trượt mới mở.</p>';
+  if(fsub=='pre'){h+=`<div class="fg">MAGIC — ONE-TAP RETOUCH</div><div class="looks">${LOOKS.map((L,i)=>`<button data-lk="${i}" class="${lookSel==i?'on':''}"><span class="lth" style="background:${L[2]}"></span>${L[0]}</button>`).join('')}</div>`;
+   if(!LM)h+='<p class="hint">Đang nhận diện khuôn mặt… cần thấy mặt rõ trong ảnh thì các thanh trượt mới mở.</p>';
    h+=`<div class="${LM?'':'dim'}"><div class="fg">FACE</div>`+fsl('Head size','head',-100,100)+fsl('Face slim','slim',0,100)+fsl('Hairline','hair',-100,100)+`<div class="fg">EYES</div>`+fsl('Eye size','eye',-100,100)+fsl('Pupil size','pupil',-100,100)+fsl('Eye shape','eshape',-100,100)+`<div class="fg">NOSE</div>`+fsl('Nose size','nose',-100,100)+fsl('Nose width','nwidth',-100,100)+fsl('Nose bridge','nbridge',-100,100)+fsl('Nose root','nroot',-100,100)+`<div class="fg">LIPS</div>`+fsl('Lip size','lip',-100,100)+`<button class="rst" data-rf>⟲ Reset face adjustments</button></div>`}
   else if(fsub=='teeth')h+=sl('Teeth whitening','tw',0,1,.01,100,'%')+'<p class="hint">Chỉ tác động vùng răng (sáng, ít màu) trong miệng đã nhận diện, không lem ra môi.</p>';
   else if(fsub=='wr')h+=sl('Wrinkle','na',0,1,.01,100,'%')+'<p class="hint">Làm mềm rãnh cười / nếp nhăn theo vùng đã nhận diện.</p>';
@@ -168,7 +179,8 @@ function render(fresh){R.length=0;const T=TABS[tab];let h=`<h2>${T[2]}</h2><p cl
  else if(tab=='mk')h+=`<div class="fg">NATURAL LOOK · CHANNELS</div>`
   +sl('Blush','mkB',0,1,.01,100,'%')+sws('mkB',['#f78fb0','#f76d8a','#ff9e7a','#c96f7b','#e34a6b','#b5658f'])
   +sl('Eyebrows','mkBr',0,1,.01,100,'%')+sws('mkBr',['#191314','#3a2a24','#6b4a2f','#8a6844','#5a4a42'])
-  +sl('Mascara','mkMs',0,1,.01,100,'%')
+  +sl('Mascara · lông mi','mkMs',0,1,.01,100,'%')+sws('mkMs',['#0d0b0c','#241d1d','#2e2019','#5a3a26','#8a6844','#4a4a52'])
+  +`<div class="chips">${MSSTYLES.map((s,i)=>`<button data-ms="${i}" class="${msStyle==i?'on':''}">${s[0]}</button>`).join('')}</div>`
   +sl('Eyeshadow','mkS',0,1,.01,100,'%')+sws('mkS',['#8a5a3b','#c97b96','#6e6a75','#7a5a8c','#b07a45','#d98a7e'])
   +sl('Eyeliner','mkEy',0,1,.01,100,'%')+sws('mkEy',['#14100f','#3a241a','#6b4226','#16202e'])
   +sl('Lipstick','mkL',0,1,.01,100,'%')+sws('mkL',['#d92344','#e8492f','#b85c68','#c08a6e','#8e2438','#f2739b','#d9622b'])
@@ -188,7 +200,12 @@ $('#panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dat
  if(b.dataset.fs!==undefined){fsub=b.dataset.fs;render();return}
  if(b.dataset.hs!==undefined){healSize=+b.dataset.hs;render();return}
  if(b.dataset.rf!==undefined){for(const k in F)F[k]=0;faceRecompute();render();say('Đã reset các chỉnh sửa mặt.');return}
- if(b.dataset.rb!==undefined){for(const k in BD)BD[k]=0;bodyRecompute();render();say('Đã reset các chỉnh sửa thân.');return}
+ if(b.dataset.rb!==undefined){for(const k in BD)BD[k]=0;shapeSel=-1;bodyRecompute();render();say('Đã reset các chỉnh sửa thân.');return}
+ if(b.dataset.sh!==undefined){const s=SHAPES[+b.dataset.sh];shapeSel=+b.dataset.sh;BD.waist=s[1];BD.bust=s[2];BD.hips=s[3];bodyRecompute();render();say('Đã áp shape '+s[0]+' — kéo thanh trượt Thủ công để chỉnh tiếp.');return}
+ if(b.dataset.ms!==undefined){msStyle=+b.dataset.ms;if(LM)buildRegions();render();draw();say('Kiểu lông mi: '+MSSTYLES[msStyle][0]+'.');return}
+ if(b.dataset.lk!==undefined){const L=LOOKS[+b.dataset.lk];lookSel=+b.dataset.lk;for(const k in F)F[k]=0;for(const k of['sm','ev','sh','bl2','mo','eb','na','tw','st','mkB','mkBr','mkMs','mkS','mkEy','mkL','mkLt','mkC'])P[k]=0;
+  if(L[1]){if(L[1].F)for(const k in L[1].F)F[k]=L[1].F[k];if(L[1].P)for(const k in L[1].P)P[k]=L[1].P[k]}
+  faceRecompute();render();draw();say(L[0]=='None'?'Đã gỡ look, về ảnh gốc chỉnh tay.':'Đã áp look '+L[0]+' — tinh chỉnh thêm ở dưới.');return}
  if(b.dataset.rm2!==undefined){for(const k of['mkB','mkBr','mkMs','mkS','mkEy','mkL','mkLt','mkC'])P[k]=0;render();say('Đã reset makeup.');return}
  if(b.dataset.mkc!==undefined){MKC[b.dataset.mkc]=b.dataset.c;render();draw();return}
  if(b.dataset.cts!==undefined){ctStyle=+b.dataset.cts;MKC.mkC=CTS[ctStyle][5];render();draw();return}
@@ -198,7 +215,7 @@ $('#panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dat
  if(b.dataset.s!==undefined){seg=+b.dataset.s;opt=0;render(1)}else if(b.dataset.o!==undefined){opt=+b.dataset.o;render(1)}};
 $('#panel').oninput=e=>{const t=e.target;if(t.id=='ck'){ck=t.checked;draw();return}
  if(t.dataset.fk){F[t.dataset.fk]=+t.value;const lb=$('#fv_'+t.dataset.fk);if(lb)lb.textContent=t.value;faceRecompute();return}
- if(t.dataset.bk){BD[t.dataset.bk]=+t.value;const lb=$('#bv_'+t.dataset.bk);if(lb)lb.textContent=t.value;bodyRecompute();return}
+ if(t.dataset.bk){BD[t.dataset.bk]=+t.value;const lb=$('#bv_'+t.dataset.bk);if(lb)lb.textContent=t.value;if(t.dataset.bk!='legs'){shapeSel=-1;document.querySelectorAll('[data-sh]').forEach(c=>c.classList.remove('on'))}bodyRecompute();return}
  if(t.id=='rms'){rmSize=+t.value;const lb=$('#rmv2');if(lb)lb.textContent=rmSize+'%';return}
  if(t.id=='rps'){rmTol=+t.value;const lb=$('#rpv');if(lb)lb.textContent=rmTol;return}
  const r=R[t.dataset.i];if(!r)return;const k=r[0];if(k in P)P[k]=+t.value;else B[k]=+t.value;$('#v'+t.dataset.i).textContent=Math.round(+t.value*r[1]*100)/100+(k=='size'?'%':k in P&&r[1]==100?'%':'');draw()};
@@ -276,6 +293,13 @@ function buildRegions(){const Pt=i=>[LM[i].x*W,LM[i].y*H],dd=(i,j)=>Math.hypot((
  ell(b,Pt(105)[0],Pt(105)[1],fw*.11,fw*.035,'rgba(255,0,0,0.95)');ell(b,Pt(334)[0],Pt(334)[1],fw*.11,fw*.035,'rgba(255,0,0,0.95)');
  ell(b,eL[0],eL[1]+ew*.62,ew*.85,ew*.4,'rgba(0,255,0,0.9)');ell(b,eR[0],eR[1]+ew*.62,ew*.85,ew*.4,'rgba(0,255,0,0.9)');
  b.save();b.filter='blur(3px)';b.strokeStyle='rgb(0,0,255)';b.lineWidth=ew*.34;b.lineCap='round';b.beginPath();b.moveTo(Pt(98)[0],Pt(98)[1]);b.lineTo(Pt(61)[0],Pt(61)[1]);b.moveTo(Pt(327)[0],Pt(327)[1]);b.lineTo(Pt(291)[0],Pt(291)[1]);b.stroke();b.restore();
+ {const lc2=document.createElement('canvas');lc2.width=W;lc2.height=H;const l=lc2.getContext('2d');l.fillStyle='#000';l.fillRect(0,0,W,H);l.strokeStyle='#fff';l.lineCap='round';
+  const lid=pts=>{const P=pts.map(Pt),n=P.length-1;for(let s2=0;s2<n;s2++){const t=s2/n;let al=.6,wd=ew*.09;
+    if(msStyle==1){al=.45+.65*Math.sin(t*Math.PI);wd=ew*.11}else if(msStyle==2){al=.35+.75*t;wd=ew*(.06+.1*t)}else if(msStyle==3){al=s2%2?.95:.3;wd=ew*.1}else if(msStyle==4){al=1;wd=ew*.17}
+    l.globalAlpha=Math.min(1,al);l.lineWidth=Math.max(1.2,wd);l.beginPath();l.moveTo(P[s2][0],P[s2][1]);l.lineTo(P[s2+1][0],P[s2+1][1]);l.stroke()}
+   if(msStyle==2){const a2=P[n],a1=P[n-1],dx=a2[0]-a1[0],dy=a2[1]-a1[1],ln=Math.hypot(dx,dy)||1;l.globalAlpha=.95;l.lineWidth=Math.max(1.2,ew*.09);l.beginPath();l.moveTo(a2[0],a2[1]);l.lineTo(a2[0]+dx/ln*ew*.32,a2[1]+dy/ln*ew*.32-ew*.07);l.stroke()}};
+  lid([133,173,157,158,159,160,161,246,33]);lid([362,398,384,385,386,387,388,466,263]);l.globalAlpha=1;
+  const id1=a.getImageData(0,0,W,H),idl=l.getImageData(0,0,W,H);for(let j=0;j<W*H;j++)id1.data[j*4+3]=idl.data[j*4];a.putImageData(id1,0,0)}
  rgPending=true}
 async function faceDetect(){const ok=await fmInit();if(!ok||!fmSS)return;return new Promise(res=>{let done=false;const to=setTimeout(()=>{if(!done){done=true;res()}},60000);fmSS.onResults(r=>{if(done)return;done=true;clearTimeout(to);if(r.multiFaceLandmarks&&r.multiFaceLandmarks[0]){LM=r.multiFaceLandmarks[0];buildRegions();faceRecompute();if(['face','skin','mk'].includes(tab))render();say('Đã nhận diện khuôn mặt — các thanh trượt mặt đã mở.')}else{LM=null;if(tab=='face')render();say('Không thấy khuôn mặt rõ trong ảnh — các thanh trượt mặt tạm khoá.')}res()});fmSS.send({image:srcC}).catch(()=>{if(!done){done=true;clearTimeout(to);res()}})})}
 let frq=false;
@@ -283,8 +307,17 @@ function poseTry(b){return new Promise(res=>{try{const p=new Pose({locateFile:f=
 function poseInit(){if(poseWarm)return poseWarm;poseWarm=(async()=>{if(typeof Pose=='undefined')return false;const bases=['https://cdn.jsdelivr.net/npm/@mediapipe/pose/','https://unpkg.com/@mediapipe/pose/'];for(const b of bases){if(await poseTry(b))return true}return false})();return poseWarm}
 async function bodyDetect(){const ok=await poseInit();if(!ok||!poseSS||!srcC)return;return new Promise(res=>{let done=false;const to=setTimeout(()=>{if(!done){done=true;res()}},60000);poseSS.onResults(r=>{if(done)return;done=true;clearTimeout(to);if(r.poseLandmarks){POSE=r.poseLandmarks;bodyRecompute();if(tab=='liq')render();say('Đã nhận diện cơ thể — kéo trực tiếp Chân dài được rồi.')}else{POSE=null;if(tab=='liq')render()}res()});poseSS.send({image:srcC}).catch(()=>{if(!done){done=true;res()}})})}
 function bodyRecompute(){if(brq)return;brq=true;requestAnimationFrame(()=>{brq=false;bodyD.fill(0);
- if(POSE){const gy=i=>(1-POSE[i].y)*G;
-  if(BD.legs){const hpY=(gy(23)+gy(24))/2,ankVis=Math.min(POSE[27].visibility||0,POSE[28].visibility||0),ankY=ankVis>.4?(gy(27)+gy(28))/2:G*.04,smax=BD.legs/100*.095,span=Math.max(24,hpY-ankY),yTop=Math.min(G-1,Math.ceil(hpY));
+ if(POSE){const gx=i=>POSE[i].x*G,gy=i=>(1-POSE[i].y)*G;
+  const bfld=(cx,cy,rx,ry,mode,amt)=>{if(!amt)return;const x0=Math.max(0,Math.floor(cx-rx)),x1=Math.min(G-1,Math.ceil(cx+rx)),y0=Math.max(0,Math.floor(cy-ry)),y1=Math.min(G-1,Math.ceil(cy+ry));for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const nx=(x-cx)/rx,ny=(y-cy)/ry,q=nx*nx+ny*ny;if(q>=1)continue;let f=Math.cos(q*Math.PI*.5);f*=f;const i=(y*G+x)*3;
+   if(mode=='pinch'){bodyD[i]+=(x-cx)*amt*f;bodyD[i+1]+=(y-cy)*amt*f}else if(mode=='bloat'){bodyD[i]-=(x-cx)*amt*f;bodyD[i+1]-=(y-cy)*amt*f}else if(mode=='xpinch'){bodyD[i]+=(x-cx)*amt*f}}};
+  const shX=(gx(11)+gx(12))/2,shY=(gy(11)+gy(12))/2,hpX=(gx(23)+gx(24))/2,hpY=(gy(23)+gy(24))/2;
+  const shW=Math.max(10,Math.hypot(gx(11)-gx(12),gy(11)-gy(12))),hpW=Math.max(10,Math.hypot(gx(23)-gx(24),gy(23)-gy(24))),torso=Math.max(10,Math.abs(shY-hpY));
+  if(BD.bust)bfld(shX,shY-torso*.3,shW*.6,torso*.36,'bloat',BD.bust/100*.5);
+  if(BD.waist)bfld(hpX,hpY+torso*.34,hpW*.8,torso*.3,'xpinch',BD.waist/100*.55);
+  if(BD.hips)bfld(hpX,hpY,hpW*.9,torso*.32,'xpinch',-BD.hips/100*.45);
+  if(BD.width){const ankVisW=Math.min(POSE[27].visibility||0,POSE[28].visibility||0),botY=ankVisW>.4?(gy(27)+gy(28))/2:G*.04,topY=Math.min(G-1,shY+torso*.18),s=BD.width/100*.3,span=Math.max(20,topY-botY);
+   for(let y=Math.max(0,Math.floor(botY));y<=Math.ceil(topY);y++){const ty=(y-hpY)/Math.max(1,shY-hpY),ax=hpX+(shX-hpX)*Math.max(0,Math.min(1,ty)),f=Math.min(1,Math.min((y-botY)/span,(topY-y)/span)/.1);if(f<=0)continue;const kk=s*f/G;for(let x=0;x<G;x++)bodyD[(y*G+x)*3]-=(x-ax)*kk}}
+  if(BD.legs){const ankVis=Math.min(POSE[27].visibility||0,POSE[28].visibility||0),ankY=ankVis>.4?(gy(27)+gy(28))/2:G*.04,smax=BD.legs/100*.095,span=Math.max(24,hpY-ankY),yTop=Math.min(G-1,Math.ceil(hpY));
    for(let y=0;y<=yTop;y++){const t=(hpY-y)/span;let d;if(t>=1)d=smax;else d=smax*Math.min(1,t*1.05)*(.3+.7*Math.min(1,t/.18));if(d<=0)continue;for(let x=0;x<G;x++)bodyD[(y*G+x)*3+1]-=d}}
   for(let i=0;i<G*G*3;i++)bodyD[i]=Math.max(-.098,Math.min(.098,bodyD[i]))}
  draw()})}
