@@ -82,7 +82,7 @@ const SEG=[['Dịch chuyển',[['Đẩy','push',12,1]],'Kéo nhẹ lên vùng c�
 ['Khôi phục',[['Khôi phục','restore',14,.6]],'Tô lên vùng đã chỉnh để trả về như ảnh gốc.'],
 ['Đóng băng',[['Đóng băng','mask',14,1],['Bỏ đóng băng','unmask',14,1]],'Tô lên vùng cần giữ nguyên. Vùng đóng băng cũng là vùng được làm mờ ở tab Nền.']];
 const TABS={face:['☺','Mặt','Face Editor','Fine-tune — chỉnh từng nét nhỏ.'],skin:['💧','Da','Skin Editor','Mịn da nhưng vẫn giữ đường nét.'],mk:['✎','Makeup','Makeup','Các kênh trang điểm theo vùng mặt.'],color:['🎨','Màu','Màu sắc','Chỉnh ánh sáng và tông màu.'],liq:['▦','Liquify','Liquify','Chỉnh nhỏ. Kiểm soát nhiều.'],rm:['⌫','Remover','Remover','Tô lên vật cần xoá rồi bấm Remove.'],bg:['◐','Nền','Nền','Tô vùng nền bằng Đóng băng rồi kéo Mờ nền.'],ai:['✦','AI Portrait','AI Portrait','']};
-let tab='liq',seg=0,opt=0,zoom=1,redo=[],hist=[],has=false,orig=0,down=false,last=null,cur=null,ck=false,R=[],autoOn=false,autoReady=false,srcC=null,W=0,H=0,fsub='pre',LM=null,rgPending=false,rmDirty=false,rmPx=null,healSize=16,rmMode='paint',rmSize=10,faceBusy=false;
+let tab='liq',seg=0,opt=0,zoom=1,redo=[],hist=[],has=false,orig=0,down=false,last=null,cur=null,ck=false,R=[],autoOn=false,autoReady=false,srcC=null,W=0,H=0,fsub='pre',LM=null,rgPending=false,rmDirty=false,rmPx=null,healSize=16,rmMode='paint',rmSize=10,rmTol=26,faceBusy=false;
 const G=512,data=new Float32Array(G*G*3),u8=new Uint8Array(G*G*4),auto=new Float32Array(G*G);
 const faceD=new Float32Array(G*G*3),F={head:0,slim:0,hair:0,eye:0,pupil:0,eshape:0,nose:0,nwidth:0,nbridge:0,nroot:0,lip:0},phist=[],hk=[];
 let rmC=document.createElement('canvas');rmC.width=rmC.height=G;let RG1C=null,RG2C=null;
@@ -145,7 +145,7 @@ function render(fresh){R.length=0;const T=TABS[tab];let h=`<h2>${T[2]}</h2><p cl
   else h+=`<div class="szchips">${[['XS',7],['S',11],['M',17],['L',25],['XL',38]].map(s=>`<button data-hs="${s[1]}" class="${healSize==s[1]?'on':''}">${s[0]}</button>`).join('')}</div><p class="hint">Chạm vào nốt mụn / vết thâm để sửa. Nút Hoàn tác (↶) quay lại được.</p>`}
  else if(tab=='skin')h+=`<div class="fg">SKIN</div>`+sl('Smooth','sm',0,1,.01,100,'%')+sl('Even tone','ev',0,1,.01,100,'%')+sl('Sáng da','sh',-.2,.3,.005,200,'')+`<div class="fg">PHOTO REFINEMENTS</div>`+sl('Blemishes','bl2',0,1,.01,100,'%')+sl('Moles','mo',0,1,.01,100,'%')+sl('Eye bags','eb',0,1,.01,100,'%')+sl('Nasolabial folds','na',0,1,.01,100,'%')+sl('Teeth whitening','tw',0,1,.01,100,'%')+sl('Skin tone','st',0,1,.01,100,'%')+'<p class="hint">Các mục Refinements chạy theo vùng mặt đã nhận diện.</p>';
  else if(tab=='mk')h+=`<div class="fg">NATURAL LOOK · CHANNELS</div>`+sl('Blush','mkB',0,1,.01,100,'%')+sl('Eyebrows','mkBr',0,1,.01,100,'%')+sl('Mascara','mkMs',0,1,.01,100,'%')+sl('Eyeshadow','mkS',0,1,.01,100,'%')+sl('Eyeliner','mkEy',0,1,.01,100,'%')+sl('Lipstick','mkL',0,1,.01,100,'%')+sl('Lip texture','mkLt',0,1,.01,100,'%')+sl('Contour','mkC',0,1,.01,100,'%')+`<button class="rst" data-rm2>⟲ Reset makeup adjustments</button><p class="hint">Contact lenses: để đợt sau (cần tách riêng vòng mống mắt).</p>`;
- else if(tab=='rm')h+=`<div class="ftabs"><button data-rmm="paint" class="${rmMode=='paint'?'on':''}">Paint</button><button data-rmm="erase" class="${rmMode=='erase'?'on':''}">Erase</button></div><div class="r"><span>Brush size</span><b id="rmv2">${rmSize}%</b></div><input type="range" id="rms" min="2" max="40" step="1" value="${rmSize}"><button class="rst" data-rclear>Clear mask</button><button class="bigbtn" data-rgo>Remove</button><p class="hint">Tô lên vật muốn xoá, Erase để tẩy bớt. Thuật toán lấp nền hợp nhất với vật nhỏ trên nền đều.</p>`;
+ else if(tab=='rm')h+=`<div class="ftabs"><button data-rmm="paint" class="${rmMode=='paint'?'on':''}">Paint</button><button data-rmm="erase" class="${rmMode=='erase'?'on':''}">Erase</button><button data-rmm="pick" class="${rmMode=='pick'?'on':''}">Chạm chọn vật</button></div>`+(rmMode=='pick'?`<div class="r"><span>Độ nhạy chọn</span><b id="rpv">${rmTol}</b></div><input type="range" id="rps" min="5" max="60" step="1" value="${rmTol}"><p class="hint">Chạm thẳng vào vật muốn xoá (logo, watermark, đồ vật) — app tự bắt trọn vật đó. Còn sót thì chạm thêm lần nữa; lan ra nền quá thì giảm Độ nhạy. Xong bấm Remove.</p>`:`<div class="r"><span>Brush size</span><b id="rmv2">${rmSize}%</b></div><input type="range" id="rms" min="2" max="40" step="1" value="${rmSize}">`)+`<button class="rst" data-rclear>Clear mask</button><button class="bigbtn" data-rgo>Remove</button><p class="hint">Thuật toán lấp nền hợp nhất với vật nhỏ trên nền đều.</p>`;
  else if(tab=='color')h+=sl('Tương phản','ct',.7,1.4,.01,100,'%')+sl('Bão hòa','sa',0,2,.01,100,'%')+sl('Ấm / lạnh','wm',-1,1,.01,100,'');
  else if(tab=='bg')h+=sl('Mờ nền','bl',0,1,.01,100,'%')+sl('Viền tối','vg',0,1,.01,100,'%')+`<p class="hint">${T[3]}</p>`;
  else h+='<p class="hint">Chân dung AI cần mô hình AI nặng, chưa chạy được trong trang này. Bản chạy trên máy (Windows) sẽ có.</p>';
@@ -165,6 +165,7 @@ $('#panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dat
 $('#panel').oninput=e=>{const t=e.target;if(t.id=='ck'){ck=t.checked;draw();return}
  if(t.dataset.fk){F[t.dataset.fk]=+t.value;const lb=$('#fv_'+t.dataset.fk);if(lb)lb.textContent=t.value;faceRecompute();return}
  if(t.id=='rms'){rmSize=+t.value;const lb=$('#rmv2');if(lb)lb.textContent=rmSize+'%';return}
+ if(t.id=='rps'){rmTol=+t.value;const lb=$('#rpv');if(lb)lb.textContent=rmTol;return}
  const r=R[t.dataset.i];if(!r)return;const k=r[0];if(k in P)P[k]=+t.value;else B[k]=+t.value;$('#v'+t.dataset.i).textContent=Math.round(+t.value*r[1]*100)/100+(k=='size'?'%':k in P&&r[1]==100?'%':'');draw()};
 mark();render(1);
 $('#f').onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=await createImageBitmap(f),s=Math.min(1,2048/Math.max(b.width,b.height));cv.width=Math.round(b.width*s);cv.height=Math.round(b.height*s);
@@ -192,9 +193,9 @@ function loop(){if(!down)return;apply(cur,last);last={...cur};draw();requestAnim
 function pmode(){return tab=='rm'?'rm':tab=='face'&&fsub=='acne'?'heal':tab=='liq'?'brush':null}
 cv.onpointerdown=e=>{if(!has)return;const m=pmode();if(!m)return;cv.setPointerCapture(e.pointerId);const p=pos(e);
  if(m=='heal'){healAt(p);return}
- if(m=='rm'){down=true;cur=p;rmPaint(p);draw();return}
+ if(m=='rm'){if(rmMode=='pick'){doPick(p);return}down=true;cur=p;rmPaint(p);draw();return}
  hist.push(data.slice());hk.push('d');if(hist.length>30){hist.shift();hk.shift()}redo=[];down=true;cur=p;last={...p};loop()};
-cv.onpointermove=e=>{if(!down)return;cur=pos(e);if(pmode()=='rm'){rmPaint(cur);draw()}};
+cv.onpointermove=e=>{if(!down)return;cur=pos(e);if(pmode()=='rm'&&rmMode!='pick'){rmPaint(cur);draw()}};
 cv.onpointerup=cv.onpointercancel=()=>{if(down&&pmode()=='brush')say('Đã áp dụng chỉnh sửa.');down=false};
 function segment(){const c=document.createElement('canvas');c.width=c.height=G;const x=c.getContext('2d');x.drawImage(srcC,0,0,G,G);const px=x.getImageData(0,0,G,G).data,N=G*G,seeds=[];
  for(let r=0;r<G;r++)for(let q=0;q<G;q++)if(r<10||r>=G-10||q<10||q>=G-10)seeds.push(r*G+q);
@@ -267,6 +268,16 @@ function healAt(p){const cx=p.x*W,cy=(1-p.y)*H,r=Math.max(4,healSize*(W/560));pu
  const x=srcC.getContext('2d'),bc=document.createElement('canvas');bc.width=bc.height=Math.ceil(r*2);const bx=bc.getContext('2d');bx.filter='blur('+Math.max(2,r*.35)+'px)';bx.drawImage(srcC,cx-r,cy-r,r*2,r*2,0,0,r*2,r*2);bx.filter='none';
  x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.globalAlpha=.92;x.drawImage(bc,cx-r,cy-r);x.restore();x.globalAlpha=1;uploadImage();draw();say('Đã sửa một nốt.')}
 function rmPaint(p){const x=rmC.getContext('2d'),cx=p.x*G,cy=(1-p.y)*G,r=rmSize/100*G*.5;x.globalCompositeOperation=rmMode=='paint'?'source-over':'destination-out';const g=x.createRadialGradient(cx,cy,0,cx,cy,r);if(rmMode=='paint'){g.addColorStop(0,'rgba(255,0,0,0.9)');g.addColorStop(1,'rgba(255,0,0,0)')}else{g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)')}x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.globalCompositeOperation='source-over';rmDirty=true}
+function doPick(p){const sx=Math.min(G-1,Math.max(0,Math.round(p.x*G))),sy=Math.min(G-1,Math.max(0,Math.round((1-p.y)*G)));
+ const c=document.createElement('canvas');c.width=c.height=G;const x=c.getContext('2d');x.drawImage(srcC,0,0,G,G);const px=x.getImageData(0,0,G,G).data;
+ const si=(sy*G+sx)*4,sr=px[si],sg=px[si+1],sb=px[si+2],tol=rmTol*2.2,vis=new Uint8Array(G*G),st=[sy*G+sx];vis[sy*G+sx]=1;let cnt=0;
+ while(st.length){const j=st.pop();cnt++;const q=j%G,r=j/G|0;
+  for(const nb of[q>0?j-1:-1,q<G-1?j+1:-1,r>0?j-G:-1,r<G-1?j+G:-1]){if(nb<0||vis[nb])continue;const k=nb*4;if(Math.abs(px[k]-sr)+Math.abs(px[k+1]-sg)+Math.abs(px[k+2]-sb)<tol){vis[nb]=1;st.push(nb)}}}
+ if(cnt<20){say('Chưa bắt được vật — thử tăng Độ nhạy hoặc chạm vào giữa vật.');return}
+ if(cnt>G*G*.6){say('Vùng chọn lan ra cả nền — giảm Độ nhạy rồi chạm lại.');return}
+ const rx=rmC.getContext('2d'),im=rx.getImageData(0,0,G,G),id=im.data;
+ for(let yy=0;yy<G;yy++)for(let xx=0;xx<G;xx++){if(!vis[yy*G+xx])continue;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=xx+dx,Y=yy+dy;if(X<0||Y<0||X>=G||Y>=G)continue;const k=(Y*G+X)*4;id[k]=255;id[k+3]=255}}
+ rx.putImageData(im,0,0);rmDirty=true;draw();say('Đã chọn vật ('+(Math.round(cnt/(G*G)*1000)/10)+'% ảnh). Bấm Remove để xoá, Erase để tỉa bớt.')}
 function doRemove(){if(!has)return;const md=rmC.getContext('2d').getImageData(0,0,G,G).data,mask=new Uint8Array(G*G);let minx=G,miny=G,maxx=-1,maxy=-1;
  for(let j=0;j<G*G;j++)if(md[j*4]>40){mask[j]=1;const a=j%G,b2=j/G|0;if(a<minx)minx=a;if(a>maxx)maxx=a;if(b2<miny)miny=b2;if(b2>maxy)maxy=b2}
  if(maxx<0){say('Chưa tô vùng nào để xoá.');return}
