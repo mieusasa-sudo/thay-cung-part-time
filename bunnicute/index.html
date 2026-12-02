@@ -95,7 +95,7 @@ const G=512,data=new Float32Array(G*G*3),u8=new Uint8Array(G*G*4),auto=new Float
 const faceD=new Float32Array(G*G*3),F={head:0,slim:0,hair:0,eye:0,pupil:0,eshape:0,nose:0,nwidth:0,nbridge:0,nroot:0,lip:0},phist=[],hk=[];
 const MKC={mkB:'#f76d8a',mkBr:'#3a2a24',mkEy:'#14100f',mkS:'#8a5a3b',mkL:'#d92344',mkC:'#8a6a52'};
 const CTS=[['Tự nhiên',.1,.55,0,.8,'#9a7250'],['Sắc nét',.05,.45,.3,1.3,'#8a5f43'],['Thon V-line',.1,.55,1,1,'#8a6a52'],['Nâng gò má',.3,.75,0,1.1,'#a06a4a']];let ctStyle=0;
-const bodyD=new Float32Array(G*G*3),BD={legs:0,waist:0,bust:0,hips:0};let POSE=null,poseSS=null,poseWarm=null,brq=false;
+const bodyD=new Float32Array(G*G*3),BD={legs:0};let POSE=null,poseSS=null,poseWarm=null,brq=false;
 let rmC=document.createElement('canvas');rmC.width=rmC.height=G;let RG1C=null,RG2C=null;
 const vs=`#version 300 es
 out vec2 v;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);v=p;gl_Position=vec4(p*2.-1.,0,1);}`;
@@ -151,9 +151,9 @@ function ctsvg(i){const face='<ellipse cx="20" cy="24" rx="13" ry="17" fill="var
  const jaw='<path d="M8.5 29 Q10 41 20 43.5 Q30 41 31.5 29" fill="none" stroke="var(--ac)" stroke-width="3" opacity=".55" stroke-linecap="round"/>';
  return `<svg width="40" height="48" viewBox="0 0 40 48">${face}${[cheek,cheek+jaw,cheek+jaw,cheekHi][i]}</svg>`}
 function render(fresh){R.length=0;const T=TABS[tab];let h=`<h2>${T[2]}</h2><p class="sub">${T[3]}</p>`,opts=null,hint='';if(['face','liq','skin','bg','mk'].includes(tab))h+=`<button class="prot${autoOn?' on':''}" data-p>🛡 Bảo vệ nền: ${autoOn?'BẬT':'TẮT'}</button>`;
- if(tab=='liq'){h+=`<div class="fg">THÂN — KÉO TRỰC TIẾP, KHÔNG CẦN CỌ</div>`;
-  if(!POSE)h+='<p class="hint">Đang nhận diện cơ thể… cần thấy rõ người (vai tới chân) trong ảnh thì các thanh trượt thân mới mở.</p>';
-  h+=`<div class="${POSE?'':'dim'}">`+bsl('Chân dài','legs')+bsl('Thon eo','waist')+bsl('Vòng 1','bust')+bsl('Hông','hips')+`<button class="rst" data-rb>⟲ Reset thân</button></div><div class="fg">CỌ TAY — CHỈNH TIẾP TỪNG CHỖ</div>`;
+ if(tab=='liq'){h+=`<div class="fg">CHÂN DÀI — KÉO TRỰC TIẾP, KHÔNG CẦN CỌ</div>`;
+  if(!POSE)h+='<p class="hint">Đang nhận diện cơ thể… cần thấy rõ hông tới chân trong ảnh thì thanh trượt Chân dài mới mở.</p>';
+  h+=`<div class="${POSE?'':'dim'}">`+bsl('Chân dài','legs')+`<button class="rst" data-rb>⟲ Reset chân dài</button></div><div class="fg">CỌ TAY — THON EO / VÒNG 1 / HÔNG / ĐẨY / BÓP</div>`;
   h+=`<div class="seg">${SEG.map((s,i)=>`<button data-s="${i}" class="${i==seg?'on':''}">${s[0]}</button>`).join('')}</div>`;opts=SEG[seg][1];hint=SEG[seg][2];
   opt=Math.min(opt,opts.length-1);if(fresh){const o=opts[opt];B.kind=o[1];B.size=o[2];B.str=o[3]*100}
   if(opts.length>1)h+=`<div class="chips">${opts.map((o,i)=>`<button data-o="${i}" class="${i==opt?'on':''}">${o[0]}</button>`).join('')}</div>`;
@@ -281,17 +281,10 @@ async function faceDetect(){const ok=await fmInit();if(!ok||!fmSS)return;return 
 let frq=false;
 function poseTry(b){return new Promise(res=>{try{const p=new Pose({locateFile:f=>b+f});p.setOptions({modelComplexity:1,smoothLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5});let ok=false;const to=setTimeout(()=>{if(!ok)res(false)},45000);p.onResults(()=>{if(!ok){ok=true;clearTimeout(to);poseSS=p;res(true)}});const c=document.createElement('canvas');c.width=c.height=64;p.send({image:c}).catch(()=>{if(!ok){ok=true;clearTimeout(to);res(false)}})}catch(e){res(false)}})}
 function poseInit(){if(poseWarm)return poseWarm;poseWarm=(async()=>{if(typeof Pose=='undefined')return false;const bases=['https://cdn.jsdelivr.net/npm/@mediapipe/pose/','https://unpkg.com/@mediapipe/pose/'];for(const b of bases){if(await poseTry(b))return true}return false})();return poseWarm}
-async function bodyDetect(){const ok=await poseInit();if(!ok||!poseSS||!srcC)return;return new Promise(res=>{let done=false;const to=setTimeout(()=>{if(!done){done=true;res()}},60000);poseSS.onResults(r=>{if(done)return;done=true;clearTimeout(to);if(r.poseLandmarks){POSE=r.poseLandmarks;bodyRecompute();if(tab=='liq')render();say('Đã nhận diện cơ thể — kéo trực tiếp Chân dài / Thon eo / Vòng 1 / Hông được rồi.')}else{POSE=null;if(tab=='liq')render()}res()});poseSS.send({image:srcC}).catch(()=>{if(!done){done=true;res()}})})}
+async function bodyDetect(){const ok=await poseInit();if(!ok||!poseSS||!srcC)return;return new Promise(res=>{let done=false;const to=setTimeout(()=>{if(!done){done=true;res()}},60000);poseSS.onResults(r=>{if(done)return;done=true;clearTimeout(to);if(r.poseLandmarks){POSE=r.poseLandmarks;bodyRecompute();if(tab=='liq')render();say('Đã nhận diện cơ thể — kéo trực tiếp Chân dài được rồi.')}else{POSE=null;if(tab=='liq')render()}res()});poseSS.send({image:srcC}).catch(()=>{if(!done){done=true;res()}})})}
 function bodyRecompute(){if(brq)return;brq=true;requestAnimationFrame(()=>{brq=false;bodyD.fill(0);
- if(POSE){const gx=i=>POSE[i].x*G,gy=i=>(1-POSE[i].y)*G;
-  const bfld=(cx,cy,rx,ry,mode,amt)=>{if(!amt)return;const x0=Math.max(0,Math.floor(cx-rx)),x1=Math.min(G-1,Math.ceil(cx+rx)),y0=Math.max(0,Math.floor(cy-ry)),y1=Math.min(G-1,Math.ceil(cy+ry));for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const nx=(x-cx)/rx,ny=(y-cy)/ry,q=nx*nx+ny*ny;if(q>=1)continue;let f=Math.cos(q*Math.PI*.5);f*=f;const i=(y*G+x)*3;
-   if(mode=='pinch'){bodyD[i]+=(x-cx)*amt*f;bodyD[i+1]+=(y-cy)*amt*f}else if(mode=='bloat'){bodyD[i]-=(x-cx)*amt*f;bodyD[i+1]-=(y-cy)*amt*f}else if(mode=='xpinch'){bodyD[i]+=(x-cx)*amt*f}}};
-  const shX=(gx(11)+gx(12))/2,shY=(gy(11)+gy(12))/2,hpX=(gx(23)+gx(24))/2,hpY=(gy(23)+gy(24))/2;
-  const shW=Math.max(10,Math.hypot(gx(11)-gx(12),gy(11)-gy(12))),hpW=Math.max(10,Math.hypot(gx(23)-gx(24),gy(23)-gy(24))),torso=Math.max(10,Math.abs(shY-hpY));
-  if(BD.bust)bfld(shX,shY-torso*.3,shW*.6,torso*.36,'bloat',BD.bust/100*.5);
-  if(BD.waist)bfld(hpX,hpY+torso*.34,hpW*.8,torso*.3,'xpinch',BD.waist/100*.55);
-  if(BD.hips)bfld(hpX,hpY,hpW*.9,torso*.32,'xpinch',-BD.hips/100*.45);
-  if(BD.legs){const ankVis=Math.min(POSE[27].visibility||0,POSE[28].visibility||0),ankY=ankVis>.4?(gy(27)+gy(28))/2:G*.04,smax=BD.legs/100*.095,span=Math.max(24,hpY-ankY),yTop=Math.min(G-1,Math.ceil(hpY));
+ if(POSE){const gy=i=>(1-POSE[i].y)*G;
+  if(BD.legs){const hpY=(gy(23)+gy(24))/2,ankVis=Math.min(POSE[27].visibility||0,POSE[28].visibility||0),ankY=ankVis>.4?(gy(27)+gy(28))/2:G*.04,smax=BD.legs/100*.095,span=Math.max(24,hpY-ankY),yTop=Math.min(G-1,Math.ceil(hpY));
    for(let y=0;y<=yTop;y++){const t=(hpY-y)/span;let d;if(t>=1)d=smax;else d=smax*Math.min(1,t*1.05)*(.3+.7*Math.min(1,t/.18));if(d<=0)continue;for(let x=0;x<G;x++)bodyD[(y*G+x)*3+1]-=d}}
   for(let i=0;i<G*G*3;i++)bodyD[i]=Math.max(-.098,Math.min(.098,bodyD[i]))}
  draw()})}
