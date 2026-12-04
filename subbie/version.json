@@ -1,1 +1,5 @@
-{"version": "1.0.1", "notes": "v1.0.1: them nhan ban quyen Thorie Studio. Ban mo cua so app rieng nam o file cai dat moi / file Subbie.bat moi.", "url": "subbie-update.b64"}
+{
+  "version": "2.1.1",
+  "notes": "v2.1.1: them nut NGHE THU GIONG - nghe thu giong/engine/toc do dang chon truoc khi chay long tieng (co luu cache tren may, phat lai ngay o lan sau); engine clone giong can tai file giong mau truoc, engine phi thuong mai van phai tick xac nhan giay phep ke ca khi nghe thu.",
+  "url": "subbie-update.b64"
+}
