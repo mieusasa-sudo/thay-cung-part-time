@@ -1,5 +1,5 @@
 {
-  "version": "2.1.1",
-  "notes": "v2.1.1: them nut NGHE THU GIONG - nghe thu giong/engine/toc do dang chon truoc khi chay long tieng (co luu cache tren may, phat lai ngay o lan sau); engine clone giong can tai file giong mau truoc, engine phi thuong mai van phai tick xac nhan giay phep ke ca khi nghe thu.",
+  "version": "2.1.2",
+  "notes": "v2.1.2: VA LOI app khong mo duoc tren ban cai dat (ModuleNotFoundError: engines) - Python dong goi chay isolated nen khong thay thu muc app; da chen san duong dan trong server.py/pipeline. Mo app binh thuong tro lai, khong doi tinh nang.",
   "url": "subbie-update.b64"
 }
