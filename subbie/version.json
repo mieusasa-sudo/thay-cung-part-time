@@ -1,5 +1,5 @@
 {
-  "version": "2.1.2",
-  "notes": "v2.1.2: VA LOI app khong mo duoc tren ban cai dat (ModuleNotFoundError: engines) - Python dong goi chay isolated nen khong thay thu muc app; da chen san duong dan trong server.py/pipeline. Mo app binh thuong tro lai, khong doi tinh nang.",
+  "version": "2.1.3",
+  "notes": "v2.1.3: dang nhap thanh POPUP giua man hinh (nut Tai khoan tren header) + them DANG NHAP BANG GMAIL (can file google_oauth.json rieng, xem HUONG-DAN-GOOGLE-LOGIN.md); mo TOAN BO danh sach giong VieNeu (nam/nu ca 3 mien, xep nhom kem mien sau ten); khung giay phep co nut X thu gon thanh thanh mong, bam Xem lai de mo lai; rut gon dong huong dan tai video; kem va stream-guard (het sap khi chay an bang Subbie.vbs).",
   "url": "subbie-update.b64"
 }
