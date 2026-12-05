@@ -1,1 +1,1 @@
-{"version": "2.1.4", "notes": "2.1.4: long nhieu giong theo nhan vat (moi nhan vat 1 engine/giong/toc do rieng, gan giong tung cau sub, cong cu gan nhanh + luan phien 2 nhan vat, nghe thu theo tung nhan vat, luu danh sach nhan vat theo tai khoan). Kem va loi sap buoc doc sub khi khong co file giong mau."}
+{"version": "2.1.5", "notes": "2.1.5: them nut Huy tien trinh — dang chay (long tieng/tai video) thi bam Huy la dung ngay ca buoc tai yt-dlp va ffmpeg dang chay do; file trung gian giu nguyen de chay tiep sau, trang thai job thanh 'da huy'."}
