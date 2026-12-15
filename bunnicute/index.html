@@ -150,7 +150,7 @@ const SEG=[['Dịch chuyển',[['Đẩy','push',12,1]],'Kéo nhẹ lên vùng c�
 ['Khôi phục',[['Khôi phục','restore',14,.6]],'Tô lên vùng đã chỉnh để trả về như ảnh gốc.'],
 ['Đóng băng',[['Đóng băng','mask',14,1],['Bỏ đóng băng','unmask',14,1]],'Tô lên vùng cần giữ nguyên. Vùng đóng băng cũng là vùng được làm mờ ở tab Nền.']];
 const TABS={face:['☺','Mặt','Face Editor','Fine-tune — chỉnh từng nét nhỏ.'],skin:['💧','Da','Skin Editor','Mịn da nhưng vẫn giữ đường nét.'],mk:['✎','Makeup','Makeup','Các kênh trang điểm theo vùng mặt.'],liq:['▦','Liquify','Liquify','Chỉnh nhỏ. Kiểm soát nhiều.'],rm:['⌫','Remover','Remover','Tô lên vật cần xoá rồi bấm Remove.'],bg:['◐','Nền','Nền','Tô vùng nền bằng Đóng băng rồi kéo Mờ nền.'],edit:['✂','Edit','Edit','Cắt ảnh, xoá nền, màu sắc và bộ lọc.'],wm:['🏷','Nhãn dán','Nhãn dán / Watermark','Tải nhãn của bạn lên, kéo thả vị trí, chỉnh độ mờ.'],ai:['✦','Thay thế AI','Thay thế AI','Quẹt vùng muốn sửa, gõ mô tả — AI trên máy bạn vẽ lại.']};
-let tab='liq',seg=0,opt=0,zoom=1,redo=[],hist=[],has=false,orig=0,down=false,last=null,cur=null,ck=false,R=[],autoOn=false,autoReady=false,srcC=null,W=0,H=0,fsub='pre',LM=null,rgPending=false,rmDirty=false,rmPx=null,healSize=16,rmMode='paint',rmSize=10,rmTol=26,faceBusy=false;
+let tab='liq',seg=0,opt=0,zoom=1,redo=[],hist=[],has=false,orig=0,down=false,last=null,cur=null,ck=false,R=[],autoOn=false,autoReady=false,srcC=null,W=0,H=0,fsub='pre',LM=null,rgPending=false,rmDirty=false,rmPx=null,healSize=8,rmMode='paint',rmSize=10,rmTol=26,faceBusy=false;
 
 /* ===== BunniCute mở rộng: Nhãn dán + Thay thế AI ===== */
 const WM={img:null,url:'',mode:'single',x:.5,y:.85,scale:.32,rot:0,op:.85,
@@ -173,8 +173,9 @@ const LOOKS=[['None',null,'linear-gradient(135deg,#e8e8ec,#c9c9d4)'],['Healthy',
 const CTS=[['Tự nhiên',.1,.55,0,.8,'#9a7250'],['Sắc nét',.05,.45,.3,1.3,'#8a5f43'],['Thon V-line',.1,.55,1,1,'#8a6a52'],['Nâng gò má',.3,.75,0,1.1,'#a06a4a']];let ctStyle=0;
 const bodyD=new Float32Array(G*G*3),legD=new Float32Array(G*G*3),BD={legs:0,width:0,waist:0,bust:0,hips:0,thighs:0,height:0};let POSE=null,poseSS=null,poseWarm=null,brq=false,shapeSel=-1;
 const SHAPES=[['Đồng hồ cát',-48,32,38],['Quả lê',-32,12,55],['Người mẫu',-40,15,-18],['Thanh lịch',-26,18,-22],['Manga',-62,48,48]];
-const DET={face:'idle',body:'idle',seg:'idle',err:'',manual:false,legsVisible:false,thighsVisible:false};
-let KP=null,showLM=false,kpDrag=null;
+const DET={face:'idle',body:'idle',seg:'idle',err:'',manual:false,legsVisible:false,thighsVisible:false,
+ faceSource:'none',kneesVisible:false,hiddenPoints:[]};
+let KP=null,showLM=false,kpDrag=null,detectSeq=0;
 let healC=null,healMode='manual',healLast=null,lastHealMask=null;
 let rmC=document.createElement('canvas');rmC.width=rmC.height=G;let RG1C=null,RG2C=null;
 const vs=`#version 300 es
@@ -235,7 +236,7 @@ function bakeCanvas(nc,name,keepP){const s=Math.min(1,2048/Math.max(nc.width,nc.
  cropOn=false;removeCrop();cv.width=nc.width;cv.height=nc.height;
  gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,nc);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
  const q=document.createElement('canvas');q.width=52;q.height=62;q.getContext('2d').drawImage(nc,0,0,52,62);$('#th').src=q.toDataURL();$('#th').hidden=false;
- srcC=nc;W=cv.width;H=cv.height;aiC=null;aiHist=[];AI.result=null;autoOn=false;autoReady=false;auto.fill(0);has=true;data.fill(0);faceD.fill(0);bodyD.fill(0);legD.fill(0);KP=null;healC=null;lastHealMask=null;DET.face=DET.body=DET.seg='idle';DET.err='';for(const k in F)F[k]=0;for(const k in BD)BD[k]=0;if(!keepP)for(const k in P)P[k]=PDEF[k];lookSel=-1;shapeSel=-1;filtSel=-1;POSE=null;LM=null;RG1C=RG2C=null;phist.length=0;hk.length=0;rmC.getContext('2d').clearRect(0,0,G,G);rmPx=null;rmDirty=false;hist=[];redo=[];$('#empty').hidden=true;$('#wrap').hidden=false;if(name)$('#fname').textContent=name;fit();draw();
+ srcC=nc;W=cv.width;H=cv.height;aiC=null;aiHist=[];AI.result=null;autoOn=false;autoReady=false;auto.fill(0);has=true;data.fill(0);faceD.fill(0);bodyD.fill(0);legD.fill(0);KP=null;healC=null;lastHealMask=null;DET.face=DET.body=DET.seg='idle';DET.err='';DET.faceSource='none';DET.hiddenPoints=[];detectSeq++;for(const k in F)F[k]=0;for(const k in BD)BD[k]=0;if(!keepP)for(const k in P)P[k]=PDEF[k];lookSel=-1;shapeSel=-1;filtSel=-1;POSE=null;LM=null;RG1C=RG2C=null;phist.length=0;hk.length=0;rmC.getContext('2d').clearRect(0,0,G,G);rmPx=null;rmDirty=false;hist=[];redo=[];$('#empty').hidden=true;$('#wrap').hidden=false;if(name)$('#fname').textContent=name;fit();draw();
  say('Đang nhận diện mặt + dáng người + tách nền…');
  detectAll();
  const T=$('#toast');T.hidden=false;T.style.opacity=1;setTimeout(()=>{T.style.opacity=0},3500)}
@@ -287,9 +288,9 @@ function render(fresh){R.length=0;const T=TABS[tab];let h=`<h2>${T[2]}</h2><p cl
   else if(fsub=='wr')h+=sl('Wrinkle','na',0,1,.01,100,'%')+'<p class="hint">Làm mềm rãnh cười / nếp nhăn theo vùng đã nhận diện.</p>';
   else h+=`<div class="fg">XOÁ VẾT THỦ CÔNG — MỤN / THÂM / NẾP NHĂN</div>
    <div class="chips"><button data-healmode="manual" class="${healMode=='manual'?'on':''}">Cọ thủ công</button><button data-healmode="ai" class="${healMode=='ai'?'on':''}">Xoá bằng AI</button></div>
-   <div class="szchips">${[['XS',7],['S',11],['M',17],['L',25],['XL',38]].map(s=>`<button data-hs="${s[1]}" class="${healSize==s[1]?'on':''}">${s[0]}</button>`).join('')}</div>
-   <div class="r"><span>Cỡ cọ</span><b id="healv">${healSize}</b></div><input type="range" id="heals" min="4" max="60" step="1" value="${healSize}">
-   <p class="hint">${healMode=='ai'?'Kéo cọ tô lên vết khó (nếp nhăn sâu, thâm lớn) rồi thả tay — vùng tô tự chuyển sang Thay thế AI với Khoá nền + prompt da tự nhiên.':'Kéo cọ tô lên mụn / thâm / nếp nhăn rồi thả tay — da tự lấp bằng vùng xung quanh, giữ vân da, không ố đen. Hoàn tác ↶ quay lại từng nét.'}</p>`}
+   <div class="szchips">${[['1px',1],['2px',2],['XS',4],['S',8],['M',14],['L',24],['XL',40]].map(s=>`<button data-hs="${s[1]}" class="${healSize==s[1]?'on':''}">${s[0]}</button>`).join('')}</div>
+   <div class="r"><span>Cỡ cọ (px ảnh gốc)</span><b id="healv">${healSize}px</b></div><input type="range" id="heals" min="1" max="80" step="0.5" value="${healSize}">
+   <p class="hint">${healMode=='ai'?'Kéo cọ tô lên vết khó (nếp nhăn sâu, thâm lớn) rồi thả tay — vùng tô tự chuyển sang Thay thế AI với Khoá nền + prompt da tự nhiên.':'Cọ tính theo pixel ảnh gốc: zoom càng sâu càng tô tinh vào kẽ/vết nhỏ. Kéo cọ tô lên mụn / thâm / nếp nhăn rồi thả tay — da tự lấp bằng vùng xung quanh, mép feather mịn, giữ vân da, không sần, không nhòe, không ố đen. Hoàn tác ↶ quay lại từng nét.'}</p>`}
  else if(tab=='skin')h+=`<div class="fg">SKIN</div>`+sl('Smooth','sm',0,1,.01,100,'%')+sl('Even tone','ev',0,1,.01,100,'%')+sl('Sáng da','sh',-.2,.3,.005,200,'')+`<div class="fg">PHOTO REFINEMENTS</div>`+sl('Blemishes','bl2',0,1,.01,100,'%')+sl('Moles','mo',0,1,.01,100,'%')+sl('Eye bags','eb',0,1,.01,100,'%')+sl('Nasolabial folds','na',0,1,.01,100,'%')+sl('Teeth whitening','tw',0,1,.01,100,'%')+sl('Skin tone','st',0,1,.01,100,'%')+'<p class="hint">Các mục Refinements chạy theo vùng mặt đã nhận diện.</p>';
  else if(tab=='mk')h+=`<div class="fg">NATURAL LOOK · CHANNELS</div>`
   +sl('Blush','mkB',0,1,.01,100,'%')+sws('mkB',['#f78fb0','#f76d8a','#ff9e7a','#c96f7b','#e34a6b','#b5658f'])
@@ -360,7 +361,7 @@ $('#panel').oninput=e=>{const t=e.target;
  if(t.id=='bgcol'){bgCol=t.value;return}
  if(t.dataset.fk){F[t.dataset.fk]=+t.value;const lb=$('#fv_'+t.dataset.fk);if(lb)lb.textContent=t.value;faceRecompute();return}
  if(t.dataset.bk){BD[t.dataset.bk]=+t.value;const lb=$('#bv_'+t.dataset.bk);if(lb)lb.textContent=t.value;if(t.dataset.bk!='legs'){shapeSel=-1;document.querySelectorAll('[data-sh]').forEach(c=>c.classList.remove('on'))}bodyRecompute();return}
- if(t.id=='heals'){healSize=+t.value;const lb=$('#healv');if(lb)lb.textContent=healSize;return}
+ if(t.id=='heals'){healSize=+t.value;const lb=$('#healv');if(lb)lb.textContent=healSize+'px';return}
  if(t.id=='rms'){rmSize=+t.value;const lb=$('#rmv2');if(lb)lb.textContent=rmSize+'%';return}
  if(t.id=='rps'){rmTol=+t.value;const lb=$('#rpv');if(lb)lb.textContent=rmTol;return}
  const r=R[t.dataset.i];if(!r)return;const k=r[0];if(k in P)P[k]=+t.value;else B[k]=+t.value;if(['ct','sa','wm','ex'].includes(k)&&filtSel>=0){filtSel=-1;document.querySelectorAll('[data-fl]').forEach(c=>c.classList.remove('on'))}$('#v'+t.dataset.i).textContent=Math.round(+t.value*r[1]*100)/100+(k=='size'?'%':k in P&&r[1]==100?'%':'');draw()};
@@ -385,7 +386,7 @@ function pmode(){return tab=='rm'?'rm':tab=='face'&&fsub=='acne'?'heal':tab=='li
 cv.onpointerdown=e=>{if(!has||e.button===2||e.button===1)return;const p=pos(e);
  if(showLM&&KP&&['face','liq'].includes(tab)&&!(tab=='face'&&fsub=='acne')){
   const asp=aspWH();let best=null,bd=1e9;
-  for(const key in KP){if(key[0]=='_')continue;const q=KP[key];
+  for(const key in KP){if(key[0]=='_')continue;const q=KP[key];if(!q.label||q.hidden)continue;
    const d=Math.hypot((q.x-p.x)*asp,q.y-(1-p.y));if(d<bd){bd=d;best=key}}
   if(best&&bd<.045){try{cv.setPointerCapture(e.pointerId)}catch(err){}
    kpDrag=best;down=true;say('Đang kéo điểm: '+KP[best].label+' — thả tay khi khớp.');return}}
@@ -499,29 +500,114 @@ function maskRow(y,cx){ // đường viền người thật tại hàng y (toạ
  for(let x=c0;x>=0;x--){if(1-auto[gy*G+x]>.45)l=x/G;else if(l>=0)break}
  for(let x=c0;x<G;x++){if(1-auto[gy*G+x]>.45)r=x/G;else if(r>=0)break}
  if(l<0||r<0||r-l<.02)return null;return[l,r]}
-function maskTop(x,yFrom){const gx=Math.max(0,Math.min(G-1,Math.round(x*G)));let top=yFrom;
- for(let gy=Math.round((1-yFrom)*G);gy<G;gy++){if(1-auto[gy*G+gx]>.45)top=1-gy/G;else break}return top}
+const clamp01=v=>Math.max(0,Math.min(1,v));
+function maskTop(x,yFrom,yMin){
+ // Chỉ quét tóc trong cửa sổ quanh mặt. Nếu mask vẫn dính người ở biên trên
+ // (khung cửa/cây/nền bị tách nền nhận nhầm), trả null để dùng ước lượng an toàn.
+ const gx=Math.max(0,Math.min(G-1,Math.round(x*G)));let top=yFrom,hitBound=false;
+ const gy0=Math.max(0,Math.min(G-1,Math.round((1-yFrom)*G)));
+ const gy1=Math.max(gy0,Math.min(G-1,Math.round((1-Math.max(0,yMin))*G)));
+ for(let gy=gy0;gy<=gy1;gy++){
+  if(1-auto[gy*G+gx]>.45){top=1-gy/G;if(gy==gy1)hitBound=true}
+  else break;
+ }
+ return hitBound?null:top;
+}
+function faceBBox(L){
+ if(!L||!L.length)return null;
+ let x0=1,x1=0,y0=1,y1=0;
+ for(const p of L){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
+ return{x0,x1,y0,y1,cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0};
+}
+function facePlausible(L,P){
+ const b=faceBBox(L);if(!b||b.w<.008||b.h<.008||b.y1<=b.y0)return false;
+ if(!P)return true;
+ const nose=P[0],shW=Math.abs(P[11].x-P[12].x);
+ // Mặt thật phải quanh mũi pose; bbox bay lên khung cửa/nền sẽ bị loại và thử crop đầu.
+ return Math.abs(b.cx-nose.x)<=Math.max(.16,shW*.95)&&
+        b.y0<=nose.y+.03&&b.y1>=nose.y-.02&&
+        Math.abs(b.cy-nose.y)<=Math.max(.18,shW*1.15);
+}
+function detectFaceOnPoseCrop(faceModel,P,src){
+ if(!faceModel||!P||!src)return null;
+ const nose=P[0],earL=P[8],earR=P[7],shL=P[12],shR=P[11];
+ const shW=Math.abs(shR.x-shL.x),shY=(shL.y+shR.y)/2;
+ if(![nose,earL,earR,shL,shR].every(p=>p&&isFinite(p.x)&&isFinite(p.y))||shW<.025)return null;
+ const cx=(earL.x+earR.x+nose.x)/3,cy=nose.y+(shY-nose.y)*.08;
+ for(const mult of [1.1,1.5,.8,2]){
+  let cw=Math.max(.12,Math.min(1,shW*mult)),ch=cw*src.width/Math.max(1,src.height);
+  if(ch>1){ch=1;cw=Math.min(1,ch*src.height/Math.max(1,src.width))}
+  const x0=Math.max(0,Math.min(1-cw,cx-cw/2)),y0=Math.max(0,Math.min(1-ch,cy-ch/2));
+  const crop=document.createElement('canvas');crop.width=crop.height=640;
+  crop.getContext('2d').drawImage(src,x0*src.width,y0*src.height,cw*src.width,ch*src.height,0,0,640,640);
+  let L=null;
+  try{const r=faceModel.detect(crop);L=r.faceLandmarks&&r.faceLandmarks[0]?r.faceLandmarks[0]:null}catch(e){continue}
+  if(!L)continue;
+  const mapped=L.map(p=>({x:x0+p.x*cw,y:y0+p.y*ch,z:p.z,visibility:p.visibility}));
+  if(facePlausible(mapped,P))return{landmarks:mapped,crop:{x0,y0,w:cw,h:ch,mult}};
+ }
+ return null;
+}
+function poseFaceEstimate(P){
+ // Khi cả ảnh + crop đều không bắt được mặt: neo điểm mặt vào mũi/mắt/tai/miệng
+ // của pose, tuyệt đối không dùng tỉ lệ cố định theo khung ảnh.
+ const nose=P[0],eyeL={x:(P[1].x+P[2].x+P[3].x)/3,y:(P[1].y+P[2].y+P[3].y)/3};
+ const eyeR={x:(P[4].x+P[5].x+P[6].x)/3,y:(P[4].y+P[5].y+P[6].y)/3};
+ const earL=P[8],earR=P[7],mouth={x:(P[9].x+P[10].x)/2,y:(P[9].y+P[10].y)/2};
+ const shL=P[12],shR=P[11],shW=Math.abs(shR.x-shL.x),shY=(shL.y+shR.y)/2;
+ const eyeY=(eyeL.y+eyeR.y)/2,cx=(earL.x+earR.x+nose.x)/3;
+ const eyeMouth=Math.max(.012,mouth.y-eyeY);
+ let chinY=mouth.y+eyeMouth*.78;
+ chinY=Math.min(chinY,shY-Math.max(.008,(shY-nose.y)*.12));
+ let foreY=eyeY-eyeMouth*1.08;
+ if(chinY-foreY<.035){const mid=(chinY+foreY)/2;foreY=mid-.0175;chinY=mid+.0175}
+ const earW=Math.abs(earR.x-earL.x);
+ const faceW=Math.max(.035,Math.min(shW*.72,Math.max(earW*1.18,shW*.46)));
+ const faceH=Math.max(.04,chinY-foreY);
+ return{
+  chin:{x:cx,y:chinY},fore:{x:cx,y:foreY},
+  cheekL:{x:cx-faceW/2,y:eyeY+faceH*.18},cheekR:{x:cx+faceW/2,y:eyeY+faceH*.18},
+  jawL:{x:cx-faceW*.36,y:chinY-faceH*.16},jawR:{x:cx+faceW*.36,y:chinY-faceH*.16},
+  faceW,faceH,src:'pose-estimate'};
+}
 function buildKP(){
  const P=POSE,L=LM,k={};
  const faceOk=!!L,poseOk=!!P;
- const chin=faceOk?{x:L[152].x,y:L[152].y}:{x:.5,y:.30};
- const fore=faceOk?{x:L[10].x,y:L[10].y}:{x:.5,y:.16};
- const cheekL=faceOk?{x:L[234].x,y:L[234].y}:{x:.42,y:.23};
- const cheekR=faceOk?{x:L[454].x,y:L[454].y}:{x:.58,y:.23};
- const jawL=faceOk?{x:L[172].x,y:L[172].y}:{x:.44,y:.28};
- const jawR=faceOk?{x:L[361].x,y:L[361].y}:{x:.56,y:.28};
+ const est=(!faceOk&&poseOk)?poseFaceEstimate(P):null;
+ const faceSrc=faceOk?(DET.faceSource=='crop'?'face-crop':'face'):(est?'pose-estimate':'estimate');
+ const chin=faceOk?{x:L[152].x,y:L[152].y}:(est?est.chin:{x:.5,y:.30});
+ const fore=faceOk?{x:L[10].x,y:L[10].y}:(est?est.fore:{x:.5,y:.16});
+ const cheekL=faceOk?{x:L[234].x,y:L[234].y}:(est?est.cheekL:{x:.42,y:.23});
+ const cheekR=faceOk?{x:L[454].x,y:L[454].y}:(est?est.cheekR:{x:.58,y:.23});
+ const jawL=faceOk?{x:L[172].x,y:L[172].y}:(est?est.jawL:{x:.44,y:.28});
+ const jawR=faceOk?{x:L[361].x,y:L[361].y}:(est?est.jawR:{x:.56,y:.28});
  const faceH=Math.max(.04,chin.y-fore.y),faceW=Math.max(.04,cheekR.x-cheekL.x);
  const fc={x:(cheekL.x+cheekR.x)/2,y:(fore.y+chin.y)/2};
- let headTopY=fore.y-faceH*.62;
- if(autoReady){const t=maskTop(fc.x,fore.y);if(t<fore.y-.01)headTopY=Math.max(0,t-faceH*.04)}
- k.headTop={x:fc.x,y:headTopY,label:'Đỉnh đầu'};
- const hr=maskRow((headTopY+fore.y)/2,fc.x);
- k.headL={x:hr?hr[0]:fc.x-faceW*.72,y:(headTopY+fore.y)/2,label:'Tóc trái'};
- k.headR={x:hr?hr[1]:fc.x+faceW*.72,y:(headTopY+fore.y)/2,label:'Tóc phải'};
- k.forehead={x:fore.x,y:fore.y,label:'Trán'};
- k.cheekL={...cheekL,label:'Má trái'};k.cheekR={...cheekR,label:'Má phải'};
- k.jawL={...jawL,label:'Hàm trái'};k.jawR={...jawR,label:'Hàm phải'};
- k.chin={...chin,label:'Cằm'};
+ // Đỉnh đầu/tóc chỉ được nằm trong vùng quanh bbox mặt. Mask quét trúng
+ // khung cửa, cây hoặc nền phía trên sẽ bị kẹp/loại, không bay khỏi đầu thật.
+ let headTopY=Math.max(0,fore.y-faceH*.55),headSrc='estimate';
+ if(autoReady){
+  const yMin=Math.max(0,fore.y-faceH*.88);
+  const tops=[fc.x-faceW*.16,fc.x,fc.x+faceW*.16]
+   .map(x=>maskTop(x,fore.y,yMin)).filter(t=>t!=null&&t<fore.y-faceH*.12);
+  if(tops.length){
+   tops.sort((a,b)=>a-b);
+   const t=tops[Math.floor(tops.length/2)];
+   headTopY=Math.max(yMin,Math.min(fore.y-faceH*.18,t-faceH*.03));
+   headSrc='mask-clamped';
+  }
+ }
+ k.headTop={x:fc.x,y:headTopY,label:'Đỉnh đầu',src:headSrc};
+ const hairY=(headTopY+fore.y)/2,hr=autoReady?maskRow(hairY,fc.x):null;
+ const hairHalf=faceW*.88;
+ k.headL={x:hr?Math.max(fc.x-hairHalf,Math.min(fc.x-faceW*.42,hr[0])):fc.x-faceW*.72,
+  y:hairY,label:'Tóc trái',src:hr?'mask-clamped':'estimate'};
+ k.headR={x:hr?Math.min(fc.x+hairHalf,Math.max(fc.x+faceW*.42,hr[1])):fc.x+faceW*.72,
+  y:hairY,label:'Tóc phải',src:hr?'mask-clamped':'estimate'};
+ k.forehead={x:fore.x,y:fore.y,label:'Trán',src:faceSrc};
+ k.cheekL={...cheekL,label:'Má trái',src:faceSrc};k.cheekR={...cheekR,label:'Má phải',src:faceSrc};
+ k.jawL={...jawL,label:'Hàm trái',src:faceSrc};k.jawR={...jawR,label:'Hàm phải',src:faceSrc};
+ k.chin={...chin,label:'Cằm',src:faceSrc};
  const shL=poseOk?{x:P[12].x,y:P[12].y}:{x:fc.x-faceW*1.15,y:chin.y+faceH*.85};
  const shR=poseOk?{x:P[11].x,y:P[11].y}:{x:fc.x+faceW*1.15,y:chin.y+faceH*.85};
  k.shoulderL={...shL,label:'Vai trái'};k.shoulderR={...shR,label:'Vai phải'};
@@ -555,34 +641,79 @@ function buildKP(){
  k.hipR={x:Math.max(hipR.x,hipS.r-(hipS.r-hipS.l)*.18),y:hipC.y,label:'Hông phải'};
  k.hipC={x:hipC.x,y:hipC.y,label:'Hông'};
  const vis=i=>poseOk?(P[i].visibility==null?1:P[i].visibility):0;
- const kneeL=poseOk?{x:P[26].x,y:P[26].y}:{x:hipL.x,y:Math.min(.97,hipC.y+torso*.8)};
- const kneeR=poseOk?{x:P[25].x,y:P[25].y}:{x:hipR.x,y:Math.min(.97,hipC.y+torso*.8)};
- const ankL=poseOk?{x:P[28].x,y:P[28].y}:{x:hipL.x,y:.99};
- const ankR=poseOk?{x:P[27].x,y:P[27].y}:{x:hipR.x,y:.99};
- k.kneeL={...kneeL,label:'Gối trái',vis:vis(26)};k.kneeR={...kneeR,label:'Gối phải',vis:vis(25)};
- k.ankleL={...ankL,label:'Chân trái',vis:vis(28)};k.ankleR={...ankR,label:'Chân phải',vis:vis(27)};
- const thYL=(hipC.y+kneeL.y)/2,thYR=(hipC.y+kneeR.y)/2;
+ const inFrame=p=>p.x>=-.02&&p.x<=1.02&&p.y>=-.02&&p.y<=1.02;
+ const posePt=(i,label,fallback)=>{
+  const p=poseOk?{x:P[i].x,y:P[i].y}:fallback,v=vis(i);
+  const hidden=!poseOk||v<.35||!inFrame(p);
+  return{...p,label,vis:v,src:poseOk?'pose':'estimate',hidden,
+   unreliable:hidden?(poseOk?'visibility':'no-pose'):null};
+ };
+ k.kneeL=posePt(26,'Gối trái',{x:hipL.x,y:Math.min(.97,hipC.y+torso*.8)});
+ k.kneeR=posePt(25,'Gối phải',{x:hipR.x,y:Math.min(.97,hipC.y+torso*.8)});
+ k.ankleL=posePt(28,'Chân trái',{x:hipL.x,y:.99});
+ k.ankleR=posePt(27,'Chân phải',{x:hipR.x,y:.99});
+ // Kiểm tra tỉ lệ đoạn chân khi cổ chân đáng tin: gối nằm giữa đùi
+ // (quá gần hông so với cổ chân) là điểm đoán sai, ẩn thay vì vẽ.
+ const checkKnee=(knee,hip,ankle)=>{
+  if(knee.hidden||ankle.hidden)return;
+  const leg=ankle.y-hip.y;if(leg<.12)return;
+  const ratio=(knee.y-hip.y)/leg;
+  const lineX=hip.x+(ankle.x-hip.x)*Math.max(0,Math.min(1,ratio));
+  if(ratio<.25||ratio>.78||Math.abs(knee.x-lineX)>.22){
+   knee.hidden=true;knee.unreliable='knee-ratio';
+  }
+ };
+ checkKnee(k.kneeL,hipL,k.ankleL);checkKnee(k.kneeR,hipR,k.ankleR);
+ const kneeL=k.kneeL,kneeR=k.kneeR,ankL=k.ankleL,ankR=k.ankleR;
+ const thighY=(hip,knee,ankle)=>{
+  if(!knee.hidden)return(hip.y+knee.y)/2;
+  if(!ankle.hidden&&ankle.y>hip.y+.08)return hip.y+(ankle.y-hip.y)*.30;
+  return Math.min(.98,hip.y+torso*.52);
+ };
+ const thYL=thighY(hipL,kneeL,ankL),thYR=thighY(hipR,kneeR,ankR);
  const thL=sideAt(Math.min(.98,thYL),shHalf*1.55),thR=sideAt(Math.min(.98,thYR),shHalf*1.55);
  k.thighL={x:thL.l,y:thYL,label:'Đùi trái'};k.thighR={x:thR.r,y:thYR,label:'Đùi phải'};
- const arm=(i,label)=>poseOk?{x:P[i].x,y:P[i].y,label,vis:vis(i)}:{x:fc.x,y:shC.y,label,vis:0};
+ const arm=(i,label)=>posePt(i,label,{x:fc.x,y:shC.y});
  k.elbowL=arm(14,'Khuỷu trái');k.elbowR=arm(13,'Khuỷu phải');
  k.wristL=arm(16,'Tay trái');k.wristR=arm(15,'Tay phải');
  k._faceH=faceH;k._faceW=faceW;k._fc=fc;k._torso=torso;k._shC=shC;k._hipC=hipC;
- DET.legsVisible=poseOk&&vis(25)>.5&&vis(26)>.5&&vis(27)>.45&&vis(28)>.45&&ankL.y<1.02&&ankR.y<1.02;
- DET.thighsVisible=poseOk&&(vis(25)>.35||vis(26)>.35||hipC.y<.82);
+ DET.kneesVisible=poseOk&&!k.kneeL.hidden&&!k.kneeR.hidden;
+ DET.legsVisible=poseOk&&DET.kneesVisible&&!k.ankleL.hidden&&!k.ankleR.hidden&&
+  vis(25)>.5&&vis(26)>.5&&vis(27)>.45&&vis(28)>.45;
+ DET.thighsVisible=poseOk&&(DET.kneesVisible||hipC.y<.82);
+ // Ảnh cận mặt: pose ngoại suy ngực/eo/hông/đùi ra ngoài khung. Ẩn hẳn,
+ // không để nhãn Đùi/Ngực giả nằm ở mép dưới ảnh.
+ for(const key of ['bustL','bustR','bustC','waistL','waistR','belly','bellyL','bellyR',
+                   'hipL','hipR','hipC','thighL','thighR']){
+  const q=k[key];
+  if(q&&!inFrame(q)){q.hidden=true;q.unreliable='outside-frame'}
+ }
+ if(hipC.y>1.02){for(const key of ['thighL','thighR']){
+  k[key].hidden=true;k[key].unreliable='outside-frame'}}
+ DET.hiddenPoints=Object.entries(k).filter(([,q])=>q&&q.hidden).map(([key])=>key);
  KP=k;return k;
 }
 async function detectAll(){
  if(!srcC)return;
- DET.face=DET.body=DET.seg='loading';DET.err='';DET.manual=false;render();
+ const seq=++detectSeq,src=srcC;
+ DET.face=DET.body=DET.seg='loading';DET.err='';DET.manual=false;
+ DET.faceSource='none';DET.hiddenPoints=[];render();
  let models=null;
  try{models=await mpLoad()}catch(e){DET.err=e.message||String(e);DET.face='error';DET.body='error'}
+ if(seq!=detectSeq||src!=srcC)return; // ảnh đã đổi: kết quả cũ không được ghi đè
  if(models){
-  try{const r=models.face.detect(srcC);LM=r.faceLandmarks&&r.faceLandmarks[0]?r.faceLandmarks[0]:null;
-   DET.face=LM?'ok':'none';if(LM)buildRegions()}catch(e){DET.face='error';DET.err=e.message}
-  try{const r=models.pose.detect(srcC);POSE=r.landmarks&&r.landmarks[0]?r.landmarks[0]:null;
+  try{const r=models.pose.detect(src);POSE=r.landmarks&&r.landmarks[0]?r.landmarks[0]:null;
    DET.body=POSE?'ok':'none'}catch(e){DET.body='error';DET.err=e.message}
-  if(models.seg){try{const r=models.seg.segment(srcC);const m=r.confidenceMasks&&r.confidenceMasks[0];
+  try{const r=models.face.detect(src);LM=r.faceLandmarks&&r.faceLandmarks[0]?r.faceLandmarks[0]:null;
+   DET.faceSource=LM?'full':'none';
+   // Mặt nhỏ trong ảnh toàn thân hay bị sót; bbox lệch khỏi mũi pose cũng coi là bắt nhầm.
+   if(POSE&&(!LM||!facePlausible(LM,POSE))){
+    const cropped=detectFaceOnPoseCrop(models.face,POSE,src);
+    if(cropped){LM=cropped.landmarks;DET.faceSource='crop'}
+    else if(LM&&!facePlausible(LM,POSE)){LM=null;DET.faceSource='none'}
+   }
+   DET.face=LM?'ok':'none';if(LM)buildRegions()}catch(e){DET.face='error';DET.err=e.message}
+  if(models.seg){try{const r=models.seg.segment(src);const m=r.confidenceMasks&&r.confidenceMasks[0];
     if(m){const arr=m.getAsFloat32Array(),mw=m.width,mh=m.height;
      for(let row=0;row<G;row++)for(let q=0;q<G;q++){
        const sx=Math.min(mw-1,Math.round(q/G*mw)),sy=Math.min(mh-1,Math.round(row/G*mh));
@@ -590,21 +721,27 @@ async function detectAll(){
      refineMask();autoReady=true;autoOn=true;DET.seg='ok';m.close&&m.close()}
     else DET.seg='none'}catch(e){DET.seg='error'}}
  }
+ if(seq!=detectSeq||src!=srcC)return;
  if(DET.seg!='ok'){ // fallback tách nền thường, nói rõ
   try{segment();autoReady=true;autoOn=true;DET.seg='fallback'}catch(e){DET.seg='error'}}
+ if(!LM&&POSE)DET.faceSource='pose-estimate';
  if(!POSE||!LM){DET.manual=true;showLM=true}
  buildKP();faceRecompute();bodyRecompute();render();drawOv();
  const bits=[];
- bits.push(DET.face=='ok'?'mặt ✓':'mặt chưa rõ');
+ bits.push(DET.face=='ok'?(DET.faceSource=='crop'?'mặt ✓ (phóng vùng đầu)':'mặt ✓'):
+  DET.faceSource=='pose-estimate'?'mặt ước lượng từ dáng người':'mặt chưa rõ');
  bits.push(DET.body=='ok'?'thân ✓':'chưa nhận diện được dáng người');
- if(DET.body=='ok'&&!DET.legsVisible)bits.push('chân bị cắt khỏi khung — Chiều cao/Chân dài bị giới hạn');
+ if(DET.body=='ok'&&!DET.legsVisible)bits.push('chân bị cắt/chưa rõ — Chiều cao/Chân dài bị giới hạn');
+ if(DET.hiddenPoints.length)bits.push('điểm gối/cổ chân chưa tin cậy đã ẩn, không vẽ điểm đoán');
  if(DET.manual)bits.push('điểm mốc đang hiện trên ảnh, kéo tay chỉnh cho đúng rồi mới kéo thanh trượt');
  say('Nhận diện: '+bits.join(' · ')+'.'+(DET.err?' ('+DET.err+')':''));
 }
 function detBox(){
  const st=(s,ok,none)=>s=='loading'?'đang tải…':s=='ok'?ok:s=='fallback'?'tạm bằng cách thường':s=='error'?'lỗi tải':none;
- let h=`<div class="detbox">🔍 Mặt: <b>${st(DET.face,'đã nhận diện ✓','chưa thấy mặt rõ')}</b> · Thân: <b>${st(DET.body,'đã nhận diện ✓','chưa nhận diện được dáng người')}</b> · Tách nền: <b>${st(DET.seg,'AI ✓','chưa tách được')}</b>`;
- if(DET.body=='ok'&&!DET.legsVisible)h+='<br>⚠ Ảnh không thấy đủ chân (cắt ngang đùi/gối) — Chiều cao & Chân dài chỉ áp nhẹ, không kéo giãn cả người.';
+ const faceTxt=DET.face=='ok'?(DET.faceSource=='crop'?'đã nhận diện ✓ (phóng vùng đầu)':'đã nhận diện ✓'):
+  DET.faceSource=='pose-estimate'?'ước lượng từ dáng người':'chưa thấy mặt rõ';
+ let h=`<div class="detbox">🔍 Mặt: <b>${DET.face=='loading'?'đang tải…':faceTxt}</b> · Thân: <b>${st(DET.body,'đã nhận diện ✓','chưa nhận diện được dáng người')}</b> · Tách nền: <b>${st(DET.seg,'AI ✓','chưa tách được')}</b>`;
+ if(DET.body=='ok'&&!DET.legsVisible)h+='<br>⚠ Ảnh không thấy đủ chân hoặc gối/cổ chân chưa tin cậy — điểm đoán đã ẩn; Chiều cao & Chân dài chỉ áp nhẹ, không kéo giãn cả người.';
  if(DET.manual&&has)h+='<br>⚠ Điểm mốc dưới đây là ước lượng — kéo từng điểm (đầu/cổ/vai/ngực/eo/hông/đùi) cho khớp người thật rồi hãy chỉnh.';
  h+=`<div class="rowbtns"><button data-lm>${showLM?'Ẩn điểm nhận diện':'Hiện điểm nhận diện'}</button><button data-redetect>Nhận diện lại</button></div></div>`;
  return h;
@@ -732,36 +869,94 @@ function bodyRecompute(){if(brq2)return;brq2=true;requestAnimationFrame(()=>{brq
 /* --- Xoá vết thủ công: healing brush (diffusion đa tỉ lệ + vân da) --- */
 function healEnsure(){if(!healC||healC.width!=W||healC.height!=H){healC=document.createElement('canvas');
  healC.width=W;healC.height=H}return healC}
-function healPaint(a,b){const m=healEnsure(),x=m.getContext('2d');
- const r=Math.max(3,healSize*(W/560));
- x.strokeStyle='rgba(255,255,255,1)';x.lineCap='round';x.lineJoin='round';x.lineWidth=r*2;
- x.beginPath();x.moveTo(a.x*W,(1-a.y)*H);x.lineTo(b.x*W,(1-b.y)*H);x.stroke();drawOv()}
+function healPaint(a,b){
+ const m=healEnsure(),x=m.getContext('2d');
+ const ax=a.x*W,ay=(1-a.y)*H,bx=b.x*W,by=(1-b.y)*H;
+ // healSize = đường kính cọ theo pixel ẢNH GỐC (1px là 1px thật),
+ // không nhân theo bề ngang hiển thị/zoom: zoom sâu thì tô càng tinh.
+ const diam=Math.max(1,healSize);
+ // Cọ 1px: lõi 1.3px để alpha đủ mạnh trên lưới pixel (vẫn là vệt 1–2px).
+ const coreDiam=diam<1.5?1.3:diam;
+ const feather=Math.max(.7,Math.min(4,diam*.35));
+ x.save();x.lineCap='round';x.lineJoin='round';
+ if(Math.hypot(bx-ax,by-ay)<.01){
+  // Chấm tại chỗ: stroke độ dài 0 không vẽ, phải stamp vòng tròn.
+  x.fillStyle='rgba(255,255,255,.16)';
+  x.beginPath();x.arc(ax,ay,coreDiam/2+feather,0,7);x.fill();
+  x.fillStyle='rgba(255,255,255,1)';
+  x.beginPath();x.arc(ax,ay,coreDiam/2,0,7);x.fill();
+ }else{
+  // Lớp ngoài alpha thấp tạo mép feather; lớp lõi đúng cỡ cọ.
+  x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=coreDiam+feather*2;
+  x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke();
+  x.strokeStyle='rgba(255,255,255,1)';x.lineWidth=coreDiam;
+  x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke();
+ }
+ x.restore();drawOv();
+}
 function healApply(){
  const m=healEnsure(),md=m.getContext('2d').getImageData(0,0,W,H).data;
  let minx=W,miny=H,maxx=-1,maxy=-1;
- for(let j=0;j<W*H;j++)if(md[j*4+3]>30){const a=j%W,b=j/W|0;
+ for(let j=0;j<W*H;j++)if(md[j*4+3]>8){const a=j%W,b=j/W|0;
   if(a<minx)minx=a;if(a>maxx)maxx=a;if(b<miny)miny=b;if(b>maxy)maxy=b}
  if(maxx<0)return false;
- const pad=Math.round(Math.max(24,healSize*(W/560)*2.2));
+ const brushDiam=Math.max(1,healSize);
+ const pad=Math.round(Math.max(7,Math.min(72,brushDiam*2.2)));
  minx=Math.max(0,minx-pad);miny=Math.max(0,miny-pad);
  maxx=Math.min(W-1,maxx+pad);maxy=Math.min(H-1,maxy+pad);
  const bw=maxx-minx+1,bh=maxy-miny+1;
- pushPixelUndo(minx,miny,bw,bh);
- const sc=Math.min(1,640/Math.max(bw,bh)),sw=Math.max(2,Math.round(bw*sc)),sh=Math.max(2,Math.round(bh*sc));
+ const sc=Math.min(1,900/Math.max(bw,bh)),sw=Math.max(2,Math.round(bw*sc)),sh=Math.max(2,Math.round(bh*sc));
  const wc=document.createElement('canvas');wc.width=sw;wc.height=sh;
  const wx=wc.getContext('2d');wx.drawImage(srcC,minx,miny,bw,bh,0,0,sw,sh);
  const mc=document.createElement('canvas');mc.width=sw;mc.height=sh;
  mc.getContext('2d').drawImage(m,minx,miny,bw,bh,0,0,sw,sh);
  const im=wx.getImageData(0,0,sw,sh),dd=im.data;
  const mmask=mc.getContext('2d').getImageData(0,0,sw,sh).data;
- const mm=new Uint8Array(sw*sh);
- for(let j=0;j<sw*sh;j++)mm[j]=mmask[j*4+3]>40?1:0;
- // khởi tạo vùng xoá bằng trung bình vành da xung quanh (không ố đen)
- let mr=0,mg=0,mb=0,mn=0;
- for(let j=0;j<sw*sh;j++)if(!mm[j]){mr+=dd[j*4];mg+=dd[j*4+1];mb+=dd[j*4+2];mn++}
+ const ma=new Float32Array(sw*sh),mm=new Uint8Array(sw*sh);
+ let coreN=0;
+ for(let j=0;j<sw*sh;j++){ma[j]=mmask[j*4+3]/255;mm[j]=ma[j]>.38?1:0;coreN+=mm[j]}
+ if(!coreN){ // cọ 1px tô rất nhẹ: hạ ngưỡng lõi thay vì bỏ nét
+  for(let j=0;j<sw*sh;j++){mm[j]=ma[j]>.16?1:0;coreN+=mm[j]}
+ }
+ if(!coreN)return false;
+ pushPixelUndo(minx,miny,bw,bh);
+
+ // Vành da ngay quanh vết (BFS từ lõi): lấy tông + vân tại chỗ,
+ // không lấy trung bình cả khung crop (dễ dính tóc/bóng -> sẫm/đen).
+ const dist=new Int16Array(sw*sh).fill(-1),queue=[];
+ for(let j=0;j<sw*sh;j++)if(mm[j]){dist[j]=0;queue.push(j)}
+ const ringR=Math.max(3,Math.min(28,Math.round(brushDiam*sc*1.5)));
+ for(let qi=0;qi<queue.length;qi++){
+  const j=queue[qi],d=dist[j];if(d>=ringR)continue;
+  const x=j%sw,y=j/sw|0;
+  const nb=[x>0?j-1:-1,x<sw-1?j+1:-1,y>0?j-sw:-1,y<sh-1?j+sw:-1];
+  for(const q of nb)if(q>=0&&dist[q]<0){dist[q]=d+1;queue.push(q)}
+ }
+ let ring=[];
+ for(let j=0;j<sw*sh;j++)if(!mm[j]&&ma[j]<.2&&dist[j]>=2&&dist[j]<=ringR)ring.push(j);
+ if(ring.length<12){ring=[];for(let j=0;j<sw*sh;j++)if(!mm[j]&&ma[j]<.2)ring.push(j)}
+ const ringMean=[0,0,0];
+ for(const j of ring)for(let c=0;c<3;c++)ringMean[c]+=dd[j*4+c];
+ if(ring.length)for(let c=0;c<3;c++)ringMean[c]/=ring.length;
+ // Lọc vành lần 2: bỏ pixel lệch tông mạnh (tóc, viền tối) khỏi thống kê.
+ if(ring.length>24){
+  const lum=j=>(dd[j*4]+dd[j*4+1]+dd[j*4+2])/3;
+  const ml=(ringMean[0]+ringMean[1]+ringMean[2])/3;
+  let sd=0;for(const j of ring)sd+=(lum(j)-ml)*(lum(j)-ml);
+  sd=Math.sqrt(sd/ring.length)||1;
+  const keep=ring.filter(j=>Math.abs(lum(j)-ml)<=Math.max(18,sd*2.2));
+  if(keep.length>=12){
+   ring=keep;ringMean[0]=ringMean[1]=ringMean[2]=0;
+   for(const j of ring)for(let c=0;c<3;c++)ringMean[c]+=dd[j*4+c];
+   for(let c=0;c<3;c++)ringMean[c]/=ring.length;
+  }
+ }
+
  const ld=new Float32Array(sw*sh*3);
- for(let j=0;j<sw*sh;j++){if(mm[j]&&mn){ld[j*3]=mr/mn;ld[j*3+1]=mg/mn;ld[j*3+2]=mb/mn}
-  else{ld[j*3]=dd[j*4];ld[j*3+1]=dd[j*4+1];ld[j*3+2]=dd[j*4+2]}}
+ for(let j=0;j<sw*sh;j++){
+  if(mm[j]){ld[j*3]=ringMean[0];ld[j*3+1]=ringMean[1];ld[j*3+2]=ringMean[2]}
+  else{ld[j*3]=dd[j*4];ld[j*3+1]=dd[j*4+1];ld[j*3+2]=dd[j*4+2]}
+ }
  const solve=(dat,mk,w,h,iters)=>{const cur=new Float32Array(dat),nxt=new Float32Array(dat);
   for(let it=0;it<iters;it++){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const j=y*w+x;if(!mk[j])continue;
    let sr=0,sg=0,sb=0,n=0;
@@ -772,37 +967,77 @@ function healApply(){
    if(n){nxt[j*3]=sr/n;nxt[j*3+1]=sg/n;nxt[j*3+2]=sb/n}}
    for(let j=0;j<w*h;j++)if(mk[j]){cur[j*3]=nxt[j*3];cur[j*3+1]=nxt[j*3+1];cur[j*3+2]=nxt[j*3+2]}}
   return cur};
+ // Cọ nhỏ: diffusion ít vòng hơn, tránh nhòe bệt; vết lớn mới cần đa tỉ lệ mạnh.
+ const levelIters=brushDiam<=4?90:(brushDiam<=10?150:240);
  const levels=[];{let w=sw,h=sh;while(w>24&&h>24){w=Math.max(8,w>>1);h=Math.max(8,h>>1);levels.push([w,h])}levels.reverse()}
  for(const [w,h] of levels){const sd=new Float32Array(w*h*3),sm2=new Uint8Array(w*h);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const sx=Math.min(sw-1,Math.round(x*sw/w)),sy=Math.min(sh-1,Math.round(y*sh/h)),sj=sy*sw+sx,j=y*w+x;
    sd[j*3]=ld[sj*3];sd[j*3+1]=ld[sj*3+1];sd[j*3+2]=ld[sj*3+2];sm2[j]=mm[sj]}
-  const sol=solve(sd,sm2,w,h,260);
+  const sol=solve(sd,sm2,w,h,levelIters);
   for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const j=y*sw+x;if(!mm[j])continue;
    const sx=Math.min(w-1,Math.round(x*w/sw)),sy=Math.min(h-1,Math.round(y*h/sh)),sj=sy*w+sx;
    ld[j*3]=sol[sj*3];ld[j*3+1]=sol[sj*3+1];ld[j*3+2]=sol[sj*3+2]}}
- const fin=solve(ld,mm,sw,sh,180);
- // vân da: đo độ nhiễu tần cao của vành xung quanh rồi cấy grain khớp mức
+ const finalIters=Math.round(Math.max(90,Math.min(260,70+Math.max(sw,sh)*.35)));
+ const fin=solve(ld,mm,sw,sh,finalIters);
+
+ // Vân da: transplant tần cao từ da kề (offset) với hệ số nhẹ theo cỡ cọ.
+ // Không cấy grain ngẫu nhiên mạnh -> không sần gai; vẫn còn vân -> không nhòe nhựa.
  const bc=document.createElement('canvas');bc.width=sw;bc.height=sh;const bx=bc.getContext('2d');
- try{bx.filter='blur(2px)'}catch(e){} bx.drawImage(wc,0,0);
+ try{bx.filter='blur('+(brushDiam<=4?1:2)+'px)'}catch(e){} bx.drawImage(wc,0,0);
  const bd=bx.getImageData(0,0,sw,sh).data;
  let varSum=0,varN=0;
- for(let j=0;j<sw*sh;j++)if(!mm[j]){const d=((dd[j*4]-bd[j*4])+(dd[j*4+1]-bd[j*4+1])+(dd[j*4+2]-bd[j*4+2]))/3;
-  varSum+=d*d;varN++}
- const grainStd=varN?Math.sqrt(varSum/varN):3;
+ for(const j of ring){
+  const d=((dd[j*4]-bd[j*4])+(dd[j*4+1]-bd[j*4+1])+(dd[j*4+2]-bd[j*4+2]))/3;
+  varSum+=d*d;varN++;
+ }
+ const ringStd=varN?Math.sqrt(varSum/varN):3;
+ const texK=brushDiam<=2?.42:(brushDiam<=4?.52:(brushDiam<=8?.65:.78));
+ const offD=Math.max(5,Math.min(36,Math.round(brushDiam*sc*1.8)));
+ let bestOff=null,bestCover=.55;
+ for(const [ox,oy] of [[offD,0],[-offD,0],[0,offD],[0,-offD],
+                       [offD,offD],[-offD,offD],[offD,-offD],[-offD,-offD]]){
+  let ok=0;
+  for(let j=0;j<sw*sh;j++)if(mm[j]){
+   const x=j%sw+ox,y=(j/sw|0)+oy;
+   if(x>=0&&x<sw&&y>=0&&y<sh&&!mm[y*sw+x]&&ma[y*sw+x]<.2)ok++;
+  }
+  const cover=coreN?ok/coreN:0;
+  if(cover>bestCover){bestCover=cover;bestOff=[ox,oy]}
+ }
+ // Noise dự phòng: hạt mịn, biên độ theo vân vành da và giảm mạnh ở cọ nhỏ.
  const nc=document.createElement('canvas');nc.width=sw;nc.height=sh;const nx2=nc.getContext('2d');
  const nid=nx2.createImageData(sw,sh);
- for(let j=0;j<sw*sh;j++){const v=128+((Math.random()+Math.random()+Math.random())-1.5)/1.5*64;
+ let seed=1234567;
+ const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ for(let j=0;j<sw*sh;j++){const v=128+((rnd()+rnd()+rnd())-1.5)/1.5*64;
   nid.data[j*4]=nid.data[j*4+1]=nid.data[j*4+2]=v;nid.data[j*4+3]=255}
  nx2.putImageData(nid,0,0);
  const nbc=document.createElement('canvas');nbc.width=sw;nbc.height=sh;const nbx=nbc.getContext('2d');
- try{nbx.filter='blur(1px)'}catch(e){} nbx.drawImage(nc,0,0);
+ try{nbx.filter='blur(.65px)'}catch(e){} nbx.drawImage(nc,0,0);
  const nd=nbx.getImageData(0,0,sw,sh).data;
- const gk=Math.max(.25,Math.min(1.4,grainStd/16));
- for(let j=0;j<sw*sh;j++)if(mm[j]){const g=(nd[j*4]-128)*gk;
-  dd[j*4]=fin[j*3]+g;dd[j*4+1]=fin[j*3+1]+g;dd[j*4+2]=fin[j*3+2]+g}
+
+ // Khớp tông mềm về vành da: chống sẫm/đen nhưng không ép phẳng gradient da.
+ const filledMean=[0,0,0];
+ for(let j=0;j<sw*sh;j++)if(mm[j])for(let c=0;c<3;c++)filledMean[c]+=fin[j*3+c];
+ if(coreN)for(let c=0;c<3;c++)filledMean[c]/=coreN;
+ const toneFix=[0,1,2].map(c=>Math.max(-9,Math.min(9,(ringMean[c]-filledMean[c])*.55)));
+
+ for(let j=0;j<sw*sh;j++)if(mm[j]){
+  const x=j%sw,y=j/sw|0;
+  for(let c=0;c<3;c++){
+   let residual;
+   if(bestOff){
+    const sx=x+bestOff[0],sy=y+bestOff[1],sj=sy*sw+sx;
+    residual=(dd[sj*4+c]-bd[sj*4+c])*texK;
+   }else{
+    residual=(nd[j*4]-128)/64*Math.min(ringStd,14)*texK*.55;
+   }
+   dd[j*4+c]=fin[j*3+c]+toneFix[c]+residual;
+  }
+ }
  wx.putImageData(im,0,0);
- // ghép với mép feather theo cỡ cọ: không vệt, không lỗ
- const feather=Math.max(2,healSize*(W/560)*.35);
+ // Ghép theo alpha cọ gốc + feather rất nhẹ: mép mịn, không vệt, không lỗ.
+ const feather=Math.max(.35,Math.min(2.2,brushDiam*.16));
  const fmask=document.createElement('canvas');fmask.width=bw;fmask.height=bh;
  const fx=fmask.getContext('2d');try{fx.filter='blur('+feather+'px)'}catch(e){}
  fx.drawImage(m,minx,miny,bw,bh,0,0,bw,bh);
@@ -915,29 +1150,31 @@ function drawOv(){const ov=document.getElementById('ov');if(!ov)return;const x=o
  if(aiC){const t=document.createElement('canvas');t.width=aiC.width;t.height=aiC.height;const tx=t.getContext('2d');
   tx.fillStyle='#f06ba8';tx.fillRect(0,0,t.width,t.height);tx.globalCompositeOperation='destination-in';tx.drawImage(aiC,0,0);
   x.globalAlpha=.55;x.drawImage(t,0,0,ov.width,ov.height);x.globalAlpha=1}}
+// Phép biến đổi duy nhất ảnh chuẩn hoá -> pixel overlay. Overlay phủ khít
+// canvas ảnh (inset:0), nên zoom/pan chỉ đổi rect màn hình, không đổi toạ độ này.
+const imgPt=(p,w,h)=>({x:p.x*w,y:p.y*h});
 function drawLandmarks(x,w,h){
- const X=p=>p.x*w,Y=p=>p.y*h;
  if(LM){x.fillStyle='rgba(80,220,255,.85)';
-  for(let i=0;i<LM.length;i+=3){x.beginPath();x.arc(LM[i].x*w,LM[i].y*h,Math.max(1.4,w*.0022),0,7);x.fill()}}
+  for(let i=0;i<LM.length;i+=3){const q=imgPt(LM[i],w,h);
+   x.beginPath();x.arc(q.x,q.y,Math.max(1.4,w*.0022),0,7);x.fill()}}
  const bones=[['headTop','forehead'],['forehead','chin'],['chin','neck'],['neck','shoulderL'],['neck','shoulderR'],
   ['shoulderL','elbowL'],['elbowL','wristL'],['shoulderR','elbowR'],['elbowR','wristR'],
   ['shoulderL','bustL'],['shoulderR','bustR'],['bustL','waistL'],['bustR','waistR'],
   ['waistL','bellyL'],['waistR','bellyR'],['bellyL','hipL'],['bellyR','hipR'],
   ['hipL','kneeL'],['hipR','kneeR'],['kneeL','ankleL'],['kneeR','ankleR'],['bustL','bustR'],['waistL','waistR'],['hipL','hipR']];
- x.strokeStyle='rgba(240,107,168,.9)';x.lineWidth=Math.max(1.6,w*.003);
- for(const [a,b] of bones){if(!KP[a]||!KP[b])continue;
-  if((KP[a].vis!=null&&KP[a].vis<.3)||(KP[b].vis!=null&&KP[b].vis<.3))x.setLineDash([6,6]);else x.setLineDash([]);
-  x.beginPath();x.moveTo(X(KP[a]),Y(KP[a]));x.lineTo(X(KP[b]),Y(KP[b]));x.stroke()}
- x.setLineDash([]);
+ x.strokeStyle='rgba(240,107,168,.9)';x.lineWidth=Math.max(1.6,w*.003);x.setLineDash([]);
+ for(const [a,b] of bones){if(!KP[a]||!KP[b]||KP[a].hidden||KP[b].hidden)continue;
+  const pa=imgPt(KP[a],w,h),pb=imgPt(KP[b],w,h);
+  x.beginPath();x.moveTo(pa.x,pa.y);x.lineTo(pb.x,pb.y);x.stroke()}
  const fs=Math.max(11,w*.024);x.font='600 '+fs+'px system-ui,sans-serif';x.textBaseline='middle';
- for(const key in KP){if(key[0]=='_')continue;const q=KP[key];if(!q.label)continue;
-  const low=q.vis!=null&&q.vis<.35;
-  x.fillStyle=low?'rgba(160,160,170,.9)':'#f06ba8';
-  x.beginPath();x.arc(X(q),Y(q),Math.max(4,w*.008),0,7);x.fill();
+ for(const key in KP){if(key[0]=='_')continue;const q=KP[key];if(!q.label||q.hidden)continue;
+  const p=imgPt(q,w,h);
+  x.fillStyle='#f06ba8';
+  x.beginPath();x.arc(p.x,p.y,Math.max(4,w*.008),0,7);x.fill();
   x.strokeStyle='#fff';x.lineWidth=1.6;x.stroke();
   const tw=x.measureText(q.label).width;
-  x.fillStyle='rgba(20,10,18,.72)';x.fillRect(X(q)+8,Y(q)-fs*.72,tw+10,fs*1.44);
-  x.fillStyle='#fff';x.fillText(q.label,X(q)+13,Y(q)+1)}
+  x.fillStyle='rgba(20,10,18,.72)';x.fillRect(p.x+8,p.y-fs*.72,tw+10,fs*1.44);
+  x.fillStyle='#fff';x.fillText(q.label,p.x+13,p.y+1)}
 }
 
 function drawWM(x,w,h){if(!WM.img)return;const asp=WM.img.naturalHeight/Math.max(1,WM.img.naturalWidth);
@@ -1213,8 +1450,13 @@ if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname
 window.BC={WM,AI,drawWM,drawOv,compositeLockCanvas,compositePixels,buildInpaintWorkflow,
  comfyBase,comfyRun,comfyCheck,comfyModels,bakeCanvas,aiPaint,aiEnsureMask,
  BD,F,bodyRecompute,faceRecompute,setPose:p=>{POSE=p;buildKP()},setLM:p=>{LM=p;buildKP()},bodyD:()=>bodyD,faceD:()=>faceD,legD:()=>legD,
- KP:()=>KP,DET,detectAll,buildKP,healApply,healPaint,healEnsure,setShowLM:v=>{showLM=v;drawOv()},
- state:()=>({tab,has,W,H,zoom,det:{...DET}}),setTab:t=>{tab=t;mark();render(1);drawOv()}};
+ KP:()=>KP,LM:()=>LM,POSE:()=>POSE,DET,detectAll,buildKP,imgPt,drawLandmarks,
+ healApply,healPaint,healEnsure,healSize:()=>healSize,setHealSize:v=>{healSize=v},
+ srcCanvas:()=>srcC,uploadImage,draw,
+ setShowLM:v=>{showLM=v;drawOv()},
+ setZoom:v=>{zoom=Math.max(.3,Math.min(6,v));fit()},fit,
+ state:()=>({tab,has,W,H,zoom,det:{...DET,hiddenPoints:[...DET.hiddenPoints]}}),
+ setTab:t=>{tab=t;mark();render(1);drawOv()}};
 
 try{mpLoad().catch(()=>{})}catch(e){} // tải sẵn model nhận diện, lỗi sẽ báo rõ khi nạp ảnh
 </script></body></html>
