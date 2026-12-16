@@ -452,6 +452,23 @@ details.acc>summary .prodia{margin-left:auto;margin-right:8px}
 .afeat{color:var(--mut);font-size:13.5px;line-height:1.85;margin:8px 0 0;padding:0;list-style:none}
 .afeat li::before{content:'✓ ';color:var(--ac2);font-weight:800}
 .apoints{display:flex;align-items:center;gap:12px}.apoints .big{font-size:24px;font-weight:800;color:var(--ac2)}
+.aava img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.aprof .grow{min-width:0;flex:1}.aprof small{display:block;line-height:1.45;word-break:break-word}
+#accLogout{flex:none;background:var(--bg);border:1.5px solid var(--bd);color:var(--fg);font-weight:700;font-size:13px;padding:9px 13px;border-radius:999px;cursor:pointer}
+#accLogout[hidden]{display:none}
+.authrow{display:flex;justify-content:flex-end;margin-top:8px}
+#authForgot{background:none;border:0;color:var(--ac2);font-weight:700;font-size:13.5px;cursor:pointer;padding:6px 2px}
+#payBox{margin-top:14px;background:var(--bg);border:1.5px dashed var(--ac);border-radius:16px;padding:14px}
+#payBox[hidden]{display:none}
+#payBox h4{margin:0 0 8px;font-size:15.5px}
+#payBox p{margin:0 0 8px;font-size:13.5px;line-height:1.65;color:var(--mut)}
+#payBox p b{color:var(--fg)}
+.paycode{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:10px 12px;margin:10px 0}
+.paycode code{flex:1;font-size:15px;font-weight:800;color:var(--ac2);word-break:break-all}
+.paycode button{flex:none;background:var(--pn);border:1.5px solid var(--bd);border-radius:999px;padding:8px 12px;font-weight:700;color:var(--fg);cursor:pointer}
+#payBox img.qr{display:block;width:min(220px,70%);margin:10px auto;border-radius:14px}
+#payPaid{width:100%;margin-top:6px}
+button:disabled{opacity:.55;cursor:wait}
 .switchrow{display:flex;align-items:center;gap:12px}.switchrow .grow{flex:1}
 .switch{position:relative;width:52px;height:30px;flex:none}
 .switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
@@ -538,7 +555,7 @@ details.acc>summary .prodia{margin-left:auto;margin-right:8px}
    <div class="setrow"><label>Prettie Bunnie</label><p>Là bạn nhưng đẹp hơn. Nhãn dán, hộp nháp và cài đặt lưu trong trình duyệt này.</p></div>
   </section>
   <section class="hsec" id="hAccount" hidden><h2>Tài khoản</h2><p class="sub2">Đăng nhập để lưu kho ảnh, điểm AI và hạng thành viên của bạn.</p>
-   <div class="acard aprof"><div class="aava">🐰</div><div><b>Khách</b><small>Chưa đăng nhập · hạng Miễn phí</small></div><span class="apill">Miễn phí</span></div>
+   <div class="acard aprof"><div class="aava" id="accAva">🐰</div><div class="grow"><b id="accName">Khách</b><small id="accSub">Chưa đăng nhập · hạng Miễn phí</small></div><span class="apill" id="accPill">Miễn phí</span><button id="accLogout" type="button" hidden>Đăng xuất</button></div>
    <div class="acard prefcard"><div class="prefrow"><div class="prefgrow"><b>Ngôn ngữ</b><small>Chọn ngôn ngữ hiển thị của ứng dụng.</small></div><select class="txt pb-lang" aria-label="Ngôn ngữ"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh">中文</option><option value="ko">한국어</option><option value="ja">日本語</option><option value="th">ไทย</option></select></div>
    <div class="prefrow"><div class="prefgrow"><b>Giao diện</b><small>Chế độ sáng hoặc tối, tone hồng đặc trưng.</small></div><div class="pb-theme-seg" role="group" aria-label="Giao diện"><button type="button" data-theme-choice="light">☀ Sáng</button><button type="button" data-theme-choice="dark">🌙 Tối</button></div></div></div>
    <div class="acard" id="authCard"><h3>Đăng nhập / Tạo tài khoản</h3><p class="sub2">Một tài khoản dùng cho mọi thiết bị.</p>
@@ -550,13 +567,15 @@ details.acc>summary .prodia{margin-left:auto;margin-right:8px}
      <button data-auth="discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5865F2" d="M20.317 4.37a19.8 19.8 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.3 18.3 0 0 0-5.487 0 13 13 0 0 0-.617-1.25.08.08 0 0 0-.079-.037A19.7 19.7 0 0 0 3.677 4.37a.1.1 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.08.08 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.08.08 0 0 0 .084-.028 14 14 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13 13 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10 10 0 0 0 .372-.292.07.07 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.07.07 0 0 1 .078.01q.181.149.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.08.08 0 0 0 .084.028 19.8 19.8 0 0 0 6.002-3.03.08.08 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.03M8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418m7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg>Discord</button>
     </div>
     <form id="authForm" novalidate>
+     <div class="afield" id="authNameWrap" hidden><label for="authName">Tên hiển thị</label><input class="txt" id="authName" type="text" autocomplete="name" placeholder="Tên của bạn (không bắt buộc)"></div>
      <div class="afield"><label id="authIdLab" for="authId">Email</label><input class="txt" id="authId" type="email" autocomplete="username" placeholder="ban@email.com"></div>
      <div class="afield"><label for="authPw">Mật khẩu</label><input class="txt" id="authPw" type="password" autocomplete="current-password" placeholder="Ít nhất 6 ký tự"></div>
      <button class="bigbtn" id="authGo" type="submit" style="margin:4px 0 0">Đăng nhập</button>
+     <div class="authrow"><button id="authForgot" type="button">Quên mật khẩu?</button></div>
     </form>
     <div class="amsg" id="authMsg" role="status" hidden></div>
    </div>
-   <div class="acard apoints"><div><div class="big">0 điểm</div><small style="color:var(--mut)">Điểm AI của bạn</small></div><p style="margin:0 0 0 auto;text-align:right;color:var(--mut);font-size:13px;line-height:1.55">Bunnie Pro tặng<br><b style="color:var(--fg)">20.000 điểm AI/tháng</b></p></div>
+   <div class="acard apoints"><div><div class="big" id="accPoints">0 điểm</div><small style="color:var(--mut)" id="accPointsSub">Điểm AI của bạn</small></div><p style="margin:0 0 0 auto;text-align:right;color:var(--mut);font-size:13px;line-height:1.55">Bunnie Pro tặng<br><b style="color:var(--fg)">20.000 điểm AI/tháng</b></p></div>
    <div class="comparegrid" id="planCompare">
     <div class="acard"><h3>Miễn phí</h3><p class="pricehint">Dùng ngay, không cần nâng cấp.</p><ul class="afeat">
      <li>Thanh trượt thân hình/mặt cơ bản</li><li>Làm mờ (nhòe hình xăm/che mặt)</li><li>Xoá vết</li>
@@ -587,10 +606,19 @@ details.acc>summary .prodia{margin-left:auto;margin-right:8px}
      <div class="row"><span>Thay thế AI</span><b>200 điểm/lượt</b></div>
     </div>
     <button class="bigbtn" id="proGo" style="margin:14px 0 0">Nâng cấp Pro · 115.000đ/3 tháng</button>
+    <div id="payBox" hidden>
+     <h4>💗 Thanh toán Bunnie Pro</h4>
+     <p id="payPlanLine"></p>
+     <div id="payBank"></div>
+     <p>Chuyển khoản đúng số tiền và ghi <b>đúng nội dung</b> bên dưới để mình đối chiếu kích hoạt cho bạn:</p>
+     <div class="paycode"><code id="payCode"></code><button id="payCopy" type="button">Sao chép</button></div>
+     <button class="bigbtn" id="payPaid" type="button">Tôi đã chuyển khoản</button>
+     <p id="payStatus" style="margin-top:10px"></p>
+    </div>
     <div class="amsg" id="proMsg" role="status" hidden></div>
     <p class="sub2" style="margin:12px 0 0">Miễn phí vẫn có: thanh trượt cơ bản, Làm mờ, Nhãn dán, Xoá vết, watermark.</p>
    </div>
-   <div class="acard"><h3>☁️ Kho ảnh của bạn</h3><p class="sub2" style="margin:0">Đăng nhập để lưu ảnh lên đám mây và mở lại trên mọi thiết bị. Hiện bạn chưa đăng nhập nên kho ảnh đang trống.</p></div>
+   <div class="acard"><h3>☁️ Kho ảnh của bạn</h3><p class="sub2" id="cloudText" style="margin:0">Đăng nhập để lưu ảnh lên đám mây và mở lại trên mọi thiết bị. Hiện bạn chưa đăng nhập nên kho ảnh đang trống.</p></div>
   </section>
  </div></div>
  <nav class="hnav" id="hNav"></nav>
@@ -610,11 +638,23 @@ details.acc>summary .prodia{margin-left:auto;margin-right:8px}
 </section></div>
 <div id="mHelpM" hidden><div class="box"><h3>Cách dùng Prettie Bunnie trên điện thoại</h3>• Hàng tab sát đáy: chọn nhóm công cụ (Mặt, Da, Liquify…).<br>• Hàng công cụ phía trên tab: chạm 1 công cụ, thanh trượt của nó hiện ngay phía trên — kéo để chỉnh.<br>• Kéo tay cầm xám lên để mở panel đầy đủ, kéo xuống để thu gọn xem ảnh to.<br>• Chụm 2 ngón để phóng to ảnh, chạm 2 lần để phóng vừa màn hình / thu về.<br>• Giữ nút ◫ Gốc ở góc dưới-phải để so sánh trước–sau; ↶ ↷ là hoàn tác / làm lại.<br>• Nút Bảo vệ nền nổi trên ảnh: bật thì nền đứng yên khi nắn dáng.<button id="mHelpX">Đã hiểu</button></div></div>
 <script>
-/* Điểm nối backend tài khoản/thanh toán: điền config Firebase/Supabase + QR/Momo
-   vào đây khi có. Còn trống = nút đăng nhập/thanh toán hiện thông báo "sắp mở",
-   không giả lập thành công, không lưu mật khẩu ở máy người dùng. */
-const PB_BACKEND={provider:'',apiKey:'',authDomain:'',projectId:'',payment:{qr:'',momo:''}};
-const pbBackendReady=()=>!!(PB_BACKEND.provider&&PB_BACKEND.apiKey);
+/* Backend thật: Firebase dự án prettie-bunnie (Auth Email/Google + Firestore).
+   firebaseConfig là khóa công khai phía client, bảo vệ bằng Firestore Rules.
+   THANH TOÁN: Nhiên gửi thông tin nhận tiền thì điền vào payment bên dưới
+   (bankName/accountNumber/accountHolder/momo/qrImage) — còn trống thì app ghi
+   "thông tin chuyển khoản sắp cập nhật", tuyệt đối không bịa số tài khoản. */
+const PB_BACKEND={provider:'firebase',
+ firebase:{apiKey:'AIzaSyDiS58PiXC9FKQwrTG0tUg0OwN0dtOGupU',
+  authDomain:'prettie-bunnie.firebaseapp.com',projectId:'prettie-bunnie',
+  storageBucket:'prettie-bunnie.firebasestorage.app',
+  messagingSenderId:'597024315762',
+  appId:'1:597024315762:web:afbfc1ba82495bb79b65eb'},
+ payment:{bankName:'',accountNumber:'',accountHolder:'',momo:'',qrImage:''},
+ /* Discord OAuth: điền clientId của app "Prettie Bunnie" vào đây khi có.
+    Redirect URI trong Discord Developer Portal phải khớp đúng dòng dưới. */
+ discord:{clientId:'1582773783943717077',
+  redirectUri:'https://mieusasa-sudo.github.io/thay-cung-part-time/bunnicute/'}};
+const pbBackendReady=()=>!!(PB_BACKEND.provider&&PB_BACKEND.firebase.apiKey);
 /* Chế độ nâng cao: mặc định TẮT, giấu địa chỉ/model máy chủ AI khỏi người dùng thường */
 let PB_ADV=false;try{PB_ADV=localStorage.getItem('pb_adv')=='1'}catch(e){}
 const $=s=>document.querySelector(s),cv=$('#c'),gl=cv.getContext('webgl2',{preserveDrawingBuffer:true});
@@ -3472,51 +3512,241 @@ mSync();
  </div>
 </div>
 <script>
-/* ===== Tài khoản + Bunnie Pro + Chế độ nâng cao ===== */
+/* ===== Tài khoản thật (Firebase) + Bunnie Pro + Chế độ nâng cao =====
+   Auth: Email/mật khẩu + Google (popup desktop, redirect mobile).
+   Firestore: users/{uid} hồ sơ + điểm + hạn Pro (client chỉ đọc trường nhạy
+   cảm; proUntil/points do Nhiên duyệt tay trong console — rules chặn client
+   tự nâng), payments/{id} yêu cầu chờ kích hoạt sau chuyển khoản.
+   Discord/SĐT chưa có backend: ghi rõ sắp mở, không giả lập. */
 (function(){
- const SOON='Hệ thống tài khoản đang được kết nối, sắp mở 💗';
+ const PLANS={thang:{label:'1 tháng',amount:45000,price:'45.000đ/tháng'},
+  '3thang':{label:'3 tháng',amount:115000,price:'115.000đ/3 tháng'},
+  nam:{label:'1 năm',amount:279000,price:'279.000đ/năm'}};
  let mode='login',method='email';
- const msg=(t)=>{const m=$('#authMsg');m.textContent=t;m.hidden=!t};
- $('#authSeg').onclick=e=>{const b=e.target.closest('[data-authmode]');if(!b)return;
+ let fb=null,fbLoading=null,authUser=null,profile=null,profileErr='';
+ let discordProfile=null;try{discordProfile=JSON.parse(localStorage.getItem('pb_discord_profile')||'null')}catch(e){}
+ const $id=id=>document.getElementById(id);
+ const msg=t=>{const m=$id('authMsg');if(m){m.textContent=t||'';m.hidden=!t}};
+ const proMsg=t=>{const m=$id('proMsg');if(m){m.textContent=t||'';m.hidden=!t}};
+ const fmt=n=>Number(n||0).toLocaleString('vi-VN');
+ const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function tsMs(v){if(!v)return 0;if(typeof v=='number')return v;
+  if(v.toMillis)return v.toMillis();if(v.seconds)return v.seconds*1000;
+  const d=Date.parse(v);return isNaN(d)?0:d}
+ function proUntilMs(){const fromProfile=profile?tsMs(profile.proUntil):0;
+  if(fromProfile)return fromProfile;
+  try{return +localStorage.getItem('pb_pro_until')||0}catch(e){return 0}}
+ const pbIsPro=()=>proUntilMs()>Date.now();
+ const pbGateOpen=()=>pbIsPro()||PB_ADV;
+ const selPlan=()=>{const b=document.querySelector('#plans .plan.on');
+  return (b&&b.dataset.plan)||'3thang'};
+ function authErr(e){const c=(e&&e.code)||'';
+  const M={'auth/invalid-credential':'Email hoặc mật khẩu chưa đúng nha.',
+   'auth/user-not-found':'Email này chưa có tài khoản — bấm Tạo tài khoản nha.',
+   'auth/wrong-password':'Mật khẩu chưa đúng nha.',
+   'auth/invalid-email':'Email chưa đúng định dạng nha.',
+   'auth/email-already-in-use':'Email này đã có tài khoản rồi — đăng nhập nha.',
+   'auth/weak-password':'Mật khẩu cần ít nhất 6 ký tự nha.',
+   'auth/too-many-requests':'Thử nhiều lần quá, chờ một chút rồi thử lại nha.',
+   'auth/network-request-failed':'Mất kết nối mạng, kiểm tra WiFi rồi thử lại nha.',
+   'auth/popup-closed-by-user':'Bạn đã đóng cửa sổ đăng nhập Google.',
+   'auth/popup-blocked':'Trình duyệt chặn cửa sổ đăng nhập, cho phép popup rồi thử lại nha.',
+   'auth/unauthorized-domain':'Tên miền này chưa được phép đăng nhập Google (cần thêm vào Firebase Authorized domains).',
+   'auth/operation-not-allowed':'Cách đăng nhập này chưa được bật trong hệ thống.',
+   'auth/account-exists-with-different-credential':'Email này đã đăng ký bằng cách khác, thử đăng nhập bằng Email/mật khẩu nha.'};
+  return M[c]||('Có lỗi xảy ra'+(c?' ('+c+')':'')+', thử lại nha.')}
+ function fsErr(e){const c=(e&&e.code)||'';
+  if(c=='permission-denied'||/permission/i.test(c))
+   return 'Firestore đang chặn quyền đọc/ghi hồ sơ (rules chưa dán trong Firebase Console). Đăng nhập vẫn dùng được, điểm/Pro sẽ hiện sau khi rules được cập nhật.';
+  if(c=='unavailable')return 'Không kết nối được máy chủ dữ liệu, kiểm tra mạng rồi tải lại trang nha.';
+  return 'Không đọc được hồ sơ tài khoản'+(c?' ('+c+')':'')+', thử tải lại trang nha.'}
+ function renderAccount(){
+  const u=authUser,pro=pbIsPro(),until=proUntilMs();
+  const dc=(u&&u.isAnonymous)?discordProfile:null;
+  const name=u?(u.displayName||(dc&&dc.username)||(u.email||'').split('@')[0]||'Bạn'):'Khách';
+  const email=u?(u.email||(dc&&dc.email)||''):'';
+  const photo=u?(u.photoURL||(dc&&dc.avatarUrl)||null):null;
+  $id('accName').textContent=name;
+  $id('accSub').textContent=u
+   ?((dc?'Discord · ':'')+(email?email+' · ':'')+(pro?('Bunnie Pro đến '+new Date(until).toLocaleDateString('vi-VN')):'hạng Miễn phí'))
+   :'Chưa đăng nhập · hạng Miễn phí';
+  $id('accAva').innerHTML=photo?'<img alt="" src="'+esc(photo)+'">':'🐰';
+  $id('accPill').textContent=pro?'💎 Pro':'Miễn phí';
+  $id('accLogout').hidden=!u;
+  $id('authCard').hidden=!!u;
+  $id('accPoints').textContent=fmt(profile?profile.points:0)+' điểm';
+  $id('accPointsSub').textContent=profileErr?'Chưa đọc được điểm (xem thông báo ở trên)'
+   :(u?'Điểm AI của bạn':'Đăng nhập để xem điểm AI');
+  $id('cloudText').textContent=u
+   ?'Tài khoản của bạn dùng chung mọi thiết bị. Kho ảnh đám mây đang được nối, sắp mở — hộp nháp trên máy vẫn dùng bình thường.'
+   :'Đăng nhập để lưu ảnh lên đám mây và mở lại trên mọi thiết bị. Hiện bạn chưa đăng nhập nên kho ảnh đang trống.';
+  const g=$id('proGo');
+  g.textContent=pro?('💎 Bạn đang là Bunnie Pro · đến '+new Date(until).toLocaleDateString('vi-VN'))
+   :('Nâng cấp Pro · '+PLANS[selPlan()].price);
+  if(!$id('payBox').hidden)renderPayBox();
+  try{window.dispatchEvent(new Event('pb-lang-refresh'))}catch(e){}}
+ async function syncProfile(u){
+  profileErr='';
+  try{
+   const {db,fsM}=fb,ref=fsM.doc(db,'users',u.uid);
+   const snap=await fsM.getDoc(ref);
+   const dc=u.isAnonymous?discordProfile:null;
+   const base={email:u.email||(dc&&dc.email)||'',
+    displayName:u.displayName||(dc&&dc.username)||'',
+    photoURL:u.photoURL||(dc&&dc.avatarUrl)||null,
+    provider:dc?'discord':((u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||'password'),
+    discordId:dc?dc.id:null,discordUsername:dc?dc.username:null,
+    updatedAt:fsM.serverTimestamp(),lastLoginAt:fsM.serverTimestamp()};
+   if(!snap.exists()){
+    await fsM.setDoc(ref,{...base,proUntil:null,points:0,
+     createdAt:fsM.serverTimestamp()});
+    profile={...base,proUntil:null,points:0};
+   }else{
+    profile=snap.data()||{};
+    /* chỉ ghi trường không nhạy cảm; proUntil/points không đụng tới */
+    fsM.setDoc(ref,base,{merge:true}).catch(()=>{});
+   }
+   try{localStorage.setItem('pb_pro_until',String(tsMs(profile.proUntil)||0))}catch(e){}
+  }catch(e){profileErr=fsErr(e);msg(profileErr)}
+  renderAccount()}
+ function loadFirebase(){
+  if(fb)return Promise.resolve(fb);
+  if(fbLoading)return fbLoading;
+  fbLoading=(async()=>{
+   const V='10.14.1',CDN=window.PB_FB_CDN||('https://www.gstatic.com/firebasejs/'+V+'/');
+   const [appM,authM,fsM]=await Promise.all([
+    import(CDN+'firebase-app.js'),import(CDN+'firebase-auth.js'),
+    import(CDN+'firebase-firestore.js')]);
+   const app=appM.initializeApp(PB_BACKEND.firebase);
+   const auth=authM.getAuth(app);
+   try{await authM.setPersistence(auth,authM.browserLocalPersistence)}catch(e){}
+   const db=fsM.getFirestore(app);
+   fb={app,auth,db,authM,fsM};
+   try{await authM.getRedirectResult(auth)}catch(e){msg(authErr(e))}
+   authM.onAuthStateChanged(auth,u=>{
+    authUser=u;profile=null;profileErr='';
+    if(u)syncProfile(u);
+    else{try{localStorage.removeItem('pb_pro_until')}catch(e){}renderAccount()}});
+   return fb})().catch(e=>{fbLoading=null;throw e});
+  return fbLoading}
+ function busy(on){$id('authGo').disabled=!!on}
+ /* ----- chọn cách đăng nhập ----- */
+ $id('authSeg').onclick=e=>{const b=e.target.closest('[data-authmode]');if(!b)return;
   mode=b.dataset.authmode;
   document.querySelectorAll('#authSeg button').forEach(x=>x.classList.toggle('on',x===b));
-  $('#authGo').textContent=mode=='login'?'Đăng nhập':'Tạo tài khoản';
-  $('#authPw').autocomplete=mode=='login'?'current-password':'new-password';msg('')};
- $('#authMethods').onclick=e=>{const b=e.target.closest('[data-auth]');if(!b)return;
+  $id('authGo').textContent=mode=='login'?'Đăng nhập':'Tạo tài khoản';
+  $id('authPw').autocomplete=mode=='login'?'current-password':'new-password';
+  $id('authNameWrap').hidden=mode!='signup';msg('')};
+ $id('authMethods').onclick=async e=>{const b=e.target.closest('[data-auth]');if(!b)return;
   method=b.dataset.auth;
   document.querySelectorAll('#authMethods button').forEach(x=>x.classList.toggle('on',x===b));
-  const id=$('#authId'),lab=$('#authIdLab');
-  if(method=='phone'){lab.textContent='Số điện thoại';id.type='tel';id.placeholder='09xx xxx xxx';id.autocomplete='tel'}
-  else{lab.textContent='Email';id.type='email';id.placeholder='ban@email.com';id.autocomplete='username'}
-  if(method=='gmail'||method=='discord')msg(SOON);else msg('')};
- $('#authForm').onsubmit=e=>{e.preventDefault();
-  const id=$('#authId').value.trim(),pw=$('#authPw').value;
-  if(method=='phone'){
-   const digits=id.replace(/[\s.]/g,'').replace(/^\+84/,'0');
-   if(!/^0\d{9}$/.test(digits)){msg('Số điện thoại chưa đúng — nhập 10 số bắt đầu bằng 0 nha.');return}}
-  else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)){msg('Email chưa đúng định dạng nha.');return}
+  const id=$id('authId'),lab=$id('authIdLab');
+  if(method=='phone'){lab.textContent='Số điện thoại';id.type='tel';
+   id.placeholder='09xx xxx xxx';id.autocomplete='tel';
+   msg('Đăng nhập bằng số điện thoại sắp mở 💗 Hiện bạn dùng Email hoặc Gmail nha.');return}
+  lab.textContent='Email';id.type='email';id.placeholder='ban@email.com';id.autocomplete='username';
+  if(method=='discord'){
+   const dc=PB_BACKEND.discord;
+   if(!dc.clientId){msg('Đăng nhập Discord đang được kết nối 💗 Hiện bạn dùng Email hoặc Gmail nha.');return}
+   const state=Math.random().toString(36).slice(2)+Date.now().toString(36);
+   try{sessionStorage.setItem('pb_discord_state',state)}catch(e){}
+   msg('Đang mở đăng nhập Discord…');
+   location.href='https://discord.com/oauth2/authorize?client_id='
+    +encodeURIComponent(dc.clientId)+'&response_type=token&redirect_uri='
+    +encodeURIComponent(dc.redirectUri)+'&scope=identify%20email&state='
+    +encodeURIComponent(state);
+   return}
+  if(method=='gmail'){msg('Đang mở đăng nhập Google…');
+   try{const {auth,authM}=await loadFirebase();
+    const provider=new authM.GoogleAuthProvider();
+    const mobile=matchMedia('(max-width:820px)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent);
+    if(mobile)await authM.signInWithRedirect(auth,provider);
+    else{await authM.signInWithPopup(auth,provider);msg('Đăng nhập thành công 💗')}}
+   catch(err){msg(authErr(err))}}
+  else msg('')};
+ /* ----- Email/mật khẩu ----- */
+ $id('authForm').onsubmit=async e=>{e.preventDefault();
+  if(method=='phone'){msg('Đăng nhập bằng số điện thoại sắp mở 💗 Hiện bạn dùng Email hoặc Gmail nha.');return}
+  if(method=='discord'){msg('Bấm nút Discord ở trên để đăng nhập bằng Discord nha 💗');return}
+  const email=$id('authId').value.trim(),pw=$id('authPw').value,
+   name=($id('authName').value||'').trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg('Email chưa đúng định dạng nha.');return}
   if(pw.length<6){msg('Mật khẩu cần ít nhất 6 ký tự nha.');return}
-  $('#authPw').value=''; /* không giữ/lưu mật khẩu ở máy người dùng */
-  if(!pbBackendReady()){msg(SOON);return}
-  msg(SOON)};
- /* chọn gói Pro */
- $('#plans').onclick=e=>{const b=e.target.closest('[data-plan]');if(!b)return;
+  busy(true);msg(mode=='login'?'Đang đăng nhập…':'Đang tạo tài khoản…');
+  try{const {auth,authM}=await loadFirebase();
+   if(mode=='signup'){const cred=await authM.createUserWithEmailAndPassword(auth,email,pw);
+    if(name){try{await authM.updateProfile(cred.user,{displayName:name})}catch(err){}}
+    msg('Tạo tài khoản thành công 💗')}
+   else{await authM.signInWithEmailAndPassword(auth,email,pw);
+    msg('Đăng nhập thành công 💗')}}
+  catch(err){msg(authErr(err))}
+  finally{$id('authPw').value='';busy(false)}};
+ $id('authForgot').onclick=async()=>{
+  const email=$id('authId').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg('Nhập email của bạn ở ô trên rồi bấm Quên mật khẩu nha.');return}
+  msg('Đang gửi email đặt lại mật khẩu…');
+  try{const {auth,authM}=await loadFirebase();
+   await authM.sendPasswordResetEmail(auth,email);
+   msg('Đã gửi email đặt lại mật khẩu tới '+email+' — kiểm tra hộp thư (kể cả Spam) nha.')}
+  catch(err){msg(authErr(err))}};
+ $id('accLogout').onclick=async()=>{
+  try{const {auth,authM}=await loadFirebase();await authM.signOut(auth);
+   discordProfile=null;try{localStorage.removeItem('pb_discord_profile')}catch(e){}
+   msg('Đã đăng xuất. Hẹn gặp lại 💗')}catch(err){msg(authErr(err))}};
+ /* ----- chọn gói + thanh toán chờ duyệt ----- */
+ $id('plans').onclick=e=>{const b=e.target.closest('[data-plan]');if(!b)return;
   document.querySelectorAll('#plans .plan').forEach(x=>x.classList.toggle('on',x===b));
-  $('#proGo').textContent='Nâng cấp Pro · '+b.dataset.price;
-  const m=$('#proMsg');m.hidden=true};
- $('#proGo').onclick=()=>{const m=$('#proMsg');
-  m.textContent=(PB_BACKEND.payment.qr||PB_BACKEND.payment.momo)
-   ?'Hệ thống thanh toán đang được kết nối, sắp mở 💗'
-   :'Thanh toán đang được kết nối, sắp mở 💗 Bạn cứ dùng thử các tính năng Pro trong lúc chờ nha.';
-  m.hidden=false};
+  proMsg('');renderAccount()};
+ function payCode(){return authUser
+  ?('PBPRO-'+authUser.uid.slice(0,8).toUpperCase()+'-'+selPlan().toUpperCase()):''}
+ function renderPayBox(){
+  const plan=selPlan(),P=PLANS[plan],pay=PB_BACKEND.payment;
+  $id('payPlanLine').innerHTML='Gói <b>'+esc(P.label)+'</b> · <b>'+fmt(P.amount)+'đ</b>'
+   +(authUser?(' · tài khoản <b>'+esc(authUser.email||(discordProfile&&discordProfile.username)||'')+'</b>'):'');
+  let bank='';
+  if(pay.qrImage)bank+='<img class="qr" alt="Mã QR chuyển khoản" src="'+esc(pay.qrImage)+'">';
+  if(pay.bankName&&pay.accountNumber)
+   bank+='<p>Ngân hàng: <b>'+esc(pay.bankName)+'</b><br>Số tài khoản: <b>'
+    +esc(pay.accountNumber)+'</b>'
+    +(pay.accountHolder?('<br>Chủ tài khoản: <b>'+esc(pay.accountHolder)+'</b>'):'')+'</p>';
+  if(pay.momo)bank+='<p>Momo: <b>'+esc(pay.momo)+'</b></p>';
+  if(!bank)bank='<p><b>Thông tin chuyển khoản sắp cập nhật</b> 💗 Bạn cứ chọn gói trước, khi có thông tin nhận tiền mình sẽ hiện tại đây.</p>';
+  $id('payBank').innerHTML=bank;
+  $id('payCode').textContent=payCode()}
+ $id('proGo').onclick=()=>{
+  if(pbIsPro()){proMsg('Bạn đang là Bunnie Pro đến '
+   +new Date(proUntilMs()).toLocaleDateString('vi-VN')+' 💎 Cảm ơn bạn nhiều!');return}
+  if(!authUser){proMsg('Đăng nhập trước nha để mình gắn gói Pro đúng tài khoản của bạn 💗');
+   $id('authCard').scrollIntoView({behavior:'smooth',block:'start'});
+   msg('Đăng nhập hoặc tạo tài khoản để nâng cấp Pro nha.');return}
+  proMsg('');$id('payBox').hidden=false;renderPayBox();
+  $id('payBox').scrollIntoView({behavior:'smooth',block:'center'})};
+ $id('payCopy').onclick=async()=>{
+  const code=payCode();if(!code)return;
+  try{await navigator.clipboard.writeText(code);
+   $id('payStatus').textContent='Đã sao chép nội dung chuyển khoản 💗'}
+  catch(e){$id('payStatus').textContent='Nội dung chuyển khoản: '+code}};
+ $id('payPaid').onclick=async()=>{
+  if(!authUser){proMsg('Đăng nhập trước nha 💗');return}
+  const btn=$id('payPaid');btn.disabled=true;
+  $id('payStatus').textContent='Đang ghi nhận yêu cầu kích hoạt…';
+  try{const {db,fsM}=await loadFirebase();const plan=selPlan();
+   await fsM.addDoc(fsM.collection(db,'payments'),{
+    uid:authUser.uid,email:authUser.email||'',plan,
+    amount:PLANS[plan].amount,transferCode:payCode(),
+    status:'pending',createdAt:fsM.serverTimestamp()});
+   $id('payStatus').innerHTML='Đã ghi nhận 💗 Yêu cầu của bạn đang <b>chờ kích hoạt</b> — '
+    +'mình đối chiếu chuyển khoản xong sẽ mở Pro cho tài khoản này. '
+    +'Giữ lại biên lai chuyển khoản nha.'}
+  catch(err){$id('payStatus').textContent=fsErr(err)}
+  finally{btn.disabled=false}};
  /* ===== Sheet nâng cấp Pro (kim cương gradient) =====
-    Chưa Pro mà bấm tính năng Pro -> hiện sheet; phần miễn phí không bị chặn.
-    Chế độ nâng cao (chủ app tự chạy máy chủ riêng) thì dùng thẳng, không hiện sheet. */
- const pbIsPro=()=>{try{return localStorage.getItem('pb_pro')=='1'}catch(e){return false}};
- const pbGateOpen=()=>pbIsPro()||PB_ADV;
- const sheet=$('#proSheet');
+    Chưa Pro (đọc hạn thật từ Firestore) mà bấm tính năng Pro -> hiện sheet;
+    phần miễn phí không bị chặn. Chế độ nâng cao (chủ app) dùng thẳng. */
+ const sheet=$id('proSheet');
  function showProSheet(feat){
-  const n=$('#proFeatName');if(n)n.textContent=feat||'Tính năng này';
+  if(pbGateOpen())return;
+  const n=$id('proFeatName');if(n)n.textContent=feat||'Tính năng này';
   sheet.hidden=false;
   try{window.dispatchEvent(new Event('pb-lang-refresh'))}catch(e){}}
  function hideProSheet(){sheet.hidden=true}
@@ -3529,19 +3759,16 @@ mSync();
   if(e.target.closest&&e.target.closest('#proSheetLater')){hideProSheet();return}
   if(e.target.closest&&e.target.closest('#proSheetGo')){hideProSheet();
    showHome('account');
-   const c=$('#proCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});
-   const g=$('#proGo');if(g)g.click()}});
+   const c=$id('proCard');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});
+   setTimeout(()=>{const g=$id('proGo');if(g)g.click()},350)}});
  document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!sheet.hidden)hideProSheet()});
- /* chạm kim cương Pro ở bất cứ đâu -> sheet nâng cấp đúng tính năng đó */
  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-pro]');
   if(!t)return;e.preventDefault();e.stopPropagation();
   if(pbGateOpen())return;
   showProSheet(t.dataset.pro||'Tính năng này')},true);
- /* bấm thẳng tính năng Pro khi chưa Pro -> sheet, không kích hoạt tính năng */
  document.addEventListener('click',e=>{
   if(pbGateOpen()||!sheet.hidden)return;
-  const t=e.target;
-  let feat=null;
+  const t=e.target;let feat=null;
   if(t.closest&&t.closest('#mBg'))feat='BG Bảo vệ';
   else if(t.closest&&t.closest('[data-p]'))feat='BG Bảo vệ';
   else if(t.closest&&t.closest('[data-aibtn="lock"]'))feat='Khoá nền AI';
@@ -3551,15 +3778,52 @@ mSync();
   if(!feat)return;
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
   showProSheet(feat)},true);
- if(window.BC){BC.showProSheet=showProSheet;BC.hideProSheet=hideProSheet;BC.pbIsPro=pbIsPro}
  /* công tắc chế độ nâng cao */
- const syncAdv=()=>{$('#advToggle').checked=PB_ADV;$('#advBox').hidden=!PB_ADV};
- $('#advToggle').onchange=e=>{PB_ADV=!!e.target.checked;
+ const syncAdv=()=>{$id('advToggle').checked=PB_ADV;$id('advBox').hidden=!PB_ADV};
+ $id('advToggle').onchange=e=>{PB_ADV=!!e.target.checked;
   try{localStorage.setItem('pb_adv',PB_ADV?'1':'0')}catch(err){}
   syncAdv();try{render()}catch(err){}};
- syncAdv();
- if(window.BC)BC.accountState=()=>({mode,method,adv:PB_ADV,backendReady:pbBackendReady(),
-  plan:(document.querySelector('#plans .plan.on')||{}).dataset?.plan||null});
+ syncAdv();renderAccount();
+ (async()=>{
+  const hash=new URLSearchParams((location.hash||'').replace(/^#/,''));
+  const token=hash.get('access_token');
+  if(token){
+   const stateOk=(()=>{try{return hash.get('state')===sessionStorage.getItem('pb_discord_state')}catch(e){return false}})();
+   history.replaceState(null,'',location.pathname+location.search);
+   try{sessionStorage.removeItem('pb_discord_state')}catch(e){}
+   if(!stateOk){msg('Đăng nhập Discord chưa khớp phiên, bấm Discord thử lại nha.');return}
+   msg('Đang đăng nhập bằng Discord…');
+   try{
+    const r=await fetch('https://discord.com/api/users/@me',
+     {headers:{Authorization:'Bearer '+token}});
+    if(!r.ok)throw new Error('discord '+r.status);
+    const d=await r.json();
+    discordProfile={id:d.id,username:d.global_name||d.username||'Bạn',
+     email:d.email||'',avatarUrl:d.avatar
+      ?('https://cdn.discordapp.com/avatars/'+d.id+'/'+d.avatar+'.png?size=128'):null};
+    try{localStorage.setItem('pb_discord_profile',JSON.stringify(discordProfile))}catch(e){}
+    const {auth,authM}=await loadFirebase();
+    if(!auth.currentUser||!auth.currentUser.isAnonymous)
+     await authM.signInAnonymously(auth);
+    else if(authUser)syncProfile(authUser);
+    msg('Đăng nhập Discord thành công 💗');
+    if(typeof showHome=='function')showHome('account');
+   }catch(err){
+    msg(err&&err.code=='auth/operation-not-allowed'
+     ?'Đăng nhập Discord đang được kết nối (cần bật Anonymous trong Firebase) 💗'
+     :'Đăng nhập Discord chưa thành công, thử lại nha.');
+   }
+   return;
+  }
+  loadFirebase().catch(()=>msg('Chưa kết nối được hệ thống tài khoản, kiểm tra mạng rồi tải lại trang nha.'));
+ })();
+ if(window.BC){BC.showProSheet=showProSheet;BC.hideProSheet=hideProSheet;BC.pbIsPro=pbIsPro;
+  BC.accountState=()=>({mode,method,adv:PB_ADV,backendReady:pbBackendReady(),
+   uid:authUser?authUser.uid:null,email:authUser?authUser.email:null,
+   pro:pbIsPro(),proUntil:proUntilMs()||null,
+   points:profile?profile.points:null,plan:selPlan(),
+   provider:authUser?(authUser.isAnonymous?'discord':'firebase'):null,
+   discordId:discordProfile?discordProfile.id:null})}
 })();
 </script>
 
