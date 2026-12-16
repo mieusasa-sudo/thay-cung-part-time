@@ -439,7 +439,7 @@ const AI={prompt:'',neg:'blurry, deformed, distorted, low quality, watermark, te
  addr:'127.0.0.1:8188',model:'',models:[],busy:false,status:'',statusErr:false,
  result:null,showResult:true,conn:''};
 let aiC=null,aiHist=[],aiLast=null,wmDrag=null;
-const BL={mode:'manual',style:'gauss',level:55,brush:14,erase:false,faceOn:false};
+const BL={mode:'manual',style:'gauss',level:3,brush:14,erase:false,faceOn:false};
 let blC=null,blHist=[],blLast=null,blBox=null,blFx=null,blSnap=null,blStamp=0,blSnapStamp=-1,blMaskVer=0;
 try{const c=JSON.parse(localStorage.getItem('bc_wm_cfg')||'null');if(c)Object.assign(WM,c,{img:null,url:'',origUrl:''});
  AI.addr=localStorage.getItem('bc_comfy')||AI.addr;AI.model=localStorage.getItem('bc_model')||'';
@@ -600,10 +600,10 @@ function render(fresh){R.length=0;const T=TABS[tab];let h=`<h2>${T[2]}</h2><p cl
  $('#panel').innerHTML=h;if(tab=='edit'&&cropOn&&has)showCrop();else removeCrop();draw()}
 $('#rail').innerHTML=Object.entries(TABS).map(([k,t])=>`<button data-t="${k}"><i>${t[0]}</i>${t[1]}</button>`).join('');
 function mark(){document.querySelectorAll('#rail button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab))}
-$('#rail').onclick=e=>{const b=e.target.closest('button');if(b){if(protPaint){protPaint=false;syncProtUI()}tab=b.dataset.t;opt=0;if(tab=='ai'||tab=='wm'||tab=='blur'){ck=false;orig=0}mark();render(1);drawOv()}};
+$('#rail').onclick=e=>{const b=e.target.closest('button');if(b){if(protPaint){protPaint=false;syncProtUI()}const prevTab=tab;tab=b.dataset.t;opt=0;if(tab=='blur'&&prevTab!='blur')blDefaultLevel();if(tab=='ai'||tab=='wm'||tab=='blur'){ck=false;orig=0}mark();render(1);drawOv()}};
 $('#panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.blbtn!==undefined){blAction(b.dataset.blbtn);return}
-  if(b.dataset.blmode!==undefined){BL.mode=b.dataset.blmode;render();drawOv();return}
+  if(b.dataset.blmode!==undefined){BL.mode=b.dataset.blmode;blDefaultLevel();render();drawOv();return}
   if(b.dataset.blstyle!==undefined){BL.style=b.dataset.blstyle;blFx=null;render();drawOv();return}
   if(b.dataset.bltool!==undefined){BL.erase=b.dataset.bltool=='erase';render();return}
   if(b.dataset.blsz!==undefined){BL.brush=+b.dataset.blsz;render();return}
@@ -1595,7 +1595,10 @@ function drawWM(x,w,h){if(!WM.img)return;const asp=WM.img.naturalHeight/Math.max
    Xuất ảnh gộp lớp này ở độ phân giải xuất. */
 const BLSTYLES=[['sq','Ô vuông'],['tri','Tam giác'],['bokeh','Đốm sáng'],
  ['motion','Cử động'],['gauss','Gaussian'],['horiz','Nằm ngang']];
-function blReset(){blC=null;blHist=[];blBox=null;blFx=null;blSnap=null;blSnapStamp=-1;BL.faceOn=false;blMaskVer++}
+/* Mức mờ mặc định luôn 3% mỗi lần mở công cụ / đổi chế độ / ảnh mới
+   (cả Thủ công lẫn Mặt mờ) — không nhớ mức cũ giữa các lần mở. */
+function blDefaultLevel(){BL.level=3;blFx=null}
+function blReset(){blC=null;blHist=[];blBox=null;blFx=null;blSnap=null;blSnapStamp=-1;BL.faceOn=false;BL.level=3;blMaskVer++}
 function blEnsure(){if(!blC||blC.width!=W||blC.height!=H){blC=document.createElement('canvas');
  blC.width=W;blC.height=H;blBox=null}return blC}
 function blHasManual(){return !!blBox}
@@ -2484,7 +2487,7 @@ window.BC={WM,AI,drawWM,drawOv,compositeLockCanvas,compositePixels,buildInpaintW
  setShowLM:v=>{showLM=v;drawOv()},
  setZoom:v=>{zoom=Math.max(.3,Math.min(6,v));fit()},fit,
  state:()=>({tab,has,W,H,zoom,det:{...DET,hiddenPoints:[...DET.hiddenPoints]}}),
- setTab:t=>{tab=t;mark();render(1);drawOv()},mSetDetent,
+ setTab:t=>{const prevTab=tab;tab=t;if(t=='blur'&&prevTab!='blur')blDefaultLevel();mark();render(1);drawOv()},mSetDetent,
  BL,blPaint,blEnsure,protPaintSeg,protUndo,toggleEye,togglePaint,protState:()=>({paint:protPaint,erase:protErase,brush:protBrush,ck,autoOn,autoReady,hist:protHist.length}),autoMask:()=>auto,blUndo,blClear,blCompositeInto,blFaceEllipse,blEffMask,wmEditOpen,wmEditState:()=>({open:WME.open,tool:WME.tool,brush:WME.brush,soft:WME.soft,zoom:WME.zoom,crop:{...WME.crop},hist:WME.hist.length,w:WME.work?WME.work.width:0,h:WME.work?WME.work.height:0,scale:WME.scale,ox:WME.ox,oy:WME.oy}),
  setKP:k=>{KP=k},blSet:(k,v)=>{BL[k]=v;blFx=null;drawOv()},mTools:()=>mTools.map(t=>t.type+':'+t.label),mSelect:k=>{mSelKey[tab]=k;mToolsRender();mZoneRender()}};
 
@@ -2568,7 +2571,9 @@ function showHome(view){document.body.dataset.screen='home';
  $('#homeScroll').scrollTop=0}
 function enterEditor(feat){document.body.dataset.screen='editor';
  if(feat&&feat!='drafts'){if(feat=='heal'){tab='face';fsub='acne'}else tab=feat;
-  opt=0;if(tab=='ai'||tab=='wm'||tab=='blur'){ck=false;orig=0}mark();render(1);drawOv()}
+  opt=0;if(tab=='blur')blDefaultLevel();
+  if(tab=='ai'||tab=='wm'||tab=='blur'){ck=false;orig=0}mark();render(1);drawOv()}
+ else if(tab=='blur'){blDefaultLevel();mark();render(1);drawOv()}
  requestAnimationFrame(()=>fit())}
 function openFeature(feat){if(feat=='drafts'){showHome('drafts');return}
  if(has){enterEditor(feat);return}
