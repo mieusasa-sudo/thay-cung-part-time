@@ -853,10 +853,11 @@ function hlResetLines(){hlEnsure();hlPushUndo();const d=hlDefaults();const L=lin
  say('Đã đặt lại 2 line về vị trí mặc định.')}
 /* Scale thật vùng giữa 2 line: slider -> tỉ lệ chiều cao vùng.
    ±30 ≈ 1.32×/0.76×, ±60 ≈ 1.61×/0.62×, ±100 ≈ 2.05×/0.49×.
-   Phần trên line trên giữ nguyên; vùng giữa scale đều; phần dưới line
-   dưới dịch theo nguyên khối (không méo) nên cả khu vực ngắn/dài thật.
-   Tính trong shader qua uniform (hlY1/hlBand/hlS/hlF) vì độ dời phần
-   dưới có thể >0.1 chiều cao ảnh — vượt trần mã hoá trường dời.
+   NEO ĐÁY: mép dưới ảnh + phần dưới line dưới đứng yên tuyệt đối;
+   vùng giữa 2 line giãn/nén hấp thụ thay đổi, phần trên line trên
+   dịch lên (kéo cao) / xuống (thu ngắn) nguyên khối. Đáy hình
+   không bị kéo lên dãn méo như cơ chế cũ.
+   Tính trong shader qua uniform (hlY1/hlBand/hlS/hlF).
    hlDisp() là bản JS của cùng công thức, ghi vào htD để QA đo. */
 function scaleFor(v){const u=Math.sign(v)*Math.pow(Math.abs(v)/100,.8);return Math.exp(.72*u)}
 function hlScale(){return scaleFor(BD.height)}
@@ -870,9 +871,9 @@ function hlSramp(x,L,f){ /* clamp(x,0,L) làm mượt 2 đầu trong ±f */
  if(x<L+f){const t=(x-L+f)/(2*f);return L-f+2*f*(t-(t*t*t-.5*t*t*t*t))}
  return L}
 function hlDisp(y){if(!BD.height)return 0;const band=HL.y2-HL.y1;if(band<=.03)return 0;
- const sc=hlScale();return (1/sc-1)*hlSramp(y-HL.y1,band*sc,hlFeather())}
+ const sc=hlScale();return (1-1/sc)*hlSramp(HL.y2-y,band*sc,hlFeather())}
 function lgDisp(y){if(!BD.legs)return 0;const band=LL.y2-LL.y1;if(band<=.03)return 0;
- const sc=lgScale();return (1/sc-1)*hlSramp(y-LL.y1,band*sc,lgFeather())}
+ const sc=lgScale();return (1-1/sc)*hlSramp(LL.y2-y,band*sc,lgFeather())}
 function applyShape(){if(shapeSel<0)return;const q=SHAPES[shapeSel],f=shapeAmt/100;
  BD.waist=Math.round(q[1]*f);BD.bust=Math.round(q[2]*f);BD.hips=Math.round(q[3]*f);
  BD.thighs=Math.round(q[4]*f);BD.legs=Math.round(q[5]*f);BD.width=Math.round(q[6]*f);
@@ -891,9 +892,18 @@ let rmC=document.createElement('canvas');rmC.width=rmC.height=G;let RG1C=null,RG
 const vs=`#version 300 es
 out vec2 v;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);v=p;gl_Position=vec4(p*2.-1.,0,1);}`;
 const fs=`#version 300 es
-precision highp float;in vec2 v;out vec4 o;uniform sampler2D I,D,R1,R2;uniform float asp,sm,sh,ct,sa,wm,bl,vg,orig,ov,ev,bl2,mo,eb,na,tw,st,mkB,mkL,mkLt,mkS,mkEy,mkC,mkBr,mkMs,rmv,ctLo,ctHi,ctE,ctM,msM,ex,hlY1,hlBand,hlS,hlF,lgY1,lgBand,lgS,lgF,hlWhole;uniform vec3 mkBC,mkLC,mkSC,mkEC,mkBrC,mkCC,mkMsC;
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D I,D,R1,R2;uniform float asp,sm,sh,ct,sa,wm,bl,vg,orig,ov,ev,bl2,mo,eb,na,tw,st,mkB,mkL,mkLt,mkS,mkEy,mkC,mkBr,mkMs,rmv,ctLo,ctHi,ctE,ctM,msM,ex,hlY1,hlBand,hlS,hlF,lgY1,lgBand,lgS,lgF,hlWhole;uniform vec2 iTex;uniform vec3 mkBC,mkLC,mkSC,mkEC,mkBrC,mkCC,mkMsC;
 float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
 vec3 blur8(vec2 uv){vec3 a=texture(I,uv).rgb;for(int i=0;i<8;i++){float f=float(i),an=f*.7853;a+=texture(I,uv+vec2(cos(an)/asp,sin(an))*.006).rgb;}return a/9.;}
+vec2 refl(vec2 uv){vec2 t=abs(mod(uv,2.)-1.);return 1.-t;}
+vec3 sampleI(vec2 uv){ /* bicubic Catmull-Rom, 4 tap bilinear (GPU Gems) */
+ vec2 p=refl(uv)/iTex-.5;vec2 f=fract(p);p=floor(p);
+ vec2 w0=f*f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),
+      w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f);
+ vec2 g0=w0+w1,g1=w2+w3;
+ vec2 h0=(w1/g0-0.5+p)*iTex,h1=(w3/g1+1.5+p)*iTex;
+ return mix(mix(texture(I,vec2(h0.x,h0.y)).rgb,texture(I,vec2(h1.x,h0.y)).rgb,g1.x),
+            mix(texture(I,vec2(h0.x,h1.y)).rgb,texture(I,vec2(h1.x,h1.y)).rgb,g1.x),g1.y);}
 float hlSramp(float x,float L,float f){
  if(x<=-f)return 0.;
  if(x<f){float t=(x+f)/(2.*f);return 2.*f*(t*t*t-.5*t*t*t*t);}
@@ -903,15 +913,23 @@ float hlSramp(float x,float L,float f){
 void main(){vec4 t=texture(D,v);vec2 d=(t.rg-.5)/5.;float m=t.b;vec2 uv=orig>.5?v:v-d*(1.-m);
  vec3 c;
  if(orig<.5&&(hlS!=1.||lgS!=1.)){
-  /* Chiều cao + Chân dài: vùng giữa 2 line scale thật, phần dưới dịch theo.
-     hlWhole=1 (mặc định như clip): giãn/nén CẢ MẢNG ảnh trong vùng — người
-     lẫn nền cửa/tường. hlWhole=0: BG Bảo vệ khóa nền, chỉ người scale. */
-  vec2 uvH=uv;float yTop=1.-v.y;
-  if(hlS!=1.)uvH.y-=(1./hlS-1.)*hlSramp(yTop-hlY1,hlBand*hlS,hlF);
-  if(lgS!=1.)uvH.y-=(1./lgS-1.)*hlSramp(yTop-lgY1,lgBand*lgS,lgF);
+  /* Chiều cao + Chân dài NEO ĐÁY: phần dưới line dưới + mép đáy đứng
+     yên; vùng giữa 2 line giãn/nén, phần trên dịch theo. hlWhole=1:
+     giãn cả mảng (người + nền). hlWhole=0: BG khóa nền, chỉ người. */
+  vec2 uvH=uv;float yTop=1.-v.y;float stretch=1.;float dTot=0.;
+  if(hlS!=1.){float d=(1.-1./hlS)*hlSramp((hlY1+hlBand)-yTop,hlBand*hlS,hlF);uvH.y-=d;dTot+=d;stretch=max(stretch,hlS);}
+  if(lgS!=1.){float d=(1.-1./lgS)*hlSramp((lgY1+lgBand)-yTop,lgBand*lgS,lgF);uvH.y-=d;dTot+=d;stretch=max(stretch,lgS);}
+  float wWarp=clamp(abs(dTot)*60.,0.,1.); /* đáy neo: d=0 -> pixel gốc nguyên vẹn */
   float mSrc=texture(D,uvH).b;
   float bgLock=(1.-hlWhole)*smoothstep(.35,.65,mSrc)*smoothstep(.35,.65,m);
-  c=mix(texture(I,uvH).rgb,texture(I,uv).rgb,bgLock);uv=uvH;
+  vec3 cH=sampleI(uvH);
+  if(stretch>1.02){ /* bù chi tiết vùng giãn, không quầng sáng */
+   vec3 soft=(texture(I,uvH+vec2(0.,1.6*iTex.y)).rgb+texture(I,uvH-vec2(0.,1.6*iTex.y)).rgb
+             +texture(I,uvH+vec2(1.6*iTex.x,0.)).rgb+texture(I,uvH-vec2(1.6*iTex.x,0.)).rgb)*.25;
+   float k=min(.55,(stretch-1.)*.8)*wWarp;
+   cH=clamp(cH+(cH-soft)*k,0.,1.);}
+  cH=mix(texture(I,uvH).rgb,cH,wWarp);
+  c=mix(cH,texture(I,uv).rgb,bgLock);uv=uvH;
  }else c=texture(I,uv).rgb;
 if(orig<.5){
  c*=1.+ex;
@@ -940,7 +958,11 @@ if(rmv>.5)c=mix(c,vec3(1.,.25,.55),t.a*.55);
 if(ov>.5)c=mix(c,vec3(.5,.3,.95),m*.5);o=vec4(clamp(c,0.,1.),1);}`;
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
-function mk(u){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
+function mk(u){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,u==0?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ if(u==0){const an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))}}
+function texI(src){gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+ gl.generateMipmap(gl.TEXTURE_2D);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)}
 mk(0);mk(1);mk(2);mk(3);gl.uniform1i(gl.getUniformLocation(pr,'I'),0);gl.uniform1i(gl.getUniformLocation(pr,'D'),1);gl.uniform1i(gl.getUniformLocation(pr,'R1'),2);gl.uniform1i(gl.getUniformLocation(pr,'R2'),3);
 for(const u of [2,3]){gl.activeTexture(gl.TEXTURE0+u);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]))}
 const U=n=>gl.getUniformLocation(pr,n),kinds=()=>B.kind=='mask'||B.kind=='unmask';
@@ -949,6 +971,7 @@ function draw(){if(!has)return;if(rmDirty){const px=rmC.getContext('2d').getImag
  for(let i=0;i<G*G;i++){const a=autoOn?auto[i]:0;const pr2=autoOn?Math.min(1,(1-a)+a*(1-a)*1.6):1;u8[i*4]=Math.max(0,Math.min(1,.5+(data[i*3]+(faceD[i*3]+bodyD[i*3])*pr2 +legD[i*3])*5))*255;u8[i*4+1]=Math.max(0,Math.min(1,.5+(data[i*3+1]+(faceD[i*3+1]+bodyD[i*3+1])*pr2 +legD[i*3+1])*5))*255;u8[i*4+2]=Math.max(0,Math.min(1,(autoOn?auto[i]:0)+data[i*3+2]))*255;u8[i*4+3]=rmPx?rmPx[(G-1-(i/G|0))*G+(i%G)]:255}
  gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,G,G,0,gl.RGBA,gl.UNSIGNED_BYTE,u8);
  gl.viewport(0,0,cv.width,cv.height);gl.uniform1f(U('asp'),cv.width/cv.height);
+ gl.uniform2f(U('iTex'),1/Math.max(1,W),1/Math.max(1,H));
  if(BD.height||BD.legs)hlEnsure();
  gl.uniform1f(U('hlY1'),HL.y1);gl.uniform1f(U('hlBand'),Math.max(0,HL.y2-HL.y1));
  gl.uniform1f(U('hlS'),BD.height?hlScale():1);gl.uniform1f(U('hlF'),hlFeather());
@@ -966,9 +989,14 @@ function showCrop(){removeCrop();const b=document.createElement('div');b.id='cro
   placeCrop()});
  b.addEventListener('pointerup',()=>md=null)}
 function removeCrop(){const b=$('#cropbox');if(b)b.remove()}
-function bakeCanvas(nc,name,keepP){const s=Math.min(1,2048/Math.max(nc.width,nc.height));if(s<1){const t2=document.createElement('canvas');t2.width=Math.round(nc.width*s);t2.height=Math.round(nc.height*s);t2.getContext('2d').drawImage(nc,0,0,t2.width,t2.height);nc=t2}
+function bakeCanvas(nc,name,keepP){const cap=Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096);
+ let s=Math.min(1,cap/Math.max(nc.width,nc.height));
+ while(s<1){const f2=Math.max(s,.5),t2=document.createElement('canvas');
+  t2.width=Math.max(1,Math.round(nc.width*f2));t2.height=Math.max(1,Math.round(nc.height*f2));
+  const x2=t2.getContext('2d');x2.imageSmoothingEnabled=true;x2.imageSmoothingQuality='high';
+  x2.drawImage(nc,0,0,t2.width,t2.height);nc=t2;s=Math.min(1,cap/Math.max(nc.width,nc.height))}
  cropOn=false;removeCrop();cv.width=nc.width;cv.height=nc.height;
- gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,nc);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+ texI(nc);
  const q=document.createElement('canvas');q.width=52;q.height=62;q.getContext('2d').drawImage(nc,0,0,52,62);$('#th').src=q.toDataURL();$('#th').hidden=false;
  srcC=nc;W=cv.width;H=cv.height;aiC=null;aiHist=[];AI.result=null;autoOn=false;autoReady=false;auto.fill(0);ck=false;protPaint=false;protHist.length=0;protVer++;syncProtUI();has=true;data.fill(0);faceD.fill(0);bodyD.fill(0);legD.fill(0);htD.fill(0);
  HL={y1:.55,y2:.90,init:false,touched:false};LL={y1:.55,y2:.90,init:false,touched:false};hlWhole=true;hlDrag=null;hlHist=[];hlRedo=[];KP=null;healC=null;lastHealMask=null;blReset();DET.face=DET.body=DET.seg='idle';DET.err='';DET.faceSource='none';DET.hiddenPoints=[];detectSeq++;for(const k in F)F[k]=0;for(const k in BD)BD[k]=0;if(!keepP)for(const k in P)P[k]=PDEF[k];lookSel=-1;shapeSel=-1;eoSel=-1;bustPre=-1;bustPos=null;bSnap=null;filtSel=-1;mkC=null;mkHist=[];mkRedo=[];Object.assign(BT,BTDEF);btHist=[];btRedo=[];btFx=null;btMaskC=null;btBrush=false;btBdBase=null;btHairAdd=null;btHairErase=null;btHairMode='';btHairView=false;MK.preset=-1;MK.lashOn=false;MK.wing=0;MK.gloss=0;MK.freckAmt=0;POSE=null;LM=null;RG1C=RG2C=null;phist.length=0;hk.length=0;rmC.getContext('2d').clearRect(0,0,G,G);rmPx=null;rmDirty=false;hist=[];redo=[];$('#empty').hidden=true;$('#wrap').hidden=false;if(name)$('#fname').textContent=name;fit();draw();
@@ -1078,8 +1106,13 @@ function render(fresh){R.length=0;const T=TABS[tab];let h=`<h2>${T[2]}</h2><p cl
     +`<button class="rst" data-rb>⟲ Reset thân</button>`}
   h+='</div></div>'+detBox()}
  else if(tab=='face'){h+=`<div class="ftabs">${[['pre','Presets'],['teeth','Teeth'],['wr','Wrinkle'],['acne','Acne']].map(s=>`<button data-fs="${s[0]}" class="${fsub==s[0]?'on':''}">${s[1]}</button>`).join('')}</div>`;
-  if(fsub=='pre'){h+=`<div class="fg">MAGIC — ONE-TAP RETOUCH</div><div class="looks">${LOOKS.map((L,i)=>`<button data-lk="${i}" class="${lookSel==i?'on':''}"><span class="lth" style="background:${L[2]}"></span>${L[0]}</button>`).join('')}</div>`;
-   h+=`<div class="${KP?'':'dim'}"><div class="fg">FACE</div>`+fsl('Đầu to nhỏ','head',-100,100)+fsl('Mặt to nhỏ','fsize',-100,100)+fsl('Mặt thon','slim',0,100)+fsl('Hairline','hair',-100,100)+`<div class="fg">EYES</div>`+fsl('Eye size','eye',-100,100)+fsl('Pupil size','pupil',-100,100)+fsl('Eye shape','eshape',-100,100)+`<div class="fg">MŨI</div>`+fsl('Kích thước mũi','nose',-100,100)+fsl('Chiều rộng mũi (cánh mũi)','nwidth',-100,100)+fsl('Sống mũi','nbridge',-100,100)+fsl('Gốc mũi','nroot',-100,100)+`<div class="fg">LIPS</div>`+fsl('Lip size','lip',-100,100)+`<button class="rst" data-rf>⟲ Reset face adjustments</button></div>`}
+  if(fsub=='pre'){h+=`<details class="acc" open><summary>Magic — chạm là đẹp</summary><div class="in"><div class="looks">${LOOKS.map((L,i)=>`<button data-lk="${i}" class="${lookSel==i?'on':''}"><span class="lth" style="background:${L[2]}"></span>${L[0]}</button>`).join('')}</div></div></details>`;
+   h+=`<div class="${KP?'':'dim'}">`
+    +`<details class="acc"><summary>Khuôn mặt</summary><div class="in">`+fsl('Đầu to nhỏ','head',-100,100)+fsl('Mặt to nhỏ','fsize',-100,100)+fsl('Mặt thon','slim',0,100)+fsl('Hairline','hair',-100,100)+'</div></details>'
+    +`<details class="acc"><summary>Mắt</summary><div class="in">`+fsl('Eye size','eye',-100,100)+fsl('Pupil size','pupil',-100,100)+fsl('Eye shape','eshape',-100,100)+'</div></details>'
+    +`<details class="acc"><summary>Mũi</summary><div class="in">`+fsl('Kích thước mũi','nose',-100,100)+fsl('Chiều rộng mũi (cánh mũi)','nwidth',-100,100)+fsl('Sống mũi','nbridge',-100,100)+fsl('Gốc mũi','nroot',-100,100)+'</div></details>'
+    +`<details class="acc"><summary>Môi</summary><div class="in">`+fsl('Lip size','lip',-100,100)+'</div></details>'
+    +`<button class="rst" data-rf>⟲ Reset face adjustments</button></div>`}
   if(fsub=='pre')h+=detBox();
   else if(fsub=='teeth')h+=sl('Teeth whitening','tw',0,1,.01,100,'%')+'<p class="hint">Chỉ tác động vùng răng (sáng, ít màu) trong miệng đã nhận diện, không lem ra môi.</p>';
   else if(fsub=='wr')h+=sl('Wrinkle','na',0,1,.01,100,'%')+'<p class="hint">Làm mềm rãnh cười / nếp nhăn theo vùng đã nhận diện.</p>';
@@ -1088,7 +1121,8 @@ function render(fresh){R.length=0;const T=TABS[tab];let h=`<h2>${T[2]}</h2><p cl
    <div class="szchips">${[['1px',1],['2px',2],['XS',4],['S',8],['M',14],['L',24],['XL',40]].map(s=>`<button data-hs="${s[1]}" class="${healSize==s[1]?'on':''}">${s[0]}</button>`).join('')}</div>
    <div class="r"><span>Cỡ cọ (px ảnh gốc)</span><b id="healv">${healSize}px</b></div><input type="range" id="heals" min="1" max="80" step="0.5" value="${healSize}">
    <p class="hint">Cọ tính theo pixel ảnh gốc: zoom càng sâu càng tô tinh vào kẽ/vết nhỏ. Kéo cọ tô lên mụn / thâm / nếp nhăn rồi thả tay — da tự lấp bằng vùng xung quanh, mép feather mịn, giữ vân da, không sần, không nhòe, không ố đen. Hoàn tác ↶ quay lại từng nét.</p>`}
- else if(tab=='skin')h+=`<div class="fg">SKIN</div>`+sl('Smooth','sm',0,1,.01,100,'%')+sl('Even tone','ev',0,1,.01,100,'%')+sl('Sáng da','sh',-.2,.3,.005,200,'')+`<div class="fg">PHOTO REFINEMENTS</div>`+sl('Blemishes','bl2',0,1,.01,100,'%')+sl('Moles','mo',0,1,.01,100,'%')+sl('Eye bags','eb',0,1,.01,100,'%')+sl('Nasolabial folds','na',0,1,.01,100,'%')+sl('Teeth whitening','tw',0,1,.01,100,'%')+sl('Skin tone','st',0,1,.01,100,'%')+'<p class="hint">Các mục Refinements chạy theo vùng mặt đã nhận diện.</p>';
+ else if(tab=='skin')h+=`<details class="acc" open><summary>Da</summary><div class="in">`+sl('Smooth','sm',0,1,.01,100,'%')+sl('Even tone','ev',0,1,.01,100,'%')+sl('Sáng da','sh',-.2,.3,.005,200,'')+'</div></details>'
+  +`<details class="acc"><summary>Tinh chỉnh da</summary><div class="in">`+sl('Blemishes','bl2',0,1,.01,100,'%')+sl('Moles','mo',0,1,.01,100,'%')+sl('Eye bags','eb',0,1,.01,100,'%')+sl('Nasolabial folds','na',0,1,.01,100,'%')+sl('Teeth whitening','tw',0,1,.01,100,'%')+sl('Skin tone','st',0,1,.01,100,'%')+'<p class="hint">Các mục này chạy theo vùng mặt đã nhận diện.</p></div></details>';
  else if(tab=='mk')h+=mkPanel();
  else if(tab=='rm')h+=`<div class="ftabs"><button data-rmm="paint" class="${rmMode=='paint'?'on':''}">Paint</button><button data-rmm="erase" class="${rmMode=='erase'?'on':''}">Erase</button><button data-rmm="pick" class="${rmMode=='pick'?'on':''}">Chạm chọn vật</button></div>`+(rmMode=='pick'?`<div class="r"><span>Độ nhạy chọn</span><b id="rpv">${rmTol}</b></div><input type="range" id="rps" min="5" max="60" step="1" value="${rmTol}"><p class="hint">Chạm thẳng vào vật muốn xoá (logo, watermark, đồ vật) — app tự bắt trọn vật đó. Còn sót thì chạm thêm lần nữa; lan ra nền quá thì giảm Độ nhạy. Xong bấm Remove.</p>`:`<div class="r"><span>Brush size</span><b id="rmv2">${rmSize}%</b></div><input type="range" id="rms" min="2" max="40" step="1" value="${rmSize}">`)+`<button class="rst" data-rclear>Clear mask</button><button class="bigbtn" data-rgo>Remove</button><p class="hint">Thuật toán lấp nền hợp nhất với vật nhỏ trên nền đều.</p>`;
  else if(tab=='edit')h+=`<details class="acc" open><summary>Cắt ảnh</summary><div class="in"><div class="chips"><div class="chips">${RATIOS.map((r,i)=>`<button data-cr="${i}" class="${cropOn&&cropR==r[1]?'on':''}">${r[0]}</button>`).join('')}</div>`
@@ -1999,7 +2033,7 @@ function healApply(){
  say('Đã xoá vết — da lấp bằng vùng xung quanh, giữ vân da. Hoàn tác ↶ quay lại từng nét.');
  return true;
 }
-function uploadImage(){gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,srcC);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)}
+function uploadImage(){texI(srcC)}
 function pushPixelUndo(x,y,w,h){x=Math.max(0,Math.floor(x));y=Math.max(0,Math.floor(y));w=Math.min(W-x,Math.ceil(w));h=Math.min(H-y,Math.ceil(h));if(w<=0||h<=0)return;const img=srcC.getContext('2d').getImageData(x,y,w,h);phist.push({x,y,w,h,img});if(phist.length>12)phist.shift();hist.push(data.slice());hk.push('p');redo=[]}
 function rmPaint(p){const x=rmC.getContext('2d'),cx=p.x*G,cy=(1-p.y)*G,r=rmSize/100*G*.5;x.globalCompositeOperation=rmMode=='paint'?'source-over':'destination-out';const g=x.createRadialGradient(cx,cy,0,cx,cy,r);if(rmMode=='paint'){g.addColorStop(0,'rgba(255,0,0,0.9)');g.addColorStop(1,'rgba(255,0,0,0)')}else{g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)')}x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.globalCompositeOperation='source-over';rmDirty=true}
 function doPick(p){const sx=Math.min(G-1,Math.max(0,Math.round(p.x*G))),sy=Math.min(G-1,Math.max(0,Math.round((1-p.y)*G)));
@@ -2077,7 +2111,7 @@ function openExp(){const M=Math.max(W,H),opts=[['Gốc',0],['1K',1024],['Full HD
 function expAt(px){const ow=cv.width,oh=cv.height,sck=ck,t=tab;const restore=()=>{cv.width=ow;cv.height=oh;ck=sck;tab=t;fit();draw()};
  say('Đang xuất ảnh…');
  try{const M=Math.max(W,H),s=px?px/M:1;cv.width=Math.max(1,Math.round(W*s));cv.height=Math.max(1,Math.round(H*s));ck=false;tab='';draw();
- let out=document.createElement('canvas');out.width=cv.width;out.height=cv.height;let ox=out.getContext('2d');ox.drawImage(cv,0,0);
+ let out=document.createElement('canvas');out.width=cv.width;out.height=cv.height;let ox=out.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(cv,0,0);
  btCompositeInto(ox,out.width,out.height);
  blCompositeInto(ox,out,out.width,out.height);
  mkAutoDraw(ox,out.width,out.height);mkDrawManual(ox,out.width,out.height);
@@ -2478,20 +2512,23 @@ function mkPanel(){
  const auto=MK.mode=='auto',tool=MKTOOLS.find(t=>t[0]==MK.tool)||MKTOOLS[0];
  const mode=`<div class="ftabs"><button data-mkbtn="mode-auto" class="${auto?'on':''}">✨ Tự động</button><button data-mkbtn="mode-manual" class="${auto?'':'on'}">🖌 Thủ công</button></div>`;
  if(auto){const list=MKPRESETS.map((q,i)=>[q,i]).filter(([q])=>MK.cat=='hot'?q.hot:q.cat.split(' ').includes(MK.cat));
-  return mode+`<div class="fg">THƯ VIỆN LOOK — ${MKPRESETS.length} LOOK, CHẠM LÀ THẤY NGAY</div>
+  return mode+`<details class="acc" open><summary>Thư viện look — ${MKPRESETS.length} look</summary><div class="in">
   <div class="mkcats">${MKCATS.map(c=>`<button data-mkbtn="cat-${c[0]}" class="${MK.cat==c[0]?'on':''}">${c[1]}</button>`).join('')}</div>
   <div class="looks mklooks">${list.map(([q,i])=>`<button data-mkbtn="preset-${i}" class="${MK.preset==i?'on':''}" style="position:relative"><span class="lth">${mkThumb(q)}</span>${q.n}${q.pro?'<span class="prodia" title="Look Pro" aria-label="Look Pro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="url(#pbDiaGrad)"/><path d="M2 9h20M12 21L8 9l2.5-6M12 21l4-12-2.5-6" stroke="#fff" fill="none" stroke-width="1"/></svg></span>':''}</button>`).join('')}</div>
   <div class="r"><span>Cường độ look</span><b data-mkv="amt">${MK.amt}%</b></div>
   <input type="range" data-mkslider="amt" min="0" max="100" step="1" value="${MK.amt}">
-  <div class="fg">TINH CHỈNH TỪNG KÊNH — GIỮ KHI ĐỔI LOOK</div>
+  </div></details>
+  <details class="acc"><summary>Tinh chỉnh từng kênh</summary><div class="in">
   ${[['lip','Son'],['blush','Má hồng'],['eye','Mắt'],['lash','Lông mi']].map(([k,n])=>`<div class="r"><span>${n}</span><b data-mkftv="${k}">${MK.ft[k]}%</b></div><input type="range" data-mkft="${k}" min="0" max="150" step="1" value="${MK.ft[k]}">`).join('')}
   <div class="chips"><button data-mkbtn="freckles" class="${MK.freckles?'on':''}">Tàn nhang giả: ${MK.freckles?'BẬT':'TẮT'}</button></div>
-  <div class="fg">LÔNG MI SỢI THẬT</div>
+  </div></details>
+  <details class="acc"><summary>Lông mi sợi thật</summary><div class="in">
   <div class="chips">${MKLASH.map(q=>`<button data-mkbtn="lash-${q[0]}" class="${MK.lash==q[0]?'on':''}">${q[1]}</button>`).join('')}</div>
   <div class="r"><span>Độ dài mi</span><b data-mkv="lashLen">${MK.lashLen}%</b></div>
   <input type="range" data-mkslider="lashLen" min="0" max="100" step="1" value="${MK.lashLen}">
   <div class="r"><span>Độ dày mi</span><b data-mkv="lashThick">${MK.lashThick}%</b></div>
   <input type="range" data-mkslider="lashThick" min="0" max="100" step="1" value="${MK.lashThick}">
+  </div></details>
   <details class="acc"><summary>Bọng mắt aegyo-sal</summary><div class="in">
    <div class="chips">${[['natural','Tự nhiên'],['douyin','Douyin hồng'],['sparkle','Lấp lánh'],['bold','Đậm rõ']].map(c=>`<button data-mkbtn="aegyo-${c[0]}" class="${MK.aegyo==c[0]&&MK.aegyoAmt>0?'on':''}">${c[1]}</button>`).join('')}</div>
    <div class="r"><span>Đậm nhạt bọng mắt</span><b data-mkv="aegyoAmt">${MK.aegyoAmt}%</b></div>
@@ -2511,18 +2548,21 @@ function mkPanel(){
   <div class="rowbtns"><button data-mkbtn="undo">↶ Hoàn tác</button><button data-mkbtn="redo">↷ Làm lại</button></div>
   <button class="rst" data-rm2>⟲ Xoá trang điểm</button>
   <p class="hint">Look tự phối theo gu đậm rõ: má, mắt, mi, môi áp theo vùng mặt đã nhận diện; kéo Cường độ để nhẹ/nặng, tinh chỉnh từng kênh giữ nguyên khi đổi look.</p>`}
- return mode+`<div class="fg">TỰ TRANG ĐIỂM BẰNG CỌ</div>
+ return mode+`<details class="acc" open><summary>Tự trang điểm bằng cọ</summary><div class="in">
   <div class="chips mktools">${MKTOOLS.map(t=>`<button data-mkbtn="tool-${t[0]}" class="${MK.tool==t[0]&&!MK.erase?'on':''}">${t[1]}</button>`).join('')}
    <button data-mkbtn="erase" class="${MK.erase?'on':''}">⌫ Tẩy</button></div>
-  <div class="fg">MÀU ${tool[1].toUpperCase()}</div>
+  </div></details>
+  <details class="acc"><summary>Màu ${tool[1]}</summary><div class="in">
   <div class="sws mksw">${tool[2].map(c=>`<button data-mkbtn="color-${c}" class="${MK.color==c?'on':''}" style="background:${c}" title="${c}" aria-label="${c}"></button>`).join('')}</div>
+  </div></details>
+  <details class="acc"><summary>Cỡ cọ &amp; độ đậm</summary><div class="in">
   <div class="szchips">${[['1px',1],['2px',2],['XS',4],['S',8],['M',14],['L',24],['XL',40]].map(z=>`<button data-mkbtn="size-${z[1]}" class="${MK.brush==z[1]?'on':''}">${z[0]}</button>`).join('')}</div>
   <div class="r"><span>Cỡ cọ (px ảnh gốc)</span><b data-mkv="brush">${MK.brush}px</b></div>
   <input type="range" data-mkslider="brush" min="1" max="80" step="0.5" value="${MK.brush}">
   <div class="r"><span>Độ đậm</span><b data-mkv="opacity">${MK.opacity}%</b></div>
   <input type="range" data-mkslider="opacity" min="1" max="100" step="1" value="${MK.opacity}">
   <div class="rowbtns"><button data-mkbtn="undo">↶ Hoàn tác nét</button><button data-mkbtn="redo">↷ Làm lại nét</button><button data-mkbtn="clear">⟲ Xoá nét cọ</button></div>
-  <p class="hint">Zoom sâu rồi vẽ eyeliner/son bằng cọ 1–2px. Nét hòa mềm kiểu makeup, giữ vân da/môi; tẩy và hoàn tác từng nét.</p>`;
+  <p class="hint">Zoom sâu rồi vẽ eyeliner/son bằng cọ 1–2px. Nét hòa mềm kiểu makeup, giữ vân da/môi; tẩy và hoàn tác từng nét.</p></div></details>`;
 }
 function mkThumb(q){const c=q.c,p=q.p,bl=Math.min(.95,.25+p.mkB*.7),sh=Math.min(.9,.2+p.mkS*.65);
  const fr=q.freck>.3?'<g fill="#8a5a3b" opacity=".55">'+[[22,34],[27,36],[32,35],[37,36],[42,34],[25,38],[39,38],[32,33]].map(d=>`<circle cx="${d[0]}" cy="${d[1]}" r=".9"/>`).join('')+'</g>':'';
@@ -2809,23 +2849,61 @@ function mkDrawAegyoHlLip(x,w,h){
  const eye=(a,b)=>LM[a]&&LM[b]?{x:(LM[a].x+LM[b].x)/2*w,y:(LM[a].y+LM[b].y)/2*h,
   ew:Math.abs(LM[b].x-LM[a].x)*w}:null;
  const eL=eye(33,133),eR=eye(362,263);
- /* Bọng mắt aegyo-sal: gờ sáng dưới mi + rãnh bóng mảnh */
+ /* Bọng mắt aegyo-sal ôm theo mí dưới: dải cong từ khoé trong tới đuôi
+    mắt theo landmark mí dưới từng mắt — sáng mềm ở đỉnh bọng, đường
+    bóng mảnh dưới bọng, mờ dần hai đầu, không vệt cứng/ngắn/lệch. */
  if(MK.aegyoAmt>0){const f=MK.aegyoAmt/100;
-  const styles={natural:{col:'rgba(255,235,225,A)',a:.34,line:.16,drop:.30},
-   douyin:{col:'rgba(255,170,195,A)',a:.52,line:.30,drop:.34},
-   sparkle:{col:'rgba(255,240,220,A)',a:.55,line:.22,drop:.32},
-   bold:{col:'rgba(255,200,205,A)',a:.72,line:.48,drop:.38}};
+  const styles={natural:{tint:'255,235,225',a:.20,line:.12,drop:.115,thick:.11},
+   douyin:{tint:'255,175,200',a:.32,line:.22,drop:.135,thick:.13},
+   sparkle:{tint:'255,242,222',a:.34,line:.16,drop:.125,thick:.12},
+   bold:{tint:'255,205,210',a:.44,line:.34,drop:.15,thick:.145}};
   const st=styles[MK.aegyo]||styles.douyin;
-  for(const e of[eL,eR]){if(!e)continue;
-   const cy=e.y+e.ew*st.drop;
-   mkSoft(x,e.x,cy,e.ew*.52,e.ew*.20,st.col,st.a*f,'screen');
-   x.save();x.strokeStyle='rgba(150,85,80,'+(st.line*f).toFixed(3)+')';
-   x.lineWidth=Math.max(1,e.ew*.028);x.lineCap='round';
-   x.beginPath();x.arc(e.x,cy-e.ew*.16,e.ew*.46,Math.PI*.18,Math.PI*.82);x.stroke();x.restore();
-   if(MK.aegyo=='sparkle'){x.save();x.fillStyle='rgba(255,255,255,'+(.85*f).toFixed(3)+')';
-    for(let i=0;i<9;i++){const t=i/8,px=e.x+(t-.5)*e.ew*.85,
-     py=cy+Math.sin(t*Math.PI)*e.ew*.05+((i*37)%5-2)*e.ew*.012;
-     x.beginPath();x.arc(px,py,Math.max(.7,e.ew*.016),0,7);x.fill()}x.restore()}}}
+  const loChains=[[33,7,163,144,145,153,154,155,133],
+                  [263,249,390,373,374,380,381,382,362]];
+  for(const chain of loChains){
+   if(!chain.every(i=>LM[i]))continue;
+   const pts=mkEyePts(chain,w,h);
+   const eyeW=Math.hypot(pts[pts.length-1][0]-pts[0][0],pts[pts.length-1][1]-pts[0][1]);
+   if(eyeW<6)continue;
+   const N=56,samp=[];
+   for(let i=0;i<=N;i++){const t=.03+.94*i/N;
+    const p=mkCurvePoint(pts,t),q=mkCurvePoint(pts,Math.min(1,t+.02));
+    let tx=q[0]-p[0],ty=q[1]-p[1];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+    let nx=-ty,ny=tx;if(ny<0){nx=-nx;ny=-ny} /* pháp tuyến hướng xuống */
+    const prof=Math.pow(Math.sin(Math.PI*t),.65); /* mờ dần khoé/đuôi */
+    samp.push({p,nx,ny,prof,t})}
+   const at=(s,off)=>[s.p[0]+s.nx*off,s.p[1]+s.ny*off];
+   /* 1) phồng sáng mềm trong dải bọng (nhiều chấm gradient dọc cong) */
+   x.save();x.globalCompositeOperation='screen';
+   for(let i=0;i<=N;i+=2){const s=samp[i];if(s.prof<.04)continue;
+    const c=at(s,eyeW*st.drop*s.prof),r=eyeW*st.thick*(.55+.45*s.prof);
+    const g=x.createRadialGradient(c[0],c[1],0,c[0],c[1],r);
+    g.addColorStop(0,'rgba('+st.tint+','+(st.a*f*s.prof).toFixed(3)+')');
+    g.addColorStop(1,'rgba('+st.tint+',0)');
+    x.fillStyle=g;x.beginPath();x.arc(c[0],c[1],r,0,7);x.fill()}
+   x.restore();
+   /* 2) vệt sáng đỉnh bọng chạy dọc đường cong mí */
+   x.save();x.globalCompositeOperation='screen';x.lineCap='round';
+   x.shadowColor='rgba(255,240,232,.8)';x.shadowBlur=eyeW*.09;
+   for(let i=0;i<N;i++){const s0=samp[i],s1=samp[i+1];
+    const a=at(s0,eyeW*st.drop*.88*s0.prof),b=at(s1,eyeW*st.drop*.88*s1.prof);
+    x.strokeStyle='rgba('+st.tint+','+(st.a*.38*f*Math.min(s0.prof,s1.prof)).toFixed(3)+')';
+    x.lineWidth=Math.max(.8,eyeW*.06*Math.min(s0.prof,s1.prof));
+    x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}
+   x.restore();
+   /* 3) đường bóng mảnh dưới bọng, cong theo mí, mờ dần hai đầu */
+   x.save();x.lineCap='round';
+   x.shadowColor='rgba(150,85,80,.85)';x.shadowBlur=eyeW*.035;
+   for(let i=0;i<N;i++){const s0=samp[i],s1=samp[i+1];
+    const off0=eyeW*(st.drop+st.thick*.72)*s0.prof,off1=eyeW*(st.drop+st.thick*.72)*s1.prof;
+    const a=at(s0,off0),b=at(s1,off1);
+    x.strokeStyle='rgba(155,88,82,'+(st.line*f*Math.min(s0.prof,s1.prof)).toFixed(3)+')';
+    x.lineWidth=Math.max(.7,eyeW*.02*Math.min(s0.prof,s1.prof));
+    x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}
+   x.restore();
+   if(MK.aegyo=='sparkle'){x.save();x.fillStyle='rgba(255,255,255,'+(.8*f).toFixed(3)+')';
+    for(let i=4;i<N;i+=6){const s=samp[i],c=at(s,eyeW*st.drop*.7*s.prof);
+     x.beginPath();x.arc(c[0],c[1],Math.max(.7,eyeW*.014*s.prof),0,7);x.fill()}x.restore()}}}
  /* Highlight */
  if(MK.hlAmt>0){const f=MK.hlAmt/100,cx=(LM[234].x+LM[454].x)/2*w;
   const noseY=LM[6]?LM[6].y*h:(eL?eL.y:0),tipY=LM[4]?LM[4].y*h:noseY+fw*.3;
@@ -2885,7 +2963,7 @@ function mkAutoDraw(x,w,h){
    lanh. Nhóm da/mắt/môi/má chỉ bật khi bấm "Làm đẹp một chạm" (BTONE). */
 const BTONE={skin:70,bright:45,eyes:55,lips:45,blush:45,hd:50,bgb:35};
 const BTDEF={on:false,amt:0,skin:0,bright:0,eyes:0,lips:0,blush:0,hd:0,bgb:0,
- hair:0,hairCol:'#7a3b1e',vol:0,mole:0,lens:0,lensCol:'#3a6ea5',dimple:0,vline:0,fore:0,
+ hair:0,hairCol:'#7a3b1e',vol:0,
  rmAmt:0,expand:0,bgAmt:0,bgMode:'hong',frame:0,frameStyle:'hong',frameText:'Prettie Bunnie ✿',
  filter:'phim',filterAmt:0,autoBody:0};
 const BT={...BTDEF};
@@ -2939,16 +3017,6 @@ function btPanel(){
   <input type="range" data-bthairsize="1" min="1" max="80" step="0.5" value="${btHairSize}">
   <div class="rowbtns"><button data-btbtn="hairclear">⟲ Xoá nét sửa vùng tóc</button></div>
   <p class="hint">AI tự quét vùng tóc và đổi màu giữ bóng/sợi. Quét thiếu thì Tô thêm, lem sang da/nền thì Bớt vùng — cọ nhỏ tới 1–2px khi zoom sâu.</p>
- </div></details>
- <details class="acc"><summary>Điểm nhấn — ruồi duyên · kính màu · má lúm</summary><div class="in">
-  ${btSl('Nốt ruồi duyên','mole')}
-  <div class="chips">${[['#3a6ea5','Xanh'],['#6b4a2f','Nâu'],['#4a7a4f','Lục'],['#8a8f98','Xám'],['#7a4a8a','Tím']].map(c=>`<button data-btbtn="lensCol:${c[0]}" class="${BT.lensCol==c[0]?'on':''}"><span class="sw" style="background:${c[0]}"></span>${c[1]}</button>`).join('')}</div>
-  ${btSl('Kính áp tròng màu','lens')}${btSl('Má lúm đồng tiền','dimple')}
- </div></details>
- <details class="acc"><summary>Khuôn mặt — cằm V-line · trán</summary><div class="in">
-  ${btSl('Cằm V-line','vline')}
-  <div class="r"><span>Trán cao ↔ thấp</span><b data-btv="fore">${BT.fore}%</b></div>
-  <input type="range" data-bt="fore" min="-100" max="100" step="1" value="${BT.fore}">
  </div></details>
  <details class="acc"><summary>Hậu cảnh — xoá người · mở rộng · đổi nền</summary><div class="in">
   <div class="rowbtns"><button data-btbtn="brush" class="${btBrush?'on':''}">🖌 Quẹt xoá người phía sau</button><button data-btbtn="brushclear">Xoá vùng quẹt</button></div>
@@ -3083,7 +3151,6 @@ function btAction(a){
  if(a.includes(':')){const [k,v]=a.split(/:(.+)/).filter(Boolean);
   btPushHist();BT[k]=v;if(k!='frameStyle'&&k!='filter')BT.on=true;
   if(k=='hairCol'&&BT.hair<45)BT.hair=65;
-  if(k=='lensCol'&&BT.lens<45)BT.lens=70;
   if(k=='bgMode'&&BT.bgAmt<45)BT.bgAmt=85;
   if(k=='frameStyle'&&BT.frame<45)BT.frame=80;
   if(k=='filter'&&BT.filterAmt<45)BT.filterAmt=65;
@@ -3105,7 +3172,7 @@ function btAction(a){
  if(a=='undo'){btUndo();return}
  if(a=='redo'){btRedoFn();return}
  if(a=='off'){btPushHist();BT.on=false;
-  BT.amt=0;for(const k of['skin','bright','eyes','lips','blush','hd','bgb','hair','vol','mole','lens','dimple','vline','fore','rmAmt','expand','bgAmt'])BT[k]=0;
+  BT.amt=0;for(const k of['skin','bright','eyes','lips','blush','hd','bgb','hair','vol','rmAmt','expand','bgAmt'])BT[k]=0;
   btHairView=false;btBrush=false;btFx=null;render();drawOv();say('Đã tắt Làm đẹp AI, mọi hiệu ứng về 0.');return}
  if(a=='reset'){btPushHist();const keep={frame:BT.frame,frameStyle:BT.frameStyle,frameText:BT.frameText,filter:BT.filter,filterAmt:BT.filterAmt,autoBody:BT.autoBody};Object.assign(BT,BTDEF,keep);btFx=null;render();drawOv();say('Đã đặt lại Làm đẹp AI.');return}}
 document.addEventListener('pointerdown',e=>{
@@ -3235,44 +3302,7 @@ function btProcess(src,w,h){
   kx.drawImage(mc,0,0,w,h);
   try{kx.filter='blur('+Math.max(1,base*.004)+'px)';kx.drawImage(m,0,0);kx.filter='none'}catch(e){}
   return m};
- /* Warp cục bộ quanh mặt: remap từng pixel trong vùng, độ dời taper về 0
-    ở mọi mép vùng nên nền/khung cửa ngoài mặt không hề dịch. */
- const localWarp=(x0,x1,y0,y1,fn)=>{
-  x0=Math.max(0,Math.floor(x0));x1=Math.min(w-1,Math.ceil(x1));
-  y0=Math.max(0,Math.floor(y0));y1=Math.min(h-1,Math.ceil(y1));
-  if(x1<=x0||y1<=y0)return;
-  const srcD=x.getImageData(0,0,w,h).data;
-  const reg=x.getImageData(x0,y0,x1-x0+1,y1-y0+1),rd=reg.data,rw=x1-x0+1;
-  const sample=(sx,sy)=>{
-   sx=Math.max(0,Math.min(w-1.001,sx));sy=Math.max(0,Math.min(h-1.001,sy));
-   const ix=Math.floor(sx),iy=Math.floor(sy),fx2=sx-ix,fy2=sy-iy,o=(iy*w+ix)*4;
-   return[0,1,2,3].map(c=>srcD[o+c]*(1-fx2)*(1-fy2)+srcD[o+4+c]*fx2*(1-fy2)
-    +srcD[o+w*4+c]*(1-fx2)*fy2+srcD[o+w*4+4+c]*fx2*fy2)};
-  for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){
-   const [sx,sy]=fn(xx,yy);if(sx===xx&&sy===yy)continue;
-   const px=sample(sx,sy),o=((yy-y0)*rw+(xx-x0))*4;
-   rd[o]=px[0];rd[o+1]=px[1];rd[o+2]=px[2];rd[o+3]=px[3]}
-  x.putImageData(reg,x0,y0)};
  if(g&&LM){
-  /* 25 cằm V-line: chỉ thu hẹp hàm/cằm trong bề ngang mặt */
-  if(BT.vline>0){const f=BT.vline/100;
-   const y0=g.cy+g.ry*.72,y1=g.cy+g.ry*1.06,xr=g.rx*1.05;
-   localWarp(g.cx-xr,g.cx+xr,y0,y1,(xx,yy)=>{
-    const t=(yy-y0)/(y1-y0),u=(xx-g.cx)/g.rx;
-    if(Math.abs(u)>=1.05)return[xx,yy];
-    const vf=Math.pow(Math.sin(Math.PI*Math.pow(Math.max(0,Math.min(1,t)),.75)),1.15);
-    const hf=1-Math.pow(Math.abs(u)/1.05,2);
-    /* lấy mẫu từ vị trí rộng hơn -> hàm/cằm hẹp lại, mép vùng đứng yên */
-    return[g.cx+(xx-g.cx)*(1+f*.22*vf*hf),yy]})}
-  /* 26 trán cao/thấp: chỉ dải trán trong bề ngang mặt */
-  if(BT.fore!==0){const f=BT.fore/100;
-   const y0=g.cy-g.ry*1.06,y1=g.cy-g.ry*.30,xr=g.rx*1.18,hh=y1-y0;
-   localWarp(g.cx-xr,g.cx+xr,y0,y1,(xx,yy)=>{
-    const t=(yy-y0)/hh,u=(xx-g.cx)/g.rx;
-    if(Math.abs(u)>=1.18)return[xx,yy];
-    const vf=Math.sin(Math.PI*Math.max(0,Math.min(1,t)));
-    const hf=1-Math.pow(Math.abs(u)/1.18,2);
-    return[xx,yy+f*hh*.24*vf*hf]})}
   /* 17 đổi màu tóc + 18 tóc phồng */
   if(BT.hair>0||BT.vol>0){
    const pm=personMask();
@@ -3303,36 +3333,7 @@ function btProcess(src,w,h){
      x.save();x.globalCompositeOperation='color';
      x.globalAlpha=Math.min(.92,BT.hair/100*1.05);x.drawImage(cc,0,0);
      x.globalCompositeOperation='soft-light';x.globalAlpha*=.7;x.drawImage(cc,0,0);
-     x.restore()}}}
-  /* 22 nốt ruồi duyên */
-  if(BT.mole>0){const f=BT.mole/100,mx2=g.cx+g.rx*.46,my2=g.cy+g.ry*.30,r=Math.max(1.4,g.rx*.022*(0.6+f));
-   const gr=x.createRadialGradient(mx2,my2,0,mx2,my2,r*1.8);
-   gr.addColorStop(0,'rgba(43,26,18,'+(.92*Math.min(1,f*1.4)).toFixed(3)+')');
-   gr.addColorStop(.65,'rgba(43,26,18,'+(.75*Math.min(1,f*1.4)).toFixed(3)+')');
-   gr.addColorStop(1,'rgba(43,26,18,0)');
-   x.fillStyle=gr;x.beginPath();x.arc(mx2,my2,r*1.8,0,7);x.fill()}
-  /* 23 kính áp tròng màu */
-  if(BT.lens>0){const f=BT.lens/100;
-   const lensEye=(idx,a,b)=>{const p=LM[idx]||(LM[a]&&LM[b]?{x:(LM[a].x+LM[b].x)/2,y:(LM[a].y+LM[b].y)/2}:null);
-    if(!p)return;const ex=p.x*w,ey=p.y*h,er=g.rx*.092;
-    x.save();x.globalCompositeOperation='color';x.globalAlpha=Math.min(.95,f*1.1);
-    x.fillStyle=BT.lensCol;x.beginPath();x.arc(ex,ey,er,0,7);x.fill();
-    x.globalCompositeOperation='source-over';x.globalAlpha=f*.55;
-    x.strokeStyle='rgba(20,14,10,.8)';x.lineWidth=Math.max(1,er*.14);
-    x.beginPath();x.arc(ex,ey,er*.94,0,7);x.stroke();
-    x.fillStyle='rgba(10,8,8,.92)';x.beginPath();x.arc(ex,ey,er*.42,0,7);x.fill();
-    x.fillStyle='rgba(255,255,255,.95)';
-    x.beginPath();x.arc(ex-er*.3,ey-er*.34,er*.17,0,7);x.fill();x.restore()};
-   lensEye(468,33,133);lensEye(473,362,263)}
-  /* 24 má lúm */
-  if(BT.dimple>0&&LM[61]&&LM[291]){const f=BT.dimple/100;
-   for(const sgn of[-1,1]){const px=g.cx+sgn*g.rx*.78,py=(LM[61].y+LM[291].y)/2*h+g.ry*.05;
-    x.save();x.strokeStyle='rgba(120,60,55,'+(f*.65).toFixed(3)+')';
-    x.lineWidth=Math.max(1.4,g.rx*.022);x.lineCap='round';
-    x.beginPath();x.arc(px,py,g.rx*.09,sgn>0?2.4:3.9,sgn>0?3.9:5.4);x.stroke();
-    const gr=x.createRadialGradient(px,py,0,px,py,g.rx*.13);
-    gr.addColorStop(0,'rgba(140,70,60,'+(f*.30).toFixed(3)+')');gr.addColorStop(1,'rgba(140,70,60,0)');
-    x.fillStyle=gr;x.beginPath();x.arc(px,py,g.rx*.13,0,7);x.fill();x.restore()}}}
+     x.restore()}}}}
  /* 27 xoá người phía sau: lấp vùng quẹt bằng nền mờ xung quanh */
  if(btMaskC&&BT.rmAmt>0){
   const fill=btMk(w,h),fx2=fill.getContext('2d');
