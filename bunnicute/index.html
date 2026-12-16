@@ -439,6 +439,26 @@ details.acc>summary .prodia{margin-left:auto;margin-right:8px}
 .afield{margin-bottom:10px}.afield label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px}
 .amsg{border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.55;background:var(--soft);color:var(--fg);margin-top:12px}
 .amsg[hidden]{display:none}
+/* ===== Quản trị (chỉ admin) ===== */
+#accStatusMsg{border:1.5px solid var(--ac);background:var(--soft);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.6;margin-bottom:14px}
+#accStatusMsg[hidden]{display:none}
+#adminCard{border:1.5px solid var(--ac)}
+#adminCard h4{margin:16px 0 8px;font-size:14.5px}
+#adminCard .adm-tools{display:flex;gap:8px;margin-bottom:6px}
+#adminCard .adm-tools .txt{flex:1;min-width:0}
+#adminCard .adm-tools button,.admrow button{background:var(--bg);border:1.5px solid var(--bd);color:var(--fg);border-radius:10px;padding:8px 11px;font-weight:700;font-size:13px;cursor:pointer;flex:none}
+.admrow{border:1px solid var(--bd);border-radius:14px;padding:11px 12px;margin-bottom:9px;background:var(--bg)}
+.admrow .who b{display:block;font-size:14.5px;word-break:break-all}
+.admrow .who small{color:var(--mut);font-size:12.5px;line-height:1.55;display:block;word-break:break-all}
+.admrow .acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;align-items:center}
+.admrow select,.admrow input[type=number]{background:var(--pn);border:1.5px solid var(--bd);color:var(--fg);border-radius:10px;padding:8px;font-size:13px}
+.admrow input[type=number]{width:92px}
+.admrow button.ok{background:linear-gradient(90deg,#ff5c9e,var(--ac2));border-color:transparent;color:#fff}
+.admrow button.danger{color:#ff5c7a;border-color:#ff5c7a66}
+.admrow button:disabled{opacity:.5}
+.admtag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:1px;background:var(--soft);color:var(--ac2)}
+.admtag.wait{background:#ffd16633;color:#e8a13a}.admtag.no{background:#ff5c7a2b;color:#ff5c7a}
+.adm-empty{color:var(--mut);font-size:13px;padding:4px 2px 8px}
 .procard{background:linear-gradient(160deg,#2e1220,var(--pn) 62%);border:1.5px solid var(--ac)}
 .procard h3{font-size:19px}.procard h3 .protag{font-size:10px}
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
@@ -556,6 +576,7 @@ button:disabled{opacity:.55;cursor:wait}
   </section>
   <section class="hsec" id="hAccount" hidden><h2>Tài khoản</h2><p class="sub2">Đăng nhập để lưu kho ảnh, điểm AI và hạng thành viên của bạn.</p>
    <div class="acard aprof"><div class="aava" id="accAva">🐰</div><div class="grow"><b id="accName">Khách</b><small id="accSub">Chưa đăng nhập · hạng Miễn phí</small></div><span class="apill" id="accPill">Miễn phí</span><button id="accLogout" type="button" hidden>Đăng xuất</button></div>
+   <div id="accStatusMsg" role="status" hidden></div>
    <div class="acard prefcard"><div class="prefrow"><div class="prefgrow"><b>Ngôn ngữ</b><small>Chọn ngôn ngữ hiển thị của ứng dụng.</small></div><select class="txt pb-lang" aria-label="Ngôn ngữ"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="zh">中文</option><option value="ko">한국어</option><option value="ja">日本語</option><option value="th">ไทย</option></select></div>
    <div class="prefrow"><div class="prefgrow"><b>Giao diện</b><small>Chế độ sáng hoặc tối, tone hồng đặc trưng.</small></div><div class="pb-theme-seg" role="group" aria-label="Giao diện"><button type="button" data-theme-choice="light">☀ Sáng</button><button type="button" data-theme-choice="dark">🌙 Tối</button></div></div></div>
    <div class="acard" id="authCard"><h3>Đăng nhập / Tạo tài khoản</h3><p class="sub2">Một tài khoản dùng cho mọi thiết bị.</p>
@@ -574,6 +595,17 @@ button:disabled{opacity:.55;cursor:wait}
      <div class="authrow"><button id="authForgot" type="button">Quên mật khẩu?</button></div>
     </form>
     <div class="amsg" id="authMsg" role="status" hidden></div>
+   </div>
+   <div class="acard" id="adminCard" hidden><h3>👑 Quản trị</h3>
+    <p class="sub2">Chỉ tài khoản quản trị mới thấy mục này. Duyệt đăng ký, duyệt thanh toán, cấp/thu Pro và điểm cho người dùng.</p>
+    <div class="adm-tools"><input class="txt" id="admSearch" type="search" placeholder="Tìm người dùng theo email/tên…"><button id="admRefresh" type="button">↻ Tải lại</button></div>
+    <div class="amsg" id="admMsg" role="status" hidden></div>
+    <h4>📝 Đăng ký chờ duyệt <span id="admRegCount"></span></h4>
+    <div id="admRegs"><p class="adm-empty">Đang tải…</p></div>
+    <h4>💗 Thanh toán chờ duyệt <span id="admPayCount"></span></h4>
+    <div id="admPays"><p class="adm-empty">Đang tải…</p></div>
+    <h4>👥 Người dùng <span id="admUserCount"></span></h4>
+    <div id="admUsers"><p class="adm-empty">Đang tải…</p></div>
    </div>
    <div class="acard apoints"><div><div class="big" id="accPoints">0 điểm</div><small style="color:var(--mut)" id="accPointsSub">Điểm AI của bạn</small></div><p style="margin:0 0 0 auto;text-align:right;color:var(--mut);font-size:13px;line-height:1.55">Bunnie Pro tặng<br><b style="color:var(--fg)">20.000 điểm AI/tháng</b></p></div>
    <div class="comparegrid" id="planCompare">
@@ -3519,9 +3551,11 @@ mSync();
    tự nâng), payments/{id} yêu cầu chờ kích hoạt sau chuyển khoản.
    Discord/SĐT chưa có backend: ghi rõ sắp mở, không giả lập. */
 (function(){
- const PLANS={thang:{label:'1 tháng',amount:45000,price:'45.000đ/tháng'},
-  '3thang':{label:'3 tháng',amount:115000,price:'115.000đ/3 tháng'},
-  nam:{label:'1 năm',amount:279000,price:'279.000đ/năm'}};
+ const PLANS={thang:{label:'1 tháng',months:1,amount:45000,price:'45.000đ/tháng'},
+  '3thang':{label:'3 tháng',months:3,amount:115000,price:'115.000đ/3 tháng'},
+  nam:{label:'1 năm',months:12,amount:279000,price:'279.000đ/năm'}};
+ const ADMIN_EMAIL='mieubangnhi@gmail.com';
+ let admUsers=[],admPays=[],admLoadedFor=null,admBusy=false;
  let mode='login',method='email';
  let fb=null,fbLoading=null,authUser=null,profile=null,profileErr='';
  let discordProfile=null;try{discordProfile=JSON.parse(localStorage.getItem('pb_discord_profile')||'null')}catch(e){}
@@ -3536,7 +3570,12 @@ mSync();
  function proUntilMs(){const fromProfile=profile?tsMs(profile.proUntil):0;
   if(fromProfile)return fromProfile;
   try{return +localStorage.getItem('pb_pro_until')||0}catch(e){return 0}}
- const pbIsPro=()=>proUntilMs()>Date.now();
+ const statusOf=p=>(p&&p.status)||'approved'; /* tài khoản cũ chưa có status = đã duyệt */
+ const isAdmin=()=>!!(authUser&&authUser.email
+  &&authUser.email.toLowerCase()===ADMIN_EMAIL);
+ const accApproved=()=>isAdmin()||!authUser||!profile
+  ||statusOf(profile)==='approved';
+ const pbIsPro=()=>accApproved()&&proUntilMs()>Date.now();
  const pbGateOpen=()=>pbIsPro()||PB_ADV;
  const selPlan=()=>{const b=document.querySelector('#plans .plan.on');
   return (b&&b.dataset.plan)||'3thang'};
@@ -3580,6 +3619,16 @@ mSync();
   $id('cloudText').textContent=u
    ?'Tài khoản của bạn dùng chung mọi thiết bị. Kho ảnh đám mây đang được nối, sắp mở — hộp nháp trên máy vẫn dùng bình thường.'
    :'Đăng nhập để lưu ảnh lên đám mây và mở lại trên mọi thiết bị. Hiện bạn chưa đăng nhập nên kho ảnh đang trống.';
+  const st=profile?statusOf(profile):'approved',sm=$id('accStatusMsg');
+  if(u&&!isAdmin()&&st==='pending'){sm.hidden=false;
+   sm.innerHTML='⏳ <b>Tài khoản đang chờ duyệt.</b> Bạn vẫn sửa ảnh miễn phí bình thường; '
+    +'khi được duyệt sẽ mua và dùng Bunnie Pro được nha 💗'}
+  else if(u&&!isAdmin()&&st==='rejected'){sm.hidden=false;
+   sm.innerHTML='🚫 <b>Đăng ký của bạn chưa được duyệt.</b> Bạn vẫn sửa ảnh miễn phí được; '
+    +'nếu nghĩ đây là nhầm lẫn, liên hệ quản trị viên giúp mình nha.'}
+  else sm.hidden=true;
+  $id('adminCard').hidden=!isAdmin();
+  if(isAdmin()&&admLoadedFor!==u.uid){admLoadedFor=u.uid;loadAdmin()}
   const g=$id('proGo');
   g.textContent=pro?('💎 Bạn đang là Bunnie Pro · đến '+new Date(until).toLocaleDateString('vi-VN'))
    :('Nâng cấp Pro · '+PLANS[selPlan()].price);
@@ -3598,9 +3647,11 @@ mSync();
     discordId:dc?dc.id:null,discordUsername:dc?dc.username:null,
     updatedAt:fsM.serverTimestamp(),lastLoginAt:fsM.serverTimestamp()};
    if(!snap.exists()){
-    await fsM.setDoc(ref,{...base,proUntil:null,points:0,
+    const st0=(u.email&&u.email.toLowerCase()===ADMIN_EMAIL)
+     ?'approved':'pending';
+    await fsM.setDoc(ref,{...base,proUntil:null,points:0,status:st0,
      createdAt:fsM.serverTimestamp()});
-    profile={...base,proUntil:null,points:0};
+    profile={...base,proUntil:null,points:0,status:st0};
    }else{
     profile=snap.data()||{};
     /* chỉ ghi trường không nhạy cảm; proUntil/points không đụng tới */
@@ -3716,6 +3767,11 @@ mSync();
  $id('proGo').onclick=()=>{
   if(pbIsPro()){proMsg('Bạn đang là Bunnie Pro đến '
    +new Date(proUntilMs()).toLocaleDateString('vi-VN')+' 💎 Cảm ơn bạn nhiều!');return}
+  if(authUser&&!accApproved()){
+   proMsg(statusOf(profile)==='rejected'
+    ?'Đăng ký của bạn chưa được duyệt nên chưa mua Pro được nha.'
+    :'Tài khoản đang chờ duyệt 💗 Được duyệt xong bạn mua Pro được ngay nha.');
+   $id('accStatusMsg').scrollIntoView({behavior:'smooth',block:'center'});return}
   if(!authUser){proMsg('Đăng nhập trước nha để mình gắn gói Pro đúng tài khoản của bạn 💗');
    $id('authCard').scrollIntoView({behavior:'smooth',block:'start'});
    msg('Đăng nhập hoặc tạo tài khoản để nâng cấp Pro nha.');return}
@@ -3728,6 +3784,8 @@ mSync();
   catch(e){$id('payStatus').textContent='Nội dung chuyển khoản: '+code}};
  $id('payPaid').onclick=async()=>{
   if(!authUser){proMsg('Đăng nhập trước nha 💗');return}
+  if(!accApproved()){$id('payStatus').textContent=
+   'Tài khoản đang chờ duyệt, chưa mua Pro được nha 💗';return}
   const btn=$id('payPaid');btn.disabled=true;
   $id('payStatus').textContent='Đang ghi nhận yêu cầu kích hoạt…';
   try{const {db,fsM}=await loadFirebase();const plan=selPlan();
@@ -3740,6 +3798,180 @@ mSync();
     +'Giữ lại biên lai chuyển khoản nha.'}
   catch(err){$id('payStatus').textContent=fsErr(err)}
   finally{btn.disabled=false}};
+
+ /* ===== Quản trị (chỉ ADMIN_EMAIL; rules Firestore là khóa thật) ===== */
+ const admMsg=t=>{const m=$id('admMsg');if(m){m.textContent=t||'';m.hidden=!t}};
+ const admDate=v=>{const ms=tsMs(v);return ms
+  ?new Date(ms).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',
+    year:'numeric',hour:'2-digit',minute:'2-digit'}):'—'};
+ const admPro=u=>tsMs(u.proUntil)>Date.now();
+ function addMonthsMs(base,months){const d=new Date(base);
+  d.setMonth(d.getMonth()+months);return d.getTime()}
+ function admUserRow(u,reg){
+  const st=statusOf(u),pro=admPro(u);
+  const tag=st==='pending'?'<span class="admtag wait">CHỜ DUYỆT</span>'
+   :st==='rejected'?'<span class="admtag no">TỪ CHỐI</span>'
+   :'<span class="admtag">ĐÃ DUYỆT</span>';
+  const who='<div class="who"><b>'+esc(u.displayName||u.email||u.id)+tag+'</b>'
+   +'<small>'+esc(u.email||'(không email)')+' · '+esc(u.provider||'—')
+   +(u.discordUsername?' · Discord: '+esc(u.discordUsername):'')
+   +'<br>'+(pro?'💎 Pro đến '+admDate(u.proUntil):'Miễn phí')
+   +' · '+fmt(u.points)+' điểm'
+   +(reg?'<br>Đăng ký: '+admDate(u.createdAt):'')+'</small></div>';
+  if(reg)return '<div class="admrow">'+who+'<div class="acts">'
+   +'<button class="ok" data-adm-act="approve-reg" data-uid="'+esc(u.id)+'">✓ Duyệt đăng ký</button>'
+   +'<button class="danger" data-adm-act="reject-reg" data-uid="'+esc(u.id)+'">✕ Từ chối</button>'
+   +'</div></div>';
+  return '<div class="admrow">'+who+'<div class="acts">'
+   +'<select data-adm-plan aria-label="Gói Pro">'
+   +'<option value="thang">Pro 1 tháng</option>'
+   +'<option value="3thang">Pro 3 tháng</option>'
+   +'<option value="nam">Pro 1 năm</option>'
+   +'<option value="forever">Pro vĩnh viễn</option></select>'
+   +'<button class="ok" data-adm-act="grant" data-uid="'+esc(u.id)+'">Cấp Pro</button>'
+   +(pro?'<button class="danger" data-adm-act="revoke" data-uid="'+esc(u.id)+'">Thu Pro</button>':'')
+   +'<input type="number" data-adm-pts min="1" step="1000" value="20000" aria-label="Số điểm">'
+   +'<button data-adm-act="pts-plus" data-uid="'+esc(u.id)+'">+ Điểm</button>'
+   +'<button data-adm-act="pts-minus" data-uid="'+esc(u.id)+'">− Điểm</button>'
+   +(st!=='approved'
+     ?'<button class="ok" data-adm-act="approve-reg" data-uid="'+esc(u.id)+'">✓ Duyệt</button>':'')
+   +(st!=='rejected'
+     ?'<button class="danger" data-adm-act="reject-reg" data-uid="'+esc(u.id)+'">Từ chối</button>':'')
+   +'</div></div>'}
+ function renderAdmin(){
+  const q=($id('admSearch').value||'').trim().toLowerCase();
+  const regs=admUsers.filter(u=>statusOf(u)==='pending')
+   .sort((a,b)=>tsMs(b.createdAt)-tsMs(a.createdAt));
+  $id('admRegCount').textContent='('+regs.length+')';
+  $id('admRegs').innerHTML=regs.length?regs.map(u=>admUserRow(u,true)).join('')
+   :'<p class="adm-empty">Không có đăng ký nào đang chờ 🎉</p>';
+  $id('admPayCount').textContent='('+admPays.length+')';
+  $id('admPays').innerHTML=admPays.length?admPays.map(p=>
+   '<div class="admrow"><div class="who"><b>'+esc(p.email||p.uid)+'</b>'
+   +'<small>Gói '+esc((PLANS[p.plan]||{}).label||p.plan)+' · '+fmt(p.amount)+'đ'
+   +'<br>Nội dung CK: <b>'+esc(p.transferCode||'')+'</b>'
+   +'<br>'+admDate(p.createdAt)+'</small></div>'
+   +'<div class="acts"><button class="ok" data-pay-act="approve" data-id="'+esc(p.id)+'">✓ Duyệt thanh toán</button>'
+   +'<button class="danger" data-pay-act="reject" data-id="'+esc(p.id)+'">✕ Từ chối</button>'
+   +'</div></div>').join('')
+   :'<p class="adm-empty">Không có thanh toán nào đang chờ 🎉</p>';
+  const list=admUsers.filter(u=>!q
+   ||(u.email||'').toLowerCase().includes(q)
+   ||(u.displayName||'').toLowerCase().includes(q)
+   ||(u.discordUsername||'').toLowerCase().includes(q));
+  $id('admUserCount').textContent='('+list.length+'/'+admUsers.length+')';
+  $id('admUsers').innerHTML=list.length?list.map(u=>admUserRow(u,false)).join('')
+   :'<p class="adm-empty">Không tìm thấy người dùng nào.</p>'}
+ async function loadAdmin(){
+  if(!isAdmin())return;
+  admMsg('Đang tải dữ liệu quản trị…');
+  try{const {db,fsM}=await loadFirebase();
+   const [us,ps]=await Promise.all([
+    fsM.getDocs(fsM.collection(db,'users')),
+    fsM.getDocs(fsM.query(fsM.collection(db,'payments'),
+     fsM.where('status','==','pending')))]);
+   admUsers=us.docs.map(d=>({id:d.id,...d.data()}))
+    .sort((a,b)=>(a.email||'').localeCompare(b.email||''));
+   admPays=ps.docs.map(d=>({id:d.id,...d.data()}))
+    .sort((a,b)=>tsMs(b.createdAt)-tsMs(a.createdAt));
+   admMsg('');renderAdmin();
+  }catch(e){admMsg('Không tải được dữ liệu quản trị: '+fsErr(e)
+   +' (kiểm tra rules admin đã Publish chưa)')}} 
+ async function admAct(fn,done){
+  if(admBusy)return;admBusy=true;admMsg('Đang xử lý…');
+  try{await fn();admMsg(done);await loadAdmin();
+   if(authUser)syncProfile(authUser);
+  }catch(e){admMsg('Chưa làm được: '+((e&&e.message)||fsErr(e)))}
+  finally{admBusy=false}}
+ $id('admRefresh').onclick=()=>loadAdmin();
+ $id('admSearch').oninput=()=>renderAdmin();
+ $id('adminCard').addEventListener('click',async e=>{
+  const pb=e.target.closest&&e.target.closest('[data-pay-act]');
+  if(pb){
+   const p=admPays.find(x=>x.id===pb.dataset.id);if(!p)return;
+   const plan=PLANS[p.plan]||{label:p.plan,months:1};
+   if(pb.dataset.payAct==='approve'){
+    if(!confirm('Duyệt thanh toán '+fmt(p.amount)+'đ của '+(p.email||p.uid)
+     +'?\nCộng Pro '+plan.label+' + '+fmt(20000*plan.months)+' điểm.'))return;
+    admAct(async()=>{
+     const {db,fsM}=await loadFirebase();
+     const payRef=fsM.doc(db,'payments',p.id);
+     await fsM.runTransaction(db,async tx=>{
+      const ps=await tx.get(payRef);
+      if(!ps.exists())throw new Error('Không thấy yêu cầu thanh toán này nữa.');
+      const pay=ps.data();
+      if(pay.status!=='pending')
+       throw new Error('Yêu cầu này đã được xử lý rồi ('+pay.status+').');
+      const uref=fsM.doc(db,'users',pay.uid);
+      const us=await tx.get(uref);
+      const ud=us.exists()?us.data():{};
+      const months=(PLANS[pay.plan]||{}).months||1;
+      const until=addMonthsMs(Math.max(Date.now(),tsMs(ud.proUntil)),months);
+      tx.set(uref,{proUntil:fsM.Timestamp.fromMillis(until),
+       points:(ud.points||0)+20000*months,
+       status:statusOf(ud)==='rejected'?'rejected':'approved',
+       updatedAt:fsM.serverTimestamp()},{merge:true});
+      tx.update(payRef,{status:'approved',
+       reviewedAt:fsM.serverTimestamp(),reviewedBy:authUser.email})});
+    },'Đã duyệt thanh toán cho '+(p.email||p.uid)+' 💎');
+   }else{
+    if(!confirm('Từ chối thanh toán của '+(p.email||p.uid)+'?'))return;
+    admAct(async()=>{const {db,fsM}=await loadFirebase();
+     await fsM.updateDoc(fsM.doc(db,'payments',p.id),
+      {status:'rejected',reviewedAt:fsM.serverTimestamp(),
+       reviewedBy:authUser.email})},
+     'Đã từ chối thanh toán của '+(p.email||p.uid)+'.');
+   }
+   return}
+  const b=e.target.closest&&e.target.closest('[data-adm-act]');
+  if(!b)return;
+  const u=admUsers.find(x=>x.id===b.dataset.uid);if(!u)return;
+  const row=b.closest('.admrow'),who=u.email||u.displayName||u.id;
+  const act=b.dataset.admAct;
+  const setUser=async data=>{const {db,fsM}=await loadFirebase();
+   await fsM.updateDoc(fsM.doc(db,'users',u.id),
+    {...data,updatedAt:fsM.serverTimestamp()})};
+  if(act==='approve-reg'){
+   if(!confirm('Duyệt đăng ký của '+who+'?'))return;
+   admAct(()=>setUser({status:'approved',
+    reviewedAt:fb.fsM.serverTimestamp(),reviewedBy:authUser.email}),
+    'Đã duyệt đăng ký của '+who+' 💗');
+  }else if(act==='reject-reg'){
+   if(!confirm('Từ chối đăng ký của '+who+'? Người này vẫn sửa ảnh miễn phí được, nhưng không mua/dùng Pro được.'))return;
+   admAct(()=>setUser({status:'rejected',
+    reviewedAt:fb.fsM.serverTimestamp(),reviewedBy:authUser.email}),
+    'Đã từ chối đăng ký của '+who+'.');
+  }else if(act==='grant'){
+   const sel=row.querySelector('[data-adm-plan]').value;
+   const label=sel==='forever'?'vĩnh viễn':PLANS[sel].label;
+   if(!confirm('Cấp Pro '+label+' cho '+who+'?'
+    +(admPro(u)?'\nHạn hiện tại sẽ được cộng dồn.':'')))return;
+   admAct(async()=>{const {db,fsM}=await loadFirebase();
+    const ref=fsM.doc(db,'users',u.id);
+    const snap=await fsM.getDoc(ref);
+    const cur=snap.exists()?tsMs(snap.data().proUntil):0;
+    const until=sel==='forever'?Date.UTC(2099,11,31)
+     :addMonthsMs(Math.max(Date.now(),cur),PLANS[sel].months);
+    await fsM.updateDoc(ref,{proUntil:fsM.Timestamp.fromMillis(until),
+     updatedAt:fsM.serverTimestamp()})},
+    'Đã cấp Pro '+label+' cho '+who+' 💎');
+  }else if(act==='revoke'){
+   if(!confirm('Thu Pro của '+who+' ngay?'))return;
+   admAct(()=>setUser({proUntil:null}),'Đã thu Pro của '+who+'.');
+  }else if(act==='pts-plus'||act==='pts-minus'){
+   const amt=Math.abs(parseInt(row.querySelector('[data-adm-pts]').value,10)||0);
+   if(!amt){admMsg('Nhập số điểm trước nha.');return}
+   const delta=act==='pts-plus'?amt:-amt;
+   if(!confirm((delta>0?'Cộng ':'Trừ ')+fmt(amt)+' điểm '
+    +(delta>0?'cho ':'của ')+who+'?'))return;
+   admAct(async()=>{const {db,fsM}=await loadFirebase();
+    const ref=fsM.doc(db,'users',u.id);
+    const snap=await fsM.getDoc(ref);
+    const cur=snap.exists()?(snap.data().points||0):0;
+    await fsM.updateDoc(ref,{points:Math.max(0,cur+delta),
+     updatedAt:fsM.serverTimestamp()})},
+    'Đã '+(delta>0?'cộng ':'trừ ')+fmt(amt)+' điểm cho '+who+'.');
+  }});
  /* ===== Sheet nâng cấp Pro (kim cương gradient) =====
     Chưa Pro (đọc hạn thật từ Firestore) mà bấm tính năng Pro -> hiện sheet;
     phần miễn phí không bị chặn. Chế độ nâng cao (chủ app) dùng thẳng. */
@@ -3822,6 +4054,7 @@ mSync();
    uid:authUser?authUser.uid:null,email:authUser?authUser.email:null,
    pro:pbIsPro(),proUntil:proUntilMs()||null,
    points:profile?profile.points:null,plan:selPlan(),
+   status:profile?statusOf(profile):null,isAdmin:isAdmin(),
    provider:authUser?(authUser.isAnonymous?'discord':'firebase'):null,
    discordId:discordProfile?discordProfile.id:null})}
 })();
