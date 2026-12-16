@@ -1,5 +1,5 @@
-// BunniCute service worker — network-first để luôn nhận bản mới, offline thì dùng bản đã lưu.
-const CACHE='bunnicute-v2';
+// Prettie Bunnie service worker — network-first để luôn nhận bản mới, offline thì dùng bản đã lưu.
+const CACHE='prettie-bunnie-v3';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
