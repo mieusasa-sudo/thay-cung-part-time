@@ -449,6 +449,14 @@ details.acc>summary .prodia{margin-left:auto;margin-right:8px}
 .afield{margin-bottom:10px}.afield label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px}
 .amsg{border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.55;background:var(--soft);color:var(--fg);margin-top:12px}
 .amsg[hidden]{display:none}
+.socrow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--bd)}
+.socrow:first-of-type{border-top:0}
+.socrow .sic{width:38px;height:38px;flex:none;border-radius:12px;background:var(--bg);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:var(--fg)}
+.socrow .sgrow{flex:1;min-width:0}.socrow .sgrow b{display:block;font-size:14.5px}
+.socrow .sgrow small{color:var(--mut);font-size:12.5px}
+.socrow button{flex:none;border:1.5px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer}
+.socrow button.linked{border-color:var(--ac);color:var(--ac2)}
+.socrow button:disabled{opacity:.55;cursor:default}
 /* ===== Quản trị (chỉ admin) ===== */
 #accStatusMsg{border:1.5px solid var(--ac);background:var(--soft);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.6;margin-bottom:14px}
 #accStatusMsg[hidden]{display:none}
@@ -593,6 +601,11 @@ button:disabled{opacity:.55;cursor:wait}
      <button data-auth="phone"><svg viewBox="0 0 24 24" fill="none" stroke="#ff2e7e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.8h3"/></svg>SĐT</button>
      <button data-auth="gmail"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>Gmail</button>
      <button data-auth="discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5865F2" d="M20.317 4.37a19.8 19.8 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.3 18.3 0 0 0-5.487 0 13 13 0 0 0-.617-1.25.08.08 0 0 0-.079-.037A19.7 19.7 0 0 0 3.677 4.37a.1.1 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.08.08 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.08.08 0 0 0 .084-.028 14 14 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13 13 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10 10 0 0 0 .372-.292.07.07 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.07.07 0 0 1 .078.01q.181.149.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.08.08 0 0 0 .084.028 19.8 19.8 0 0 0 6.002-3.03.08.08 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.03M8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418m7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg>Discord</button>
+     <button data-auth="facebook"><i aria-hidden="true" style="color:#1877F2">f</i>Facebook</button>
+     <button data-auth="x"><i aria-hidden="true">𝕏</i>X</button>
+     <button data-auth="github"><i aria-hidden="true">GH</i>GitHub</button>
+     <button data-auth="apple"><i aria-hidden="true">A</i>Apple</button>
+     <button data-auth="microsoft"><i aria-hidden="true" style="color:#00a4ef">⊞</i>Microsoft</button>
     </div>
     <form id="authForm" novalidate>
      <div class="afield" id="authNameWrap" hidden><label for="authName">Tên hiển thị</label><input class="txt" id="authName" type="text" autocomplete="name" placeholder="Tên của bạn (không bắt buộc)"></div>
@@ -602,6 +615,11 @@ button:disabled{opacity:.55;cursor:wait}
      <div class="authrow"><button id="authForgot" type="button">Quên mật khẩu?</button></div>
     </form>
     <div class="amsg" id="authMsg" role="status" hidden></div>
+   </div>
+   <div class="acard" id="socialCard" hidden><h3>🔗 Liên kết mạng xã hội</h3>
+    <p class="sub2">Liên kết để đăng nhập nhanh bằng mạng xã hội vào đúng tài khoản này. Facebook, X, GitHub, Apple, Microsoft cần quản trị bật trước trong hệ thống mới dùng được.</p>
+    <div id="socialRows"></div>
+    <div class="amsg" id="socialMsg" role="status" hidden></div>
    </div>
    <div class="acard" id="adminCard" hidden><h3>👑 Quản trị</h3>
     <p class="sub2">Chỉ tài khoản quản trị mới thấy mục này. Duyệt đăng ký, duyệt thanh toán, cấp/thu Pro và điểm cho người dùng.</p>
@@ -4234,11 +4252,20 @@ mSync();
    'auth/weak-password':'Mật khẩu cần ít nhất 6 ký tự nha.',
    'auth/too-many-requests':'Thử nhiều lần quá, chờ một chút rồi thử lại nha.',
    'auth/network-request-failed':'Mất kết nối mạng, kiểm tra WiFi rồi thử lại nha.',
-   'auth/popup-closed-by-user':'Bạn đã đóng cửa sổ đăng nhập Google.',
-   'auth/popup-blocked':'Trình duyệt chặn cửa sổ đăng nhập, cho phép popup rồi thử lại nha.',
+   'auth/popup-closed-by-user':'Bạn đã đóng cửa sổ đăng nhập.',
+   'auth/cancelled-popup-request':'Cửa sổ đăng nhập đang mở, bạn hoàn tất ở cửa sổ đó nha.',
+   'auth/popup-blocked':'Trình duyệt chặn cửa sổ đăng nhập. Bạn cho phép popup rồi thử lại, hoặc đăng nhập bằng Email/mật khẩu ở dưới nha.',
+   'auth/operation-not-supported-in-this-environment':'Môi trường này chưa mở được cửa sổ đăng nhập mạng xã hội. Bạn mở bằng Safari/Chrome, hoặc đăng nhập bằng Email/mật khẩu ở dưới nha.',
+   'auth/web-storage-unsupported':'Trình duyệt đang chặn lưu phiên đăng nhập. Bạn mở bằng Safari/Chrome, hoặc đăng nhập bằng Email/mật khẩu ở dưới nha.',
+   'auth/provider-already-linked':'Mạng này đã liên kết với tài khoản của bạn rồi.',
+   'auth/credential-already-in-use':'Tài khoản mạng xã hội này đã thuộc về một tài khoản Prettie Bunnie khác.',
+   'auth/requires-recent-login':'Bạn đăng xuất rồi đăng nhập lại, sau đó liên kết tiếp nha.',
+   'auth/no-such-provider':'Mạng này chưa liên kết với tài khoản của bạn.',
    'auth/unauthorized-domain':'Tên miền này chưa được phép đăng nhập Google (cần thêm vào Firebase Authorized domains).',
-   'auth/operation-not-allowed':'Cách đăng nhập này chưa được bật trong hệ thống.',
+   'auth/operation-not-allowed':'Mạng này chưa được bật trong hệ thống (quản trị cần tạo app và bật trong Firebase Console). Bạn dùng Email, Gmail hoặc Discord trước nha.',
    'auth/account-exists-with-different-credential':'Email này đã đăng ký bằng cách khác, thử đăng nhập bằng Email/mật khẩu nha.'};
+  if(/missing initial state|sessionStorage|storage-partitioned/i.test((e&&e.message)||''))
+   return 'Đăng nhập mạng xã hội chưa mở được trong app này. Bạn thử lại, mở bằng Safari/Chrome, hoặc đăng nhập bằng Email/mật khẩu ở dưới nha.';
   return M[c]||('Có lỗi xảy ra'+(c?' ('+c+')':'')+', thử lại nha.')}
  function fsErr(e){const c=(e&&e.code)||'';
   if(c=='permission-denied'||/permission/i.test(c))
@@ -4259,6 +4286,8 @@ mSync();
   $id('accPill').textContent=pro?'💎 Pro':'Miễn phí';
   $id('accLogout').hidden=!u;
   $id('authCard').hidden=!!u;
+  $id('socialCard').hidden=!u;
+  if(u)renderSocial();
   {const _ap=$id('accPoints');if(_ap)_ap.textContent=fmt(profile?profile.points:0)+' điểm'}
   {const _as=$id('accPointsSub');if(_as)_as.textContent=''}
   $id('cloudText').textContent=u
@@ -4318,13 +4347,104 @@ mSync();
    try{await authM.setPersistence(auth,authM.browserLocalPersistence)}catch(e){}
    const db=fsM.getFirestore(app);
    fb={app,auth,db,authM,fsM};
-   try{await authM.getRedirectResult(auth)}catch(e){msg(authErr(e))}
    authM.onAuthStateChanged(auth,u=>{
     authUser=u;profile=null;profileErr='';
     if(u)syncProfile(u);
     else{try{localStorage.removeItem('pb_pro_until')}catch(e){}renderAccount()}});
    return fb})().catch(e=>{fbLoading=null;throw e});
   return fbLoading}
+
+ /* ----- Mang xa hoi: popup cho moi thiet bi (ke ca iOS/PWA) -----
+    signInWithRedirect gay loi "missing initial state" tren trinh duyet
+    storage-partitioned (Safari/PWA iPhone) nen khong dung nua. Firebase
+    da preload luc mo app, popup mo ngay trong cu bam de khong bi chan.
+    Facebook/X/GitHub/Apple/Microsoft: can Nhien tao app lay App ID/Secret
+    dan vao Firebase Console (Authentication > Sign-in method) moi bat
+    duoc; chua bat thi Firebase tra auth/operation-not-allowed va app
+    bao ro, khong gia lap. */
+ const SOCIAL=[
+  {key:'gmail',id:'google.com',name:'Google (Gmail)',icon:'G',
+   make:m=>{const p=new m.GoogleAuthProvider();
+    if(p.setCustomParameters)p.setCustomParameters({prompt:'select_account'});return p}},
+  {key:'facebook',id:'facebook.com',name:'Facebook',icon:'f',
+   make:m=>new m.FacebookAuthProvider()},
+  {key:'x',id:'twitter.com',name:'X / Twitter',icon:'𝕏',
+   make:m=>new m.TwitterAuthProvider()},
+  {key:'github',id:'github.com',name:'GitHub',icon:'GH',
+   make:m=>new m.GithubAuthProvider()},
+  {key:'apple',id:'apple.com',name:'Apple',icon:'A',
+   make:m=>{const p=new m.OAuthProvider('apple.com');
+    if(p.addScope){p.addScope('email');p.addScope('name')}return p}},
+  {key:'microsoft',id:'microsoft.com',name:'Microsoft',icon:'⊞',
+   make:m=>new m.OAuthProvider('microsoft.com')}];
+ const socMsg=t=>{const m=$id('socialMsg');if(m){m.textContent=t||'';m.hidden=!t}};
+ const linkedIds=()=>((authUser&&authUser.providerData)||[]).map(p=>p.providerId);
+ function renderSocial(){
+  const box=$id('socialRows');if(!box||!authUser)return;
+  const ids=linkedIds();
+  let h=SOCIAL.map(sv=>{
+   const on=ids.includes(sv.id);
+   return '<div class="socrow"><span class="sic" aria-hidden="true">'+sv.icon+'</span>'
+    +'<span class="sgrow"><b>'+sv.name+'</b><small>'
+    +(on?'Đã liên kết':'Chưa liên kết')+'</small></span>'
+    +'<button type="button" data-soc="'+sv.key+'" class="'+(on?'linked':'')+'">'
+    +(on?'Huỷ liên kết':'Liên kết')+'</button></div>'}).join('');
+  const dcOn=!!(discordProfile&&(authUser.isAnonymous
+   ||(profile&&profile.discordId)));
+  h+='<div class="socrow"><span class="sic" aria-hidden="true">🎮</span>'
+   +'<span class="sgrow"><b>Discord</b><small>'
+   +(dcOn?('Đã liên kết'+(discordProfile.username?' · '+esc(discordProfile.username):''))
+     :'Chưa liên kết')+'</small></span>'
+   +'<button type="button" data-soc="discord" class="'+(dcOn?'linked':'')+'">'
+   +(dcOn?'Huỷ liên kết':'Liên kết')+'</button></div>';
+  box.innerHTML=h}
+ function popupSignIn(sv){
+  /* Goi popup ngay trong cu bam khi Firebase da san sang (preload luc
+     mo app) de iOS khong chan popup; chua san sang thi cho nap xong. */
+  if(fb)return fb.authM.signInWithPopup(fb.auth,sv.make(fb.authM));
+  return loadFirebase().then(({auth,authM})=>authM.signInWithPopup(auth,sv.make(authM)))}
+ function fallbackEmail(){
+  method='email';
+  document.querySelectorAll('#authMethods button')
+   .forEach(x=>x.classList.toggle('on',x.dataset.auth=='email'));
+  const id=$id('authId');if(id)id.focus()}
+ $id('socialRows').onclick=async e=>{
+  const b=e.target.closest('[data-soc]');if(!b||!authUser)return;
+  const key=b.dataset.soc;
+  if(key=='discord'){
+   if(discordProfile&&(authUser.isAnonymous||(profile&&profile.discordId))){
+    discordProfile=null;
+    try{localStorage.removeItem('pb_discord_profile')}catch(err){}
+    if(authUser.isAnonymous){
+     try{const {auth,authM}=await loadFirebase();await authM.signOut(auth)}catch(err){}
+     msg('Đã huỷ liên kết Discord và đăng xuất.')}
+    else{socMsg('Đã huỷ liên kết Discord.');renderSocial()}
+   }else{
+    const dcBtn=document.querySelector('[data-auth="discord"]');
+    socMsg('Đang mở đăng nhập Discord…');
+    if(dcBtn)dcBtn.click()}
+   return}
+  const sv=SOCIAL.find(x=>x.key==key);if(!sv)return;
+  const on=linkedIds().includes(sv.id);
+  b.disabled=true;
+  try{
+   const {authM}=await loadFirebase();
+   if(on){
+    if(linkedIds().length<=1){
+     socMsg('Đây là cách đăng nhập duy nhất của tài khoản, liên kết thêm một mạng hoặc đặt mật khẩu trước khi huỷ nha.');
+     return}
+    const r=await authM.unlink(authUser,sv.id);
+    authUser=r;syncProfile(r);
+    socMsg('Đã huỷ liên kết '+sv.name+'.')}
+   else{
+    socMsg('Đang mở cửa sổ '+sv.name+'…');
+    const start=fb?fb.authM.linkWithPopup(authUser,sv.make(fb.authM))
+     :loadFirebase().then(({authM:m})=>m.linkWithPopup(authUser,sv.make(m)));
+    const r=await start;
+    authUser=r.user;syncProfile(r.user);
+    socMsg('Liên kết '+sv.name+' thành công 💗')}}
+  catch(err){socMsg(authErr(err))}
+  finally{b.disabled=false;renderSocial()}};
  function busy(on){$id('authGo').disabled=!!on}
  /* ----- chọn cách đăng nhập ----- */
  $id('authSeg').onclick=e=>{const b=e.target.closest('[data-authmode]');if(!b)return;
@@ -4352,18 +4472,19 @@ mSync();
     +encodeURIComponent(dc.redirectUri)+'&scope=identify%20email&state='
     +encodeURIComponent(state);
    return}
-  if(method=='gmail'){msg('Đang mở đăng nhập Google…');
-   try{const {auth,authM}=await loadFirebase();
-    const provider=new authM.GoogleAuthProvider();
-    const mobile=matchMedia('(max-width:820px)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent);
-    if(mobile)await authM.signInWithRedirect(auth,provider);
-    else{await authM.signInWithPopup(auth,provider);msg('Đăng nhập thành công 💗')}}
-   catch(err){msg(authErr(err))}}
+  const sv=SOCIAL.find(x=>x.key==method);
+  if(sv){msg('Đang mở đăng nhập '+sv.name+'…');
+   try{await popupSignIn(sv);msg('Đăng nhập thành công 💗')}
+   catch(err){msg(authErr(err));
+    if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test((err&&err.code)||'')
+     ||/missing initial state|sessionStorage/i.test((err&&err.message)||''))
+     fallbackEmail()}}
   else msg('')};
  /* ----- Email/mật khẩu ----- */
  $id('authForm').onsubmit=async e=>{e.preventDefault();
   if(method=='phone'){msg('Đăng nhập bằng số điện thoại sắp mở 💗 Hiện bạn dùng Email hoặc Gmail nha.');return}
   if(method=='discord'){msg('Bấm nút Discord ở trên để đăng nhập bằng Discord nha 💗');return}
+  if(SOCIAL.some(x=>x.key==method)){msg('Bấm nút mạng xã hội ở trên để đăng nhập, hoặc chọn Email để dùng mật khẩu nha 💗');return}
   const email=$id('authId').value.trim(),pw=$id('authPw').value,
    name=($id('authName').value||'').trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg('Email chưa đúng định dạng nha.');return}
