@@ -1,13 +1,13 @@
 {
- "name": "BunniCute – Chỉnh ảnh",
- "short_name": "BunniCute",
+ "name": "Prettie Bunnie – Chỉnh ảnh",
+ "short_name": "Prettie Bunnie",
  "lang": "vi",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#fdf0f6",
- "theme_color": "#f06ba8",
+ "background_color": "#0b090c",
+ "theme_color": "#ff2e7e",
  "icons": [
   {
    "src": "icon.svg",
