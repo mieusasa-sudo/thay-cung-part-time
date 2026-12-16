@@ -896,14 +896,17 @@ precision highp float;in vec2 v;out vec4 o;uniform sampler2D I,D,R1,R2;uniform f
 float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
 vec3 blur8(vec2 uv){vec3 a=texture(I,uv).rgb;for(int i=0;i<8;i++){float f=float(i),an=f*.7853;a+=texture(I,uv+vec2(cos(an)/asp,sin(an))*.006).rgb;}return a/9.;}
 vec2 refl(vec2 uv){vec2 t=abs(mod(uv,2.)-1.);return 1.-t;}
-vec3 sampleI(vec2 uv){ /* bicubic Catmull-Rom, 4 tap bilinear (GPU Gems) */
+vec3 sampleI(vec2 uv){ /* bicubic Catmull-Rom, 4 tap bilinear (GPU Gems).
+   textureGrad theo đạo hàm uv gốc: đạo hàm tọa độ tap h0/h1 nhảy bậc
+   khi fract wrap khiến texture() chọn mip thô từng quad -> sọc dọc. */
+ vec2 gx=dFdx(uv),gy=dFdy(uv);
  vec2 p=refl(uv)/iTex-.5;vec2 f=fract(p);p=floor(p);
- vec2 w0=f*f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),
+ vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),
       w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f);
  vec2 g0=w0+w1,g1=w2+w3;
  vec2 h0=(w1/g0-0.5+p)*iTex,h1=(w3/g1+1.5+p)*iTex;
- return mix(mix(texture(I,vec2(h0.x,h0.y)).rgb,texture(I,vec2(h1.x,h0.y)).rgb,g1.x),
-            mix(texture(I,vec2(h0.x,h1.y)).rgb,texture(I,vec2(h1.x,h1.y)).rgb,g1.x),g1.y);}
+ return mix(mix(textureGrad(I,vec2(h0.x,h0.y),gx,gy).rgb,textureGrad(I,vec2(h1.x,h0.y),gx,gy).rgb,g1.x),
+            mix(textureGrad(I,vec2(h0.x,h1.y),gx,gy).rgb,textureGrad(I,vec2(h1.x,h1.y),gx,gy).rgb,g1.x),g1.y);}
 float hlSramp(float x,float L,float f){
  if(x<=-f)return 0.;
  if(x<f){float t=(x+f)/(2.*f);return 2.*f*(t*t*t-.5*t*t*t*t);}
@@ -923,12 +926,13 @@ void main(){vec4 t=texture(D,v);vec2 d=(t.rg-.5)/5.;float m=t.b;vec2 uv=orig>.5?
   float mSrc=texture(D,uvH).b;
   float bgLock=(1.-hlWhole)*smoothstep(.35,.65,mSrc)*smoothstep(.35,.65,m);
   vec3 cH=sampleI(uvH);
+  vec2 gxH=dFdx(uvH),gyH=dFdy(uvH);
   if(stretch>1.02){ /* bù chi tiết vùng giãn, không quầng sáng */
-   vec3 soft=(texture(I,uvH+vec2(0.,1.6*iTex.y)).rgb+texture(I,uvH-vec2(0.,1.6*iTex.y)).rgb
-             +texture(I,uvH+vec2(1.6*iTex.x,0.)).rgb+texture(I,uvH-vec2(1.6*iTex.x,0.)).rgb)*.25;
+   vec3 soft=(textureGrad(I,uvH+vec2(0.,1.6*iTex.y),gxH,gyH).rgb+textureGrad(I,uvH-vec2(0.,1.6*iTex.y),gxH,gyH).rgb
+             +textureGrad(I,uvH+vec2(1.6*iTex.x,0.),gxH,gyH).rgb+textureGrad(I,uvH-vec2(1.6*iTex.x,0.),gxH,gyH).rgb)*.25;
    float k=min(.55,(stretch-1.)*.8)*wWarp;
    cH=clamp(cH+(cH-soft)*k,0.,1.);}
-  cH=mix(texture(I,uvH).rgb,cH,wWarp);
+  cH=mix(textureGrad(I,uvH,gxH,gyH).rgb,cH,wWarp);
   c=mix(cH,texture(I,uv).rgb,bgLock);uv=uvH;
  }else c=texture(I,uv).rgb;
 if(orig<.5){
