@@ -953,7 +953,13 @@ float hlSramp(float x,float L,float f){
  if(x<=L-f)return x;
  if(x<L+f){float t=(x-L+f)/(2.*f);return L-f+2.*f*(t-(t*t*t-.5*t*t*t*t));}
  return L;}
-void main(){vec4 t=texture(D,v);vec2 d=(t.rg-.5)/5.;float m=t.b;vec2 uv=orig>.5?v:v-d*(1.-m);
+void main(){vec4 t=texture(D,v);vec2 d=(t.rg-.5)/5.;float m=t.b;
+ /* BG Bảo vệ nở theo warp: chỉ khóa khi cả đích lẫn nguồn đều là nền.
+    Mở rộng (nguồn trong thân) thân nở qua viền cũ hết mức; thu hẹp
+    (đích trong thân) nền lấp vào; nền xa đứng yên. Dải mềm feather. */
+ vec2 uvFull=v-d;float mSrc=texture(D,uvFull).b;
+ float bgLockW=smoothstep(.35,.65,m)*smoothstep(.35,.65,mSrc);
+ vec2 uv=orig>.5?v:mix(uvFull,v,bgLockW);
  vec3 c;
  if(orig<.5&&(hlS!=1.||lgS!=1.)){
   /* Chiều cao + Chân dài NEO ĐÁY: phần dưới line dưới + mép đáy đứng
@@ -1010,9 +1016,33 @@ function texI(src){gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y
 mk(0);mk(1);mk(2);mk(3);gl.uniform1i(gl.getUniformLocation(pr,'I'),0);gl.uniform1i(gl.getUniformLocation(pr,'D'),1);gl.uniform1i(gl.getUniformLocation(pr,'R1'),2);gl.uniform1i(gl.getUniformLocation(pr,'R2'),3);
 for(const u of [2,3]){gl.activeTexture(gl.TEXTURE0+u);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]))}
 const U=n=>gl.getUniformLocation(pr,n),kinds=()=>B.kind=='mask'||B.kind=='unmask';
+/* Nở trường dời ngang ra ngoài viền người: BFS pixel người gần nhất
+   cho từng ô nền, cache theo protVer (mask đổi mới tính lại). */
+let dilIdx=null,dilDist=null,dilVer=-1;
+function dilEnsure(){if(!autoOn||!autoReady){dilIdx=null;return}
+ if(dilIdx&&dilVer==protVer)return;
+ dilIdx=new Int32Array(G*G);dilDist=new Int16Array(G*G).fill(999);
+ const q=[];
+ for(let i=0;i<G*G;i++)if(auto[i]<.5){dilIdx[i]=i;dilDist[i]=0;q.push(i)}
+ for(let h=0;h<q.length;h++){const i=q[h],x=i%G,y=(i/G)|0;
+  if(dilDist[i]>=24)continue;
+  if(x>0&&dilDist[i-1]>dilDist[i]+1){dilDist[i-1]=dilDist[i]+1;dilIdx[i-1]=dilIdx[i];q.push(i-1)}
+  if(x<G-1&&dilDist[i+1]>dilDist[i]+1){dilDist[i+1]=dilDist[i]+1;dilIdx[i+1]=dilIdx[i];q.push(i+1)}
+  if(y>0&&dilDist[i-G]>dilDist[i]+1){dilDist[i-G]=dilDist[i]+1;dilIdx[i-G]=dilIdx[i];q.push(i-G)}
+  if(y<G-1&&dilDist[i+G]>dilDist[i]+1){dilDist[i+G]=dilDist[i]+1;dilIdx[i+G]=dilIdx[i];q.push(i+G)}}
+ dilVer=protVer}
 function draw(){if(!has)return;if(rmDirty){const px=rmC.getContext('2d').getImageData(0,0,G,G).data;rmPx=new Uint8Array(G*G);for(let i=0;i<G*G;i++)rmPx[i]=px[i*4];rmDirty=false}
  if(rgPending&&RG1C){gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.activeTexture(gl.TEXTURE2);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,RG1C);gl.activeTexture(gl.TEXTURE3);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,RG2C);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);rgPending=false}
- for(let i=0;i<G*G;i++){const a=autoOn?auto[i]:0;const pr2=autoOn?Math.min(1,(1-a)+a*(1-a)*1.6):1;u8[i*4]=Math.max(0,Math.min(1,.5+(data[i*3]+(faceD[i*3]+bodyD[i*3])*pr2 +legD[i*3])*5))*255;u8[i*4+1]=Math.max(0,Math.min(1,.5+(data[i*3+1]+(faceD[i*3+1]+bodyD[i*3+1])*pr2 +legD[i*3+1])*5))*255;u8[i*4+2]=Math.max(0,Math.min(1,(autoOn?auto[i]:0)+data[i*3+2]))*255;u8[i*4+3]=rmPx?rmPx[(G-1-(i/G|0))*G+(i%G)]:255}
+ dilEnsure();
+ for(let i=0;i<G*G;i++){const a=autoOn?auto[i]:0;
+  const fz=Math.max(0,Math.min(1,data[i*3+2]));const pr2=1-fz;
+  const prM=(autoOn?Math.min(1,(1-a)+a*(1-a)*1.6):1)*pr2;
+  let fx=faceD[i*3]+bodyD[i*3];
+  if(autoOn&&a>.5&&dilIdx){const dd=dilDist[i];
+   if(dd<=24){const j=dilIdx[i];let w=dd<=12?1:(24-dd)/12;w=w*w*(3-2*w);
+    fx+=(faceD[j*3]+bodyD[j*3]-fx)*w}}
+  u8[i*4]=Math.max(0,Math.min(1,.5+(data[i*3]*prM+fx*pr2 +legD[i*3])*5))*255;
+  u8[i*4+1]=Math.max(0,Math.min(1,.5+(data[i*3+1]*prM+(faceD[i*3+1]+bodyD[i*3+1])*pr2 +legD[i*3+1])*5))*255;u8[i*4+2]=Math.max(0,Math.min(1,(autoOn?auto[i]:0)+data[i*3+2]))*255;u8[i*4+3]=rmPx?rmPx[(G-1-(i/G|0))*G+(i%G)]:255}
  gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,G,G,0,gl.RGBA,gl.UNSIGNED_BYTE,u8);
  gl.viewport(0,0,cv.width,cv.height);gl.uniform1f(U('asp'),cv.width/cv.height);
  gl.uniform2f(U('iTex'),1/Math.max(1,W),1/Math.max(1,H));
