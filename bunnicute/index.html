@@ -1915,11 +1915,14 @@ function bodyRecompute(){if(brq2)return;brq2=true;requestAnimationFrame(()=>{brq
    blurField(bodyD,2);
    for(let i=0;i<G*G*3;i++)bodyD[i]=Math.max(-.09,Math.min(.09,bodyD[i]))}
   /* Bề ngang thân: scale ngang quanh trục giữa người, biên độ nhẹ
-     tối đa ±12% bề ngang thân; hệ số =0 từ cổ lên mặt, tăng dần
-     xuống ngực; taper ngang ngoài thân để áo/quần không méo, nền
-     do BG Bảo vệ khoá trong shader như các slider thân khác. */
+     tối đa ±10% bề ngang thân; hệ số =0 từ cổ lên mặt, tăng dần
+     xuống ngực; taper ngang ngoài thân, nền do BG Bảo vệ khoá.
+     Bảo vệ tay: quanh đoạn vai-khuỷu-cổ tay (pose landmark) dx là
+     tịnh tiến cứng theo trục đoạn, chênh dx giữa hai khớp bị kẹp
+     nên tay dịch theo thân mà không giãn/méo, kể cả tay chống hông
+     kéo hết cỡ; bàn tay neo theo hông, vùng cổ/mặt không bị đụng. */
   if(BD.width){
-   const amt=curve(BD.width)*.12;
+   const amt=curve(BD.width)*.10;
    const shC=k._shC||{x:(k.shoulderL.x+k.shoulderR.x)/2,y:(k.shoulderL.y+k.shoulderR.y)/2};
    const hipC=k._hipC||k.hipC;
    const ankC=(k.ankleL&&k.ankleR&&!k.ankleL.hidden&&!k.ankleR.hidden)
@@ -1934,20 +1937,71 @@ function bodyRecompute(){if(brq2)return;brq2=true;requestAnimationFrame(()=>{brq
    prof.sort((a,b)=>a[0]-b[0]);
    const atY=y=>{if(y<=prof[0][0])return prof[0];
     for(let i=1;i<prof.length;i++)if(y<=prof[i][0]){
-     const a=prof[i-1],b=prof[i],t=(y-a[0])/Math.max(1e-6,b[0]-a[0]);
+     const a=prof[i-1],b=prof[i];let t=(y-a[0])/Math.max(1e-6,b[0]-a[0]);
+     t=t*t*(3-2*t); /* profile mượt, không gãy khúc ở hàng mốc */
      return[y,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
     return prof[prof.length-1]};
    const yNeck=k.neck.y,yFull=shC.y+torso*.30;
+   const wD=new Float32Array(G*G);
    for(let gy=0;gy<G;gy++){const y=1-(gy+.5)/G;
     if(y<=yNeck)continue; /* cổ lên mặt: displacement đúng 0 */
     let fy=(y-yNeck)/Math.max(1e-6,yFull-yNeck);
     fy=fy>=1?1:fy*fy*(3-2*fy);
     const pr=atY(y),cx=pr[1],half=Math.max(pr[2],shHalf*1.02,.035);
     for(let gx=0;gx<G;gx++){const u=(gx+.5)/G,du=u-cx,r=Math.abs(du)/half;
-     if(r>=2.6)continue;
+     if(r>=2.4)continue;
      let fx=1;
-     if(r>1.35){const t=(2.6-r)/1.25;fx=t*t*(3-2*t)}
-     bodyD[(gy*G+gx)*3]+=du*amt*fy*fx}}
+     if(r>1.15){const t=(2.4-r)/1.25;fx=t*t*(3-2*t)}
+     wD[gy*G+gx]=du*amt*fy*fx}}
+   /* --- Bảo vệ tay theo pose landmark --- */
+   const sampleW=(x,y)=>wD[Math.max(0,Math.min(G-1,Math.round((1-y)*G)))*G
+    +Math.max(0,Math.min(G-1,Math.round(x*G)))];
+   const segs=[];
+   for(const [sh,el,wr] of[[k.shoulderL,k.elbowL,k.wristL],
+                            [k.shoulderR,k.elbowR,k.wristR]]){
+    if(!sh||!el||el.hidden)continue; /* tay khuất: không đoán bừa */
+    const joints=[sh,el];if(wr&&!wr.hidden)joints.push(wr);
+    const dx=joints.map(p=>sampleW(p.x,p.y));
+    /* Neo khớp cuối (bàn tay theo hông), kẹp chênh dx ngược lên vai:
+       đoạn tay chỉ tịnh tiến/xoay nhẹ, không giãn dọc đoạn. */
+    for(let i=joints.length-2;i>=0;i--){
+     const p=joints[i],q=joints[i+1];
+     const L=Math.hypot((q.x-p.x)*asp,q.y-p.y)||1e-6;
+     const maxD=.03*L/asp;
+     dx[i]=dx[i+1]+Math.max(-maxD,Math.min(maxD,dx[i]-dx[i+1]))}
+    for(let i=0;i<joints.length-1;i++){
+     let q=joints[i+1];
+     if(i===joints.length-2&&joints.length===3){
+      /* Kéo dài qua cổ tay phủ bàn tay/ngón tay chống hông */
+      const p=joints[i],vx=q.x-p.x,vy=q.y-p.y;
+      const L=Math.hypot(vx*asp,vy)||1e-6,ext=torso*.22;
+      q={x:q.x+(vx*asp/L)*ext/asp,y:q.y+(vy/L)*ext}}
+     segs.push({p:joints[i],q,dxp:dx[i],dxq:dx[i+1]})}}
+   if(segs.length){
+    const bestW=new Float32Array(G*G),tgt=new Float32Array(G*G);
+    const rIn=Math.max(.028,Math.min(.05,torso*.15)),rOut=rIn*1.9;
+    const neckR=Math.max(.045,torso*.28);
+    for(const sg of segs){
+     const vx=(sg.q.x-sg.p.x)*asp,vy=sg.q.y-sg.p.y,vv=vx*vx+vy*vy||1e-6;
+     const x0=Math.max(0,Math.floor((Math.min(sg.p.x,sg.q.x)-rOut/asp)*G));
+     const x1=Math.min(G-1,Math.ceil((Math.max(sg.p.x,sg.q.x)+rOut/asp)*G));
+     const y0=Math.max(0,Math.floor((1-(Math.max(sg.p.y,sg.q.y)+rOut))*G));
+     const y1=Math.min(G-1,Math.ceil((1-(Math.min(sg.p.y,sg.q.y)-rOut))*G));
+     for(let gy=y0;gy<=y1;gy++){const y=1-(gy+.5)/G;
+      for(let gx=x0;gx<=x1;gx++){const u=(gx+.5)/G;
+       /* Vùng cổ/mặt: bảo vệ tay không được kéo vào */
+       if(y<=yNeck-torso*.06)continue;
+       if(Math.hypot((u-k.neck.x)*asp,y-k.neck.y)<neckR)continue;
+       const t=Math.max(0,Math.min(1,(((u-sg.p.x)*asp)*vx+(y-sg.p.y)*vy)/vv));
+       const ax=sg.p.x+(sg.q.x-sg.p.x)*t,ay=sg.p.y+(sg.q.y-sg.p.y)*t;
+       const d=Math.hypot((u-ax)*asp,y-ay);if(d>=rOut)continue;
+       let w=1;
+       if(d>rIn){const tt=(rOut-d)/(rOut-rIn);w=tt*tt*(3-2*tt)}
+       const idx=gy*G+gx;
+       if(w>bestW[idx]){bestW[idx]=w;tgt[idx]=sg.dxp+(sg.dxq-sg.dxp)*t}}}}
+    for(let i=0;i<G*G;i++)if(bestW[i]>0)
+     wD[i]=wD[i]*(1-bestW[i])+tgt[i]*bestW[i]}
+   for(let i=0;i<G*G;i++)bodyD[i*3]+=wD[i];
    for(let i=0;i<G*G*3;i++)bodyD[i]=Math.max(-.09,Math.min(.09,bodyD[i]))}
   /* Chân dài: scale thật vùng giữa 2 line trong shader như Chiều cao;
      legD chỉ ghi độ dời lgDisp() để QA đo. */ }
