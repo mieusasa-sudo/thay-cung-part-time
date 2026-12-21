@@ -932,7 +932,7 @@ let rmC=document.createElement('canvas');rmC.width=rmC.height=G;let RG1C=null,RG
 const vs=`#version 300 es
 out vec2 v;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);v=p;gl_Position=vec4(p*2.-1.,0,1);}`;
 const fs=`#version 300 es
-precision highp float;in vec2 v;out vec4 o;uniform sampler2D I,D,R1,R2;uniform float asp,sm,sh,ct,sa,wm,bl,vg,orig,ov,ev,bl2,mo,eb,na,tw,st,mkB,mkL,mkLt,mkS,mkEy,mkC,mkBr,mkMs,rmv,ctLo,ctHi,ctE,ctM,msM,ex,hlY1,hlBand,hlS,hlF,lgY1,lgBand,lgS,lgF,hlWhole;uniform vec2 iTex;uniform vec3 mkBC,mkLC,mkSC,mkEC,mkBrC,mkCC,mkMsC;
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D I,D,R1,R2,BG;uniform float layer;uniform float asp,sm,sh,ct,sa,wm,bl,vg,orig,ov,ev,bl2,mo,eb,na,tw,st,mkB,mkL,mkLt,mkS,mkEy,mkC,mkBr,mkMs,rmv,ctLo,ctHi,ctE,ctM,msM,ex,hlY1,hlBand,hlS,hlF,lgY1,lgBand,lgS,lgF,hlWhole;uniform vec2 iTex;uniform vec3 mkBC,mkLC,mkSC,mkEC,mkBrC,mkCC,mkMsC;
 float lum(vec3 c){return dot(c,vec3(.299,.587,.114));}
 vec3 blur8(vec2 uv){vec3 a=texture(I,uv).rgb;for(int i=0;i<8;i++){float f=float(i),an=f*.7853;a+=texture(I,uv+vec2(cos(an)/asp,sin(an))*.006).rgb;}return a/9.;}
 vec2 refl(vec2 uv){vec2 t=abs(mod(uv,2.)-1.);return 1.-t;}
@@ -959,7 +959,11 @@ void main(){vec4 t=texture(D,v);vec2 d=(t.rg-.5)/5.;float m=t.b;
     (đích trong thân) nền lấp vào; nền xa đứng yên. Dải mềm feather. */
  vec2 uvFull=v-d;float mSrc=texture(D,uvFull).b;
  float bgLockW=smoothstep(.35,.65,m)*smoothstep(.35,.65,mSrc);
- vec2 uv=orig>.5?v:mix(uvFull,v,bgLockW);
+ /* Kiến trúc lớp (BG Bảo vệ): warp CHỈ lớp người (uvP), alpha người lấy
+    từ mask tại nguồn, ghép lên plate nền đóng băng ở cuối. Nền ngoài
+    người không bao giờ bị warp chạm tới. */
+ vec2 uvP=uvFull;float alphaP=mix(smoothstep(.55,.35,m),smoothstep(.60,.25,mSrc),clamp(length(d)*90.,0.,1.));
+ vec2 uv=orig>.5?v:(layer>.5?uvFull:mix(uvFull,v,bgLockW));
  vec3 c;
  if(orig<.5&&(hlS!=1.||lgS!=1.)){
   /* Chiều cao + Chân dài NEO ĐÁY: phần dưới line dưới + mép đáy đứng
@@ -968,8 +972,8 @@ void main(){vec4 t=texture(D,v);vec2 d=(t.rg-.5)/5.;float m=t.b;
   vec2 uvH=uv;float yTop=1.-v.y;float stretch=1.;float dTot=0.;
   if(hlS!=1.){float d=(1.-1./hlS)*hlSramp((hlY1+hlBand)-yTop,hlBand*hlS,hlF);uvH.y-=d;dTot+=d;stretch=max(stretch,hlS);}
   if(lgS!=1.){float d=(1.-1./lgS)*hlSramp((lgY1+lgBand)-yTop,lgBand*lgS,lgF);uvH.y-=d;dTot+=d;stretch=max(stretch,lgS);}
-  float wWarp=clamp(abs(dTot)*60.,0.,1.); /* đáy neo: d=0 -> pixel gốc nguyên vẹn */
-  float mSrc=texture(D,uvH).b;
+  float wWarp=clamp(abs(dTot)*60.,0.,1.);alphaP=mix(smoothstep(.55,.35,m),alphaP,wWarp); /* đáy neo: d=0 -> pixel gốc nguyên vẹn */
+  float mSrc=texture(D,uvH).b;uvP=uvH;alphaP=smoothstep(.60,.25,mSrc);
   float bgLock=(1.-hlWhole)*smoothstep(.35,.65,mSrc)*smoothstep(.35,.65,m);
   vec3 cH=sampleI(uvH);
   vec2 gxH=dFdx(uvH),gyH=dFdy(uvH);
@@ -1004,6 +1008,13 @@ if(orig<.5){
  if(st>0.)c=mix(c,c*vec3(1.05,1.,1.03)+vec3(.012,0.,.008),st*(.3+.7*r2.a));
  c+=sh*(1.-m*.6);c=(c-.5)*ct+.5;float l=lum(c);c=mix(vec3(l),c,sa);c.r+=wm*.06;c.b-=wm*.06;c*=1.-vg*.7*pow(length(v-.5)*1.4,2.);
 }
+if(layer>.5&&orig<.5){
+ vec3 bgc=texture(BG,v).rgb;
+ if(bl>0.){vec3 a=bgc;for(int i=0;i<24;i++){float f=float(i),r=sqrt((f+.5)/24.)*bl*.035,an=f*2.4;a+=texture(BG,v+vec2(cos(an)/asp,sin(an))*r).rgb;}bgc=a/25.;}
+ bgc*=1.+ex;bgc+=sh*(1.-m*.6);bgc=(bgc-.5)*ct+.5;float lb2=lum(bgc);
+ bgc=mix(vec3(lb2),bgc,sa);bgc.r+=wm*.06;bgc.b-=wm*.06;
+ bgc*=1.-vg*.7*pow(length(v-.5)*1.4,2.);
+ c=mix(bgc,c,alphaP);}
 if(rmv>.5)c=mix(c,vec3(1.,.25,.55),t.a*.55);
 if(ov>.5)c=mix(c,vec3(.5,.3,.95),m*.5);o=vec4(clamp(c,0.,1.),1);}`;
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
@@ -1013,8 +1024,8 @@ function mk(u){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bin
 function texI(src){gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
  gl.generateMipmap(gl.TEXTURE_2D);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)}
-mk(0);mk(1);mk(2);mk(3);gl.uniform1i(gl.getUniformLocation(pr,'I'),0);gl.uniform1i(gl.getUniformLocation(pr,'D'),1);gl.uniform1i(gl.getUniformLocation(pr,'R1'),2);gl.uniform1i(gl.getUniformLocation(pr,'R2'),3);
-for(const u of [2,3]){gl.activeTexture(gl.TEXTURE0+u);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]))}
+mk(0);mk(1);mk(2);mk(3);mk(4);gl.uniform1i(gl.getUniformLocation(pr,'I'),0);gl.uniform1i(gl.getUniformLocation(pr,'D'),1);gl.uniform1i(gl.getUniformLocation(pr,'R1'),2);gl.uniform1i(gl.getUniformLocation(pr,'R2'),3);gl.uniform1i(gl.getUniformLocation(pr,'BG'),4);
+for(const u of [2,3,4]){gl.activeTexture(gl.TEXTURE0+u);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]))}
 const U=n=>gl.getUniformLocation(pr,n),kinds=()=>B.kind=='mask'||B.kind=='unmask';
 /* Nở trường dời ngang ra ngoài viền người: BFS pixel người gần nhất
    cho từng ô nền, cache theo protVer (mask đổi mới tính lại). */
@@ -1025,24 +1036,91 @@ function dilEnsure(){if(!autoOn||!autoReady){dilIdx=null;return}
  const q=[];
  for(let i=0;i<G*G;i++)if(auto[i]<.5){dilIdx[i]=i;dilDist[i]=0;q.push(i)}
  for(let h=0;h<q.length;h++){const i=q[h],x=i%G,y=(i/G)|0;
-  if(dilDist[i]>=24)continue;
+  if(dilDist[i]>=12)continue;
   if(x>0&&dilDist[i-1]>dilDist[i]+1){dilDist[i-1]=dilDist[i]+1;dilIdx[i-1]=dilIdx[i];q.push(i-1)}
   if(x<G-1&&dilDist[i+1]>dilDist[i]+1){dilDist[i+1]=dilDist[i]+1;dilIdx[i+1]=dilIdx[i];q.push(i+1)}
   if(y>0&&dilDist[i-G]>dilDist[i]+1){dilDist[i-G]=dilDist[i]+1;dilIdx[i-G]=dilIdx[i];q.push(i-G)}
   if(y<G-1&&dilDist[i+G]>dilDist[i]+1){dilDist[i+G]=dilDist[i]+1;dilIdx[i+G]=dilIdx[i];q.push(i+G)}}
  dilVer=protVer}
+
+/* ===== Plate nền đóng băng cho BG Bảo vệ (kiến trúc lớp) =====
+   Plate = ảnh gốc nguyên vẹn ngoài vùng người + vùng sau người được
+   inpaint (pyramid diffusion) để khi thu hẹp người, nền lộ ra tự nhiên.
+   Warp chỉ chạy trên lớp người rồi ghép lên plate -> nền sau không méo. */
+let plateVer=-1,plateSrc=null;
+function plateEnsure(){
+ if(!autoReady||!srcC)return false;
+ if(plateVer==protVer&&plateSrc==srcC)return true;
+ try{
+  const pw=Math.max(8,Math.round(320*Math.min(1,W/H))),ph=Math.max(8,Math.round(320*Math.min(1,H/W)));
+  const sc=document.createElement('canvas');sc.width=pw;sc.height=ph;
+  const sx=sc.getContext('2d');sx.drawImage(srcC,0,0,pw,ph);
+  const im=sx.getImageData(0,0,pw,ph),dd=im.data;
+  const known=new Uint8Array(pw*ph);
+  for(let y=0;y<ph;y++){const gy=Math.min(G-1,Math.round((1-(y+.5)/ph)*G));
+   for(let x=0;x<pw;x++){const gx=Math.min(G-1,Math.round((x+.5)/pw*G));
+    known[y*pw+x]=auto[gy*G+gx]>.85?1:0}}
+  /* Pyramid: thu nhỏ dần, ô nào có pixel nền đã biết thì lấy trung bình,
+     rồi phóng ngược lên lấp vùng người, cuối diffusion mượt mép. */
+  const levels=[{w:pw,h:ph,d:Float32Array.from(dd),k:known}];
+  while(levels[levels.length-1].w>6||levels[levels.length-1].h>6){
+   const a=levels[levels.length-1],w=Math.max(1,a.w>>1),h=Math.max(1,a.h>>1);
+   const d=new Float32Array(w*h*4),k=new Uint8Array(w*h);
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let n=0,r=0,g=0,b=0;
+    for(let j=0;j<2;j++)for(let i=0;i<2;i++){const xx=Math.min(a.w-1,x*2+i),yy=Math.min(a.h-1,y*2+j),q=yy*a.w+xx;
+     if(a.k[q]){n++;r+=a.d[q*4];g+=a.d[q*4+1];b+=a.d[q*4+2]}}
+    const q=y*w+x;if(n){k[q]=1;d[q*4]=r/n;d[q*4+1]=g/n;d[q*4+2]=b/n}}
+   levels.push({w,h,d,k})}
+  for(let L=levels.length-2;L>=0;L--){const a=levels[L],b=levels[L+1];
+   for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++){const q=y*a.w+x;if(a.k[q])continue;
+    const bx=Math.min(b.w-1,x>>1),by=Math.min(b.h-1,y>>1),r=(by*b.w+bx)*4;
+    a.d[q*4]=b.d[r];a.d[q*4+1]=b.d[r+1];a.d[q*4+2]=b.d[r+2]}}
+  const top=levels[0];
+  for(let it=0;it<40;it++){const src=top.d.slice();
+   for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){const q=y*pw+x;if(top.k[q])continue;
+    let n=0,r=0,g=0,b=0;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;
+     if(xx<0||yy<0||xx>=pw||yy>=ph)continue;const j=(yy*pw+xx)*4;
+     n++;r+=src[j];g+=src[j+1];b+=src[j+2]}
+    if(n){top.d[q*4]=r/n;top.d[q*4+1]=g/n;top.d[q*4+2]=b/n}}}
+  const fill=document.createElement('canvas');fill.width=pw;fill.height=ph;
+  const fx=fill.getContext('2d'),fid=fx.createImageData(pw,ph);
+  for(let i=0;i<pw*ph;i++){fid.data[i*4]=top.d[i*4];fid.data[i*4+1]=top.d[i*4+1];
+   fid.data[i*4+2]=top.d[i*4+2];fid.data[i*4+3]=255}
+  fx.putImageData(fid,0,0);
+  /* Mask người feather (lưới G, hàng 0 = đáy -> lật khi vẽ) */
+  const mc=document.createElement('canvas');mc.width=G;mc.height=G;
+  const mx=mc.getContext('2d'),mid=mx.createImageData(G,G);
+  for(let gy=0;gy<G;gy++){const row=G-1-gy;
+   for(let gx=0;gx<G;gx++){const a=Math.max(0,Math.min(1,(0.45-auto[gy*G+gx])/0.25));
+    const j=(row*G+gx)*4;mid.data[j]=mid.data[j+1]=mid.data[j+2]=255;mid.data[j+3]=a*255}}
+  mx.putImageData(mid,0,0);
+  const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;
+  const tx=tmp.getContext('2d');tx.imageSmoothingEnabled=true;tx.imageSmoothingQuality='high';
+  tx.drawImage(fill,0,0,W,H);
+  tx.globalCompositeOperation='destination-in';tx.drawImage(mc,0,0,W,H);
+  const plate=document.createElement('canvas');plate.width=W;plate.height=H;
+  const px2=plate.getContext('2d');px2.drawImage(srcC,0,0);px2.drawImage(tmp,0,0);
+  gl.activeTexture(gl.TEXTURE4);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,plate);
+  gl.generateMipmap(gl.TEXTURE_2D);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  plateVer=protVer;plateSrc=srcC;return true;
+ }catch(e){return false}}
 function draw(){if(!has)return;if(rmDirty){const px=rmC.getContext('2d').getImageData(0,0,G,G).data;rmPx=new Uint8Array(G*G);for(let i=0;i<G*G;i++)rmPx[i]=px[i*4];rmDirty=false}
  if(rgPending&&RG1C){gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.activeTexture(gl.TEXTURE2);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,RG1C);gl.activeTexture(gl.TEXTURE3);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,RG2C);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);rgPending=false}
  dilEnsure();
+ let maxDisp=0;
  for(let i=0;i<G*G;i++){const a=autoOn?auto[i]:0;
   const fz=Math.max(0,Math.min(1,data[i*3+2]));const pr2=1-fz;
   const prM=(autoOn?Math.min(1,(1-a)+a*(1-a)*1.6):1)*pr2;
   let fx=faceD[i*3]+bodyD[i*3];
   if(autoOn&&a>.5&&dilIdx){const dd=dilDist[i];
-   if(dd<=24){const j=dilIdx[i];let w=dd<=12?1:(24-dd)/12;w=w*w*(3-2*w);
+   if(dd<=12){const j=dilIdx[i];let w=dd<=6?1:(12-dd)/6;w=w*w*(3-2*w);
     fx+=(faceD[j*3]+bodyD[j*3]-fx)*w}}
-  u8[i*4]=Math.max(0,Math.min(1,.5+(data[i*3]*prM+fx*pr2 +legD[i*3])*5))*255;
-  u8[i*4+1]=Math.max(0,Math.min(1,.5+(data[i*3+1]*prM+(faceD[i*3+1]+bodyD[i*3+1])*pr2 +legD[i*3+1])*5))*255;u8[i*4+2]=Math.max(0,Math.min(1,(autoOn?auto[i]:0)+data[i*3+2]))*255;u8[i*4+3]=rmPx?rmPx[(G-1-(i/G|0))*G+(i%G)]:255}
+  const ddx=data[i*3]*prM+fx*pr2+legD[i*3],ddy=data[i*3+1]*prM+(faceD[i*3+1]+bodyD[i*3+1])*pr2+legD[i*3+1];
+  const ad=Math.abs(ddx)+Math.abs(ddy);if(ad>maxDisp)maxDisp=ad;
+  u8[i*4]=Math.max(0,Math.min(1,.5+ddx*5))*255;
+  u8[i*4+1]=Math.max(0,Math.min(1,.5+ddy*5))*255;u8[i*4+2]=Math.max(0,Math.min(1,(autoOn?auto[i]:0)+data[i*3+2]))*255;u8[i*4+3]=rmPx?rmPx[(G-1-(i/G|0))*G+(i%G)]:255}
  gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,G,G,0,gl.RGBA,gl.UNSIGNED_BYTE,u8);
  gl.viewport(0,0,cv.width,cv.height);gl.uniform1f(U('asp'),cv.width/cv.height);
  gl.uniform2f(U('iTex'),1/Math.max(1,W),1/Math.max(1,H));
@@ -1051,7 +1129,10 @@ function draw(){if(!has)return;if(rmDirty){const px=rmC.getContext('2d').getImag
  gl.uniform1f(U('hlS'),BD.height?hlScale():1);gl.uniform1f(U('hlF'),hlFeather());
  gl.uniform1f(U('lgY1'),LL.y1);gl.uniform1f(U('lgBand'),Math.max(0,LL.y2-LL.y1));
  gl.uniform1f(U('lgS'),BD.legs?lgScale():1);gl.uniform1f(U('lgF'),lgFeather());
- gl.uniform1f(U('hlWhole'),hlWhole?1:0);for(const k in P)gl.uniform1f(U(k),P[k]);gl.uniform1f(U('orig'),orig);for(const [k,u] of[['mkB','mkBC'],['mkL','mkLC'],['mkS','mkSC'],['mkEy','mkEC'],['mkBr','mkBrC'],['mkC','mkCC'],['mkMs','mkMsC']]){const n=parseInt(MKC[k].slice(1),16);gl.uniform3f(U(u),(n>>16&255)/255,(n>>8&255)/255,(n&255)/255)}gl.uniform1f(U('msM'),MSSTYLES[msStyle][1]);gl.uniform1f(U('rmv'),tab=='rm'?1:0);{const s=CTS[ctStyle];gl.uniform1f(U('ctLo'),s[1]);gl.uniform1f(U('ctHi'),s[2]);gl.uniform1f(U('ctE'),s[3]);gl.uniform1f(U('ctM'),s[4])}gl.uniform1f(U('ov'),(tab=='liq'&&kinds())?1:0);gl.drawArrays(gl.TRIANGLES,0,3);blStamp++;drawOv()}
+ gl.uniform1f(U('hlWhole'),hlWhole?1:0);
+ const layerOn=autoOn&&autoReady&&!orig&&
+  (maxDisp>0.0006||((BD.height||BD.legs)&&!hlWhole))&&plateEnsure();
+ gl.uniform1f(U('layer'),layerOn?1:0);for(const k in P)gl.uniform1f(U(k),P[k]);gl.uniform1f(U('orig'),orig);for(const [k,u] of[['mkB','mkBC'],['mkL','mkLC'],['mkS','mkSC'],['mkEy','mkEC'],['mkBr','mkBrC'],['mkC','mkCC'],['mkMs','mkMsC']]){const n=parseInt(MKC[k].slice(1),16);gl.uniform3f(U(u),(n>>16&255)/255,(n>>8&255)/255,(n&255)/255)}gl.uniform1f(U('msM'),MSSTYLES[msStyle][1]);gl.uniform1f(U('rmv'),tab=='rm'?1:0);{const s=CTS[ctStyle];gl.uniform1f(U('ctLo'),s[1]);gl.uniform1f(U('ctHi'),s[2]);gl.uniform1f(U('ctE'),s[3]);gl.uniform1f(U('ctM'),s[4])}gl.uniform1f(U('ov'),(tab=='liq'&&kinds())?1:0);gl.drawArrays(gl.TRIANGLES,0,3);blStamp++;drawOv()}
 function fit(){const v=$('#view'),a=cv.width/cv.height,mob=matchMedia('(max-width:820px)').matches,h=Math.max(mob?40:120,Math.min(v.clientHeight-(mob?2:90),(v.clientWidth-(mob?2:50))/a))*zoom;cv.style.height=h+'px';cv.style.width=h*a+'px';const ov=$('#ov');if(ov){ov.width=cv.width;ov.height=cv.height}drawOv();$('#zv').textContent=Math.round(zoom*100)+'%';if(cropOn)placeCrop()}
 function placeCrop(){const b=$('#cropbox');if(!b)return;const vr=$('#view').getBoundingClientRect(),cr=cv.getBoundingClientRect(),vw2=$('#view');
  b.style.left=(cr.left-vr.left+vw2.scrollLeft+cropF.x*cv.clientWidth)+'px';b.style.top=(cr.top-vr.top+vw2.scrollTop+cropF.y*cv.clientHeight)+'px';b.style.width=cropF.w*cv.clientWidth+'px';b.style.height=cropF.h*cv.clientHeight+'px'}
@@ -1982,7 +2063,25 @@ function bodyRecompute(){if(brq2)return;brq2=true;requestAnimationFrame(()=>{brq
      if(r>=2.4)continue;
      let fx=1;
      if(r>1.15){const t=(2.4-r)/1.25;fx=t*t*(3-2*t)}
-     wD[gy*G+gx]=du*amt*fy*fx}}
+     const cap=half*1.15;
+     wD[gy*G+gx]=cap*Math.tanh(du/cap)*amt*fy*fx}}
+   /* Mượt trường theo chiều dọc/ngang: dáng ngồi/nghiêng trục thân đổi
+      theo hàng, không blur sẽ shear gãy người ở eo/hông/đùi. */
+   for(let pass=0;pass<2;pass++){const src=wD.slice(),R=4;
+    for(let gy=0;gy<G;gy++)for(let gx=0;gx<G;gx++){let s2=0,n=0;
+     for(let k=-R;k<=R;k++){const yy=gy+k;if(yy<0||yy>=G)continue;
+      s2+=src[yy*G+gx];n++}
+     wD[gy*G+gx]=s2/n}
+    const src2=wD.slice();
+    for(let gy=0;gy<G;gy++)for(let gx=0;gx<G;gx++){let s2=0,n=0;
+     for(let k=-R;k<=R;k++){const xx=gx+k;if(xx<0||xx>=G)continue;
+      s2+=src2[gy*G+xx];n++}
+     wD[gy*G+gx]=s2/n}}
+   for(let gy=0;gy<G;gy++){const y=1-(gy+.5)/G;
+    if(y<=yNeck){for(let gx=0;gx<G;gx++)wD[gy*G+gx]=0;continue}
+    let fy=(y-yNeck)/Math.max(1e-6,yFull-yNeck);
+    if(fy<1){fy=fy*fy*(3-2*fy);
+     for(let gx=0;gx<G;gx++)wD[gy*G+gx]*=fy}}
    /* --- Bảo vệ tay theo pose landmark --- */
    const sampleW=(x,y)=>wD[Math.max(0,Math.min(G-1,Math.round((1-y)*G)))*G
     +Math.max(0,Math.min(G-1,Math.round(x*G)))];
@@ -2033,6 +2132,14 @@ function bodyRecompute(){if(brq2)return;brq2=true;requestAnimationFrame(()=>{brq
      wD[i]=wD[i]*(1-bestW[i])+tgt[i]*bestW[i]}
    for(let i=0;i<G*G;i++)bodyD[i*3]+=wD[i];
    for(let i=0;i<G*G*3;i++)bodyD[i]=Math.max(-.09,Math.min(.09,bodyD[i]))}
+  /* Guard đầu/cổ: warp thân (eo/hông/vòng 1/bề ngang/tay) không được
+     chạm mặt/tóc — trường neo/gauss lan lên trên cằm bị dập về 0,
+     ramp mượt cằm -> vai. */
+  {const y0=k.neck.y,y1=Math.max(y0+.02,k._shC.y+torso*.15);
+   for(let gy=0;gy<G;gy++){const y=1-(gy+.5)/G;
+    if(y>=y1)continue;
+    let t=y<=y0?0:(y-y0)/(y1-y0);t=t*t*(3-2*t);
+    for(let gx=0;gx<G;gx++){const i=(gy*G+gx)*3;bodyD[i]*=t;bodyD[i+1]*=t}}}
   /* Chân dài: scale thật vùng giữa 2 line trong shader như Chiều cao;
      legD chỉ ghi độ dời lgDisp() để QA đo. */ }
  draw()})}
@@ -2221,7 +2328,7 @@ function healApply(){
  say('Đã xoá vết — da lấp bằng vùng xung quanh, giữ vân da. Hoàn tác ↶ quay lại từng nét.');
  return true;
 }
-function uploadImage(){texI(srcC)}
+function uploadImage(){texI(srcC);plateVer=-1}
 function pushPixelUndo(x,y,w,h){x=Math.max(0,Math.floor(x));y=Math.max(0,Math.floor(y));w=Math.min(W-x,Math.ceil(w));h=Math.min(H-y,Math.ceil(h));if(w<=0||h<=0)return;const img=srcC.getContext('2d').getImageData(x,y,w,h);phist.push({x,y,w,h,img});if(phist.length>12)phist.shift();hist.push(data.slice());hk.push('p');redo=[]}
 function rmPaint(p){const x=rmC.getContext('2d'),cx=p.x*G,cy=(1-p.y)*G,r=rmSize/100*G*.5;x.globalCompositeOperation=rmMode=='paint'?'source-over':'destination-out';const g=x.createRadialGradient(cx,cy,0,cx,cy,r);if(rmMode=='paint'){g.addColorStop(0,'rgba(255,0,0,0.9)');g.addColorStop(1,'rgba(255,0,0,0)')}else{g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)')}x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.globalCompositeOperation='source-over';rmDirty=true}
 function doPick(p){const sx=Math.min(G-1,Math.max(0,Math.round(p.x*G))),sy=Math.min(G-1,Math.max(0,Math.round((1-p.y)*G)));
