@@ -338,8 +338,6 @@ header .tabs,header .web{display:none}
  #mZone input[type=range]{height:44px}
  #mZone input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--ac2),var(--ac2))}
  #mZone input[type=range]::-webkit-slider-thumb{width:24px;height:24px;border:2.5px solid var(--ac2);margin-top:-10.5px;box-shadow:0 1px 6px #0003}
- #mzBubble{position:absolute;top:-24px;transform:translateX(-50%);color:var(--ac2);font-weight:800;font-size:14px;pointer-events:none;opacity:0;transition:opacity .15s}
- .mz-row.drag #mzBubble{opacity:1}
  .mz-opts button{border:0;background:none;min-height:56px;font-size:13px;color:var(--mut);border-radius:12px}
  .mz-opts button.on{background:#24141e;color:var(--ac2)}
  .mtool{min-width:62px;height:58px;font-size:11px}
@@ -962,7 +960,7 @@ void main(){vec4 t=texture(D,v);vec2 d=(t.rg-.5)/5.;float m=t.b;
  /* Kiến trúc lớp (BG Bảo vệ): warp CHỈ lớp người (uvP), alpha người lấy
     từ mask tại nguồn, ghép lên plate nền đóng băng ở cuối. Nền ngoài
     người không bao giờ bị warp chạm tới. */
- vec2 uvP=uvFull;float alphaP=mix(smoothstep(.55,.35,m),smoothstep(.60,.25,mSrc),clamp(length(d)*90.,0.,1.));
+ vec2 uvP=uvFull;float alphaP=mix(smoothstep(.52,.40,m),smoothstep(.50,.38,mSrc),clamp(length(d)*90.,0.,1.));
  vec2 uv=orig>.5?v:(layer>.5?uvFull:mix(uvFull,v,bgLockW));
  vec3 c;
  if(orig<.5&&(hlS!=1.||lgS!=1.)){
@@ -973,7 +971,7 @@ void main(){vec4 t=texture(D,v);vec2 d=(t.rg-.5)/5.;float m=t.b;
   if(hlS!=1.){float d=(1.-1./hlS)*hlSramp((hlY1+hlBand)-yTop,hlBand*hlS,hlF);uvH.y-=d;dTot+=d;stretch=max(stretch,hlS);}
   if(lgS!=1.){float d=(1.-1./lgS)*hlSramp((lgY1+lgBand)-yTop,lgBand*lgS,lgF);uvH.y-=d;dTot+=d;stretch=max(stretch,lgS);}
   float wWarp=clamp(abs(dTot)*60.,0.,1.);alphaP=mix(smoothstep(.55,.35,m),alphaP,wWarp); /* đáy neo: d=0 -> pixel gốc nguyên vẹn */
-  float mSrc=texture(D,uvH).b;uvP=uvH;alphaP=smoothstep(.60,.25,mSrc);
+  float mSrc=texture(D,uvH).b;uvP=uvH;alphaP=smoothstep(.50,.38,mSrc);
   float bgLock=(1.-hlWhole)*smoothstep(.35,.65,mSrc)*smoothstep(.35,.65,m);
   vec3 cH=sampleI(uvH);
   vec2 gxH=dFdx(uvH),gyH=dFdy(uvH);
@@ -1052,14 +1050,14 @@ function plateEnsure(){
  if(!autoReady||!srcC)return false;
  if(plateVer==protVer&&plateSrc==srcC)return true;
  try{
-  const pw=Math.max(8,Math.round(320*Math.min(1,W/H))),ph=Math.max(8,Math.round(320*Math.min(1,H/W)));
+  const pw=Math.max(8,Math.round(720*Math.min(1,W/H))),ph=Math.max(8,Math.round(720*Math.min(1,H/W)));
   const sc=document.createElement('canvas');sc.width=pw;sc.height=ph;
   const sx=sc.getContext('2d');sx.drawImage(srcC,0,0,pw,ph);
   const im=sx.getImageData(0,0,pw,ph),dd=im.data;
   const known=new Uint8Array(pw*ph);
   for(let y=0;y<ph;y++){const gy=Math.min(G-1,Math.round((1-(y+.5)/ph)*G));
    for(let x=0;x<pw;x++){const gx=Math.min(G-1,Math.round((x+.5)/pw*G));
-    known[y*pw+x]=auto[gy*G+gx]>.85?1:0}}
+    known[y*pw+x]=auto[gy*G+gx]>.65?1:0}}
   /* Pyramid: thu nhỏ dần, ô nào có pixel nền đã biết thì lấy trung bình,
      rồi phóng ngược lên lấp vùng người, cuối diffusion mượt mép. */
   const levels=[{w:pw,h:ph,d:Float32Array.from(dd),k:known}];
@@ -1076,7 +1074,7 @@ function plateEnsure(){
     const bx=Math.min(b.w-1,x>>1),by=Math.min(b.h-1,y>>1),r=(by*b.w+bx)*4;
     a.d[q*4]=b.d[r];a.d[q*4+1]=b.d[r+1];a.d[q*4+2]=b.d[r+2]}}
   const top=levels[0];
-  for(let it=0;it<40;it++){const src=top.d.slice();
+  for(let it=0;it<24;it++){const src=top.d.slice();
    for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){const q=y*pw+x;if(top.k[q])continue;
     let n=0,r=0,g=0,b=0;
     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;
@@ -1092,7 +1090,7 @@ function plateEnsure(){
   const mc=document.createElement('canvas');mc.width=G;mc.height=G;
   const mx=mc.getContext('2d'),mid=mx.createImageData(G,G);
   for(let gy=0;gy<G;gy++){const row=G-1-gy;
-   for(let gx=0;gx<G;gx++){const a=Math.max(0,Math.min(1,(0.45-auto[gy*G+gx])/0.25));
+   for(let gx=0;gx<G;gx++){const a=Math.max(0,Math.min(1,(0.30-auto[gy*G+gx])/0.18));
     const j=(row*G+gx)*4;mid.data[j]=mid.data[j+1]=mid.data[j+2]=255;mid.data[j+3]=a*255}}
   mx.putImageData(mid,0,0);
   const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;
@@ -1499,16 +1497,17 @@ function segment(){const c=document.createElement('canvas');c.width=c.height=G;c
  for(let it=0;it<2;it++){const o=m.slice();for(let r=1;r<G-1;r++)for(let q=1;q<G-1;q++){let t=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)t+=o[(r+a)*G+q+b];m[r*G+q]=t/9}}
  for(let r=0;r<G;r++)for(let q=0;q<G;q++)auto[(G-1-r)*G+q]=m[r*G+q]}
 
-function refineMask(){for(let pass=0;pass<3;pass++){const s=auto.slice();
+function refineMask(){for(let pass=0;pass<1;pass++){const s=auto.slice();
  for(let y=0;y<G;y++)for(let x=0;x<G;x++){let t=0,n=0;
-  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;
    if(xx>=0&&xx<G&&yy>=0&&yy<G){t+=s[yy*G+xx];n++}}
   auto[y*G+x]=t/n}}}
 async function makeMask(){await detectAll();return autoReady}
 async function protect(){if(!has){say('Hãy thêm ảnh trước.');return}
  if(!autoReady){say('Đang tách nền…');await detectAll();
   if(!autoReady){say('Chưa tách được nền cho ảnh này.');return}}
- autoOn=!autoOn;render();bodyRecompute();faceRecompute();syncProtUI();
+ autoOn=!autoOn;if(!autoOn){ck=false;protPaint=false}
+ render();bodyRecompute();faceRecompute();syncProtUI();drawOv();
  say(autoOn?'Đã bật bảo vệ nền — nền đứng yên khi nắn dáng.':'Đã tắt bảo vệ nền.')}
 function buildRegions(){const Pt=i=>[LM[i].x*W,LM[i].y*H],dd=(i,j)=>Math.hypot((LM[i].x-LM[j].x)*W,(LM[i].y-LM[j].y)*H),fw=dd(234,454),ew=dd(33,133);
  const ec=(a,b,c2,d2)=>[(LM[a].x+LM[b].x+LM[c2].x+LM[d2].x)/4*W,(LM[a].y+LM[b].y+LM[c2].y+LM[d2].y)/4*H],eL=ec(33,133,159,145),eR=ec(362,263,386,374);
@@ -1803,8 +1802,13 @@ async function detectAll(){
   if(models.seg){try{const r=models.seg.segment(src);const m=r.confidenceMasks&&r.confidenceMasks[0];
     if(m){const arr=m.getAsFloat32Array(),mw=m.width,mh=m.height;
      for(let row=0;row<G;row++)for(let q=0;q<G;q++){
-       const sx=Math.min(mw-1,Math.round(q/G*mw)),sy=Math.min(mh-1,Math.round(row/G*mh));
-       auto[(G-1-row)*G+q]=1-Math.max(0,Math.min(1,arr[sy*mw+sx]))}
+       const fx=(q+.5)/G*mw-.5,fy=(row+.5)/G*mh-.5;
+       const x0=Math.max(0,Math.min(mw-1,Math.floor(fx))),y0=Math.max(0,Math.min(mh-1,Math.floor(fy)));
+       const x1=Math.min(mw-1,x0+1),y1=Math.min(mh-1,y0+1);
+       const tx=Math.max(0,Math.min(1,fx-x0)),ty=Math.max(0,Math.min(1,fy-y0));
+       const vv=(arr[y0*mw+x0]*(1-tx)+arr[y0*mw+x1]*tx)*(1-ty)
+              +(arr[y1*mw+x0]*(1-tx)+arr[y1*mw+x1]*tx)*ty;
+       auto[(G-1-row)*G+q]=1-Math.max(0,Math.min(1,vv))}
      refineMask();autoReady=true;autoOn=true;protVer++;DET.seg='ok';m.close&&m.close()}
     else DET.seg='none'}catch(e){DET.seg='error'}}
  }
@@ -2040,7 +2044,7 @@ function bodyRecompute(){if(brq2)return;brq2=true;requestAnimationFrame(()=>{brq
      nên tay dịch theo thân mà không giãn/méo, kể cả tay chống hông
      kéo hết cỡ; bàn tay neo theo hông, vùng cổ/mặt không bị đụng. */
   if(BD.width){
-   const amt=curve(BD.width)*.09;
+   const amt=curve(BD.width)*.16;
    const shC=k._shC||{x:(k.shoulderL.x+k.shoulderR.x)/2,y:(k.shoulderL.y+k.shoulderR.y)/2};
    const hipC=k._hipC||k.hipC;
    const ankC=(k.ankleL&&k.ankleR&&!k.ankleL.hidden&&!k.ankleR.hidden)
@@ -2072,7 +2076,7 @@ function bodyRecompute(){if(brq2)return;brq2=true;requestAnimationFrame(()=>{brq
      if(r>1){const t=Math.max(0,(2.4-r)/1.4);fx=.30+.70*(t*t*(3-2*t))}
      const cap=half*1.15;
      let wd=cap*Math.tanh(du/cap)*amt*fy*fx;
-     const capD=Math.max(.008,torso*.048);
+     const capD=Math.max(.010,torso*.080);
      wD[gy*G+gx]=capD*Math.tanh(wd/capD)}}
    /* Mượt trường theo chiều dọc/ngang: dáng ngồi/nghiêng trục thân đổi
       theo hàng, không blur sẽ shear gãy người ở eo/hông/đùi. */
@@ -2141,7 +2145,7 @@ function bodyRecompute(){if(brq2)return;brq2=true;requestAnimationFrame(()=>{brq
      wD[i]=wD[i]*(1-bestW[i])+tgt[i]*bestW[i]}
    for(let i=0;i<G*G;i++)bodyD[i*3]+=wD[i];
    for(let i=0;i<G*G*3;i++)bodyD[i]=Math.max(-.09,Math.min(.09,bodyD[i]))}
-  {const capD=Math.max(.014,torso*.085);
+  {const capD=Math.max(.016,torso*.115);
    blurField(bodyD,2);
    for(let i=0;i<G*G;i++){const j=i*3;
     bodyD[j]=capD*Math.tanh(bodyD[j]/capD);
@@ -2457,7 +2461,7 @@ function protTintCanvas(){
    id.data[j]=128;id.data[j+1]=77;id.data[j+2]=242;id.data[j+3]=Math.round(a*140)}}
  x.putImageData(id,0,0);protTintC=c;protTintVer=protVer;return c}
 function protDrawTint(x,w,h){
- if(!has||!autoReady||!(ck||protPaint))return;
+ if(!has||!autoReady||!autoOn||!(ck||protPaint))return;
  x.save();x.imageSmoothingEnabled=true;x.drawImage(protTintCanvas(),0,0,w,h);x.restore()}
 function syncProtUI(){
  const eye=document.getElementById('mEye'),pa=document.getElementById('mPaint'),bar=document.getElementById('protBar');
@@ -2473,7 +2477,9 @@ async function protEnsureMask(){
  return true}
 async function toggleEye(){
  if(!ck&&!(await protEnsureMask()))return;
- ck=!ck;syncProtUI();drawOv();
+ ck=!ck;
+ if(ck&&!autoOn){autoOn=true;render();bodyRecompute();faceRecompute()}
+ syncProtUI();drawOv();
  say(ck?'Đang xem vùng bảo vệ (tím).':'Đã ẩn vùng bảo vệ.')}
 async function togglePaint(){
  if(protPaint){protPaint=false;syncProtUI();drawOv();say('Đã xong tô vùng bảo vệ.');return}
@@ -4123,22 +4129,19 @@ function mzSliderRow(pt,i){const inp=pt.input;
  return `<div class="mz-pair"><div class="mz-lab"><span>${pt.label}</span><b data-mzv="${i}">${pt.valEl?pt.valEl.textContent:inp.value}</b></div>
  <div class="mz-row"><button class="mz-step" data-mzstep="${i},-1">−</button>
  <input type="range" ${i==0?'id="mzRange"':''} data-mzrange="${i}" min="${inp.min}" max="${inp.max}" step="${inp.step}" value="${inp.value}">
- <button class="mz-step" data-mzstep="${i},1">+</button><b class="mz-bub" ${i==0?'id="mzBubble"':''} data-mzbub="${i}"></b></div></div>`}
+ <button class="mz-step" data-mzstep="${i},1">+</button></div></div>`}
 function mzWireSlider(z,pt,i){const inp=pt.input,rg=z.querySelector(`[data-mzrange="${i}"]`);
- if(!rg)return;const bub=z.querySelector(`[data-mzbub="${i}"]`),row=rg.parentElement;
- bub.style.cssText='position:absolute;top:-24px;transform:translateX(-50%);color:var(--ac2);font-weight:800;font-size:14px;pointer-events:none;opacity:0;transition:opacity .15s';
+ if(!rg)return;const row=rg.parentElement;
  const place=()=>{const f=(+rg.value-+rg.min)/((+rg.max-+rg.min)||1);
   rg.style.background=`linear-gradient(90deg,var(--ac2) ${f*100}%,var(--bd) ${f*100}%)`;
-  rg.style.backgroundSize='100% 3px';rg.style.backgroundRepeat='no-repeat';rg.style.backgroundPosition='center';
-  bub.style.left=`calc(36px + ${f*100}% - ${f*72}px)`;
-  bub.textContent=pt.valEl?pt.valEl.textContent:rg.value};
+  rg.style.backgroundSize='100% 3px';rg.style.backgroundRepeat='no-repeat';rg.style.backgroundPosition='center'};
  const apply=v=>{inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));
   rg.value=inp.value;const lb=z.querySelector(`[data-mzv="${i}"]`);
   if(lb)lb.textContent=pt.valEl?pt.valEl.textContent:inp.value;place()};
  rg.oninput=()=>apply(rg.value);
- rg.addEventListener('pointerdown',()=>{row.classList.add('drag');bub.style.opacity=1;place()});
+ rg.addEventListener('pointerdown',()=>{row.classList.add('drag');place()});
  ['pointerup','pointercancel'].forEach(ev=>rg.addEventListener(ev,()=>{
-  row.classList.remove('drag');bub.style.opacity=0}));
+  row.classList.remove('drag')}));
  z.querySelectorAll(`[data-mzstep^="${i},"]`).forEach(b=>b.onclick=()=>{
   const dir=+b.dataset.mzstep.split(',')[1],
    step=Math.max(+inp.step||1,((+inp.max-+inp.min)||1)/60);
@@ -4227,14 +4230,13 @@ function mZoneRender(){const z=$('#mZone');if(!z)return;const t=mCurTool();
   z.innerHTML=`<div class="mz-lab"><span>${t.label}</span><b id="mzVal">${t.valEl?t.valEl.textContent:inp.value}</b></div>
    <div class="mz-row"><button class="mz-step" id="mzMinus">−</button>
    <input type="range" id="mzRange" min="${inp.min}" max="${inp.max}" step="${inp.step}" value="${inp.value}">
-   <button class="mz-step" id="mzPlus">+</button><b id="mzBubble"></b></div>`;
+   <button class="mz-step" id="mzPlus">+</button></div>`;
   const rg=$('#mzRange');
-  const bub=$('#mzBubble'),row=rg.parentElement;
+  const row=rg.parentElement;
   const place=()=>{const f=(+rg.value-+rg.min)/((+rg.max-+rg.min)||1);
    rg.style.background=`linear-gradient(90deg,var(--ac2) ${f*100}%,var(--bd) ${f*100}%)`;
    rg.style.backgroundSize='100% 3px';rg.style.backgroundRepeat='no-repeat';rg.style.backgroundPosition='center';
-   bub.style.left=`calc(${36+f*0}px + ${f*100}% - ${f*72}px)`;
-   bub.textContent=t.valEl?t.valEl.textContent:rg.value};
+  };
   const apply=v=>{inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));
    rg.value=inp.value;const lb=$('#mzVal');if(lb)lb.textContent=t.valEl?t.valEl.textContent:inp.value;place()};
   rg.addEventListener('pointerdown',()=>{row.classList.add('drag');place()});
@@ -4669,21 +4671,16 @@ mZoneRender=function(){const t=mCurTool(),pair=bcPairMate(t);
   <div class="mz-lab"><span>${pt.label}</span><b id="mzVal${i}">${pt.valEl?pt.valEl.textContent:pt.input.value}</b></div>
   <div class="mz-row"><button class="mz-step" data-mstep="${i},-1">−</button>
   <input type="range" data-mrange="${i}" min="${pt.input.min}" max="${pt.input.max}" step="${pt.input.step}" value="${pt.input.value}">
-  <button class="mz-step" data-mstep="${i},1">+</button><b class="mz-bub" id="mzBubble${i}"></b></div></div>`).join('');
- pair.forEach((pt,i)=>{const inp=pt.input,rg=z.querySelector(`[data-mrange="${i}"]`),
-   bub=z.querySelector('#mzBubble'+i),row=rg.parentElement;
-  bub.style.cssText='position:absolute;top:-24px;transform:translateX(-50%);color:var(--ac2);font-weight:800;font-size:14px;pointer-events:none;opacity:0;transition:opacity .15s';
+  <button class="mz-step" data-mstep="${i},1">+</button></div></div>`).join('');
+ pair.forEach((pt,i)=>{const inp=pt.input,rg=z.querySelector(`[data-mrange="${i}"]`);
   const place=()=>{const f=(+rg.value-+rg.min)/((+rg.max-+rg.min)||1);
    rg.style.background=`linear-gradient(90deg,var(--ac2) ${f*100}%,var(--bd) ${f*100}%)`;
-   rg.style.backgroundSize='100% 3px';rg.style.backgroundRepeat='no-repeat';rg.style.backgroundPosition='center';
-   bub.style.left=`calc(36px + ${f*100}% - ${f*72}px)`;
-   bub.textContent=pt.valEl?pt.valEl.textContent:rg.value};
+   rg.style.backgroundSize='100% 3px';rg.style.backgroundRepeat='no-repeat';rg.style.backgroundPosition='center'};
   const apply=v=>{inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));
    rg.value=inp.value;const lb=z.querySelector('#mzVal'+i);
    if(lb)lb.textContent=pt.valEl?pt.valEl.textContent:inp.value;place()};
   rg.oninput=()=>apply(rg.value);
-  rg.addEventListener('pointerdown',()=>{bub.style.opacity=1;place()});
-  ['pointerup','pointercancel'].forEach(ev=>rg.addEventListener(ev,()=>bub.style.opacity=0));
+  rg.addEventListener('pointerdown',()=>place());
   z.querySelectorAll(`[data-mstep^="${i},"]`).forEach(b=>b.onclick=()=>{
    const dir=+b.dataset.mstep.split(',')[1],
     step=Math.max(+inp.step||1,((+inp.max-+inp.min)||1)/60);
