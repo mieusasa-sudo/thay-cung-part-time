@@ -369,7 +369,13 @@ header .tabs,header .web{display:none}
 .protrow{display:flex;gap:8px;margin:-6px 0 16px}
 .protrow button{flex:1;padding:10px 6px;border-radius:12px;border:1.5px solid var(--bd);color:var(--mut);font-weight:700;background:var(--pn)}
 .protrow button.on{border-color:var(--ac);color:var(--ac);background:var(--soft)}
-#protBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:65;width:min(560px,96vw);background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:8px 10px;box-shadow:0 12px 40px #000a;color:var(--fg)}
+#protBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:65;display:flex;align-items:center;gap:6px;width:min(430px,94vw);background:var(--pn);border:1px solid var(--bd);border-radius:999px;padding:6px 8px;box-shadow:0 12px 40px #000a;color:var(--fg)}
+#pbGrip{cursor:grab;touch-action:none;color:var(--mut);padding:6px 2px;font-size:16px;line-height:1;flex:none}
+#protBar button{flex:none;padding:8px 12px;border-radius:999px;border:1.5px solid var(--bd);font-weight:700;font-size:13.5px;white-space:nowrap;color:var(--mut);background:var(--bg);min-height:40px}
+#protBar button.on{border-color:var(--ac);color:#fff;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+#protBar .pb-done{color:#fff;background:linear-gradient(90deg,var(--ac),var(--ac2));border-color:transparent}
+#protBar input[type=range]{flex:1;min-width:56px;height:34px;accent-color:var(--ac)}
+#protBar b{color:var(--ac);min-width:40px;text-align:right;font-size:13px;flex:none}
 #protBar[hidden]{display:none}
 .pb-row{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
 .pb-row button{flex:1;padding:8px 4px;border-radius:999px;border:1.5px solid var(--bd);font-weight:700;font-size:13.5px;white-space:nowrap;color:var(--mut);background:var(--bg);min-height:40px}
@@ -722,7 +728,7 @@ input[type=range]{touch-action:none;-webkit-tap-highlight-color:transparent}
 <section id="st">
 <div id="view"><div id="empty"><div class="dz"><div class="dzi">＋</div>Bấm vào đây hoặc kéo thả ảnh vào để bắt đầu.<br><span>Là bạn nhưng đẹp hơn.</span></div></div>
 <div id="wrap" hidden><div id="fn"><span id="fname"></span><button id="x" title="Đóng ảnh">✕</button></div><div id="stage"><canvas id="c" width="800" height="1000"></canvas><canvas id="ov" width="800" height="1000"></canvas></div></div><div id="toast" hidden>☝ Kéo nhẹ để chỉnh dáng.</div></div>
-<div id="mFloat"><button class="mchip" id="mAdd">＋ Ảnh</button><button class="mround" id="mUn" title="Hoàn tác">↶</button><button class="mround" id="mRe" title="Làm lại">↷</button><button class="mround" id="mRs" title="Đặt lại">⟲</button><button class="mround" id="mZoom" hidden>100%</button><button class="mround" id="mCmp" title="Giữ để xem ảnh gốc">◫ Gốc</button><button id="mBg">🛡 Bảo vệ nền</button><button class="mround mprot" id="mEye" title="Xem vùng bảo vệ" aria-label="Xem vùng bảo vệ">👁<small>Xem vùng</small></button><button class="mround mprot" id="mPaint" title="Tô vùng bảo vệ" aria-label="Tô vùng bảo vệ">🖌<small>Tô vùng</small></button><div id="mToast"></div></div><div id="protBar" hidden><div class="pb-row"><button data-pb="add" class="on">＋ Thêm vùng</button><button data-pb="erase">⌫ Tẩy bớt</button><button data-pb="undo">↶ Hoàn tác</button><button data-pb="done" class="pb-done">✓ Xong</button></div><div class="pb-row pb-sizes"><span>🖌</span><button data-pbsz="10">XS</button><button data-pbsz="18">S</button><button data-pbsz="36" class=on>M</button><button data-pbsz="56">L</button><button data-pbsz="84">XL</button><input type="range" id="pbRange" min="4" max="140" step="2" value="36"><b id="pbVal">36px</b></div></div><div id="expM" hidden><div class="box"><h3>Xuất ảnh — chọn kích thước</h3><div class="sub">Miễn phí xuất tới 1K. Full HD/2K/4K thuộc Pro 💎. Lớn hơn ảnh gốc là phóng to, không thêm chi tiết thật.</div><div id="expOpts"></div><button class="x2" id="expX">Huỷ</button></div></div>
+<div id="mFloat"><button class="mchip" id="mAdd">＋ Ảnh</button><button class="mround" id="mUn" title="Hoàn tác">↶</button><button class="mround" id="mRe" title="Làm lại">↷</button><button class="mround" id="mRs" title="Đặt lại">⟲</button><button class="mround" id="mZoom" hidden>100%</button><button class="mround" id="mCmp" title="Giữ để xem ảnh gốc">◫ Gốc</button><button id="mBg">🛡 Bảo vệ nền</button><button class="mround mprot" id="mEye" title="Xem vùng bảo vệ" aria-label="Xem vùng bảo vệ">👁<small>Xem vùng</small></button><button class="mround mprot" id="mPaint" title="Tô vùng bảo vệ" aria-label="Tô vùng bảo vệ">🖌<small>Tô vùng</small></button><button class="mround mprot" id="mBgRedo" title="Tách nền lại từ đầu" aria-label="Tách nền lại">↻<small>Tách lại</small></button><div id="mToast"></div></div><div id="protBar" hidden><span id="pbGrip" title="Kéo thanh này">⠿</span><button data-pb="add" class="on">🖌 Tô</button><button data-pb="erase">⌫ Xoá</button><input type="range" id="pbRange" min="4" max="140" step="2" value="36" aria-label="Cỡ cọ"><b id="pbVal">36px</b><button data-pb="done" class="pb-done">✓ Xong</button></div><div id="expM" hidden><div class="box"><h3>Xuất ảnh — chọn kích thước</h3><div class="sub">Miễn phí xuất tới 1K. Full HD/2K/4K thuộc Pro 💎. Lớn hơn ảnh gốc là phóng to, không thêm chi tiết thật.</div><div id="expOpts"></div><button class="x2" id="expX">Huỷ</button></div></div>
 <div id="bar"><button id="un" title="Hoàn tác">↶</button><button id="re" title="Làm lại">↷</button><span>Đã chỉnh sửa</span><span>|</span><button id="rs">⟲ Đặt lại</button><button id="cmp">◫ So sánh ảnh gốc</button><span class="sp"></span><div class="z"><button id="zm">−</button><span id="zv">100%</span><button id="zp">+</button></div></div>
 <div id="strip"><label id="add"><span>＋</span>Thêm ảnh<input id="f" type="file" accept="image/*" hidden></label><img id="th" hidden alt=""><div class="note">Mỗi lần một ảnh.<br>Chỉ ảnh đang chọn được chỉnh sửa.</div></div>
 <div id="msg">Sẵn sàng.</div><input id="wmf" type="file" accept="image/png,image/webp,image/jpeg,image/gif,image/*" multiple hidden>
@@ -783,6 +789,14 @@ document.addEventListener('input',e=>{
  }else if(t.dataset.snapped)delete t.dataset.snapped;
 },true);
 let protPaint=false,protErase=false,protBrush=36,protCursor=null,protHist=[],protVer=0,protLast=null,protTintC=null,protTintVer=-1,protRaf=false;
+const IS_MOB=matchMedia('(pointer:coarse)').matches||innerWidth<=820;
+const PERF={mob:IS_MOB,drawMs:0,drawN:0,drawMax:0,plateMs:0,plateN:0,model:'',migan:'chua-can'};
+let protDirtyT=0,protRebuildT=0;
+function protScheduleRebuild(){clearTimeout(protRebuildT);
+ protRebuildT=setTimeout(()=>{if((protPaint&&down)||Date.now()-protDirtyT<400){
+   protScheduleRebuild();return}
+  plateVer=-1;dilVer=-1;manVer=-1;if(has)draw()},450)}
+const protStaleOk=()=>protPaint||Date.now()-protDirtyT<450;
 let tab='liq',seg=0,opt=0,zoom=1,redo=[],hist=[],has=false,orig=0,down=false,last=null,cur=null,ck=false,R=[],autoOn=false,autoReady=false,bgUserOff=false,bgWarnT=0,maskQuality='none',plateQuality='diffusion',srcC=null,W=0,H=0,fsub='pre',LM=null,rgPending=false,rmDirty=false,rmPx=null,healSize=8,rmMode='paint',rmSize=10,rmTol=26,faceBusy=false;
 
 /* ===== Prettie Bunnie mở rộng: Nhãn dán + Làm đẹp AI trên máy ===== */
@@ -1049,12 +1063,13 @@ function texI(src){gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_FLIP_Y
  gl.generateMipmap(gl.TEXTURE_2D);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)}
 mk(0);mk(1);mk(2);mk(3);mk(4);gl.uniform1i(gl.getUniformLocation(pr,'I'),0);gl.uniform1i(gl.getUniformLocation(pr,'D'),1);gl.uniform1i(gl.getUniformLocation(pr,'R1'),2);gl.uniform1i(gl.getUniformLocation(pr,'R2'),3);gl.uniform1i(gl.getUniformLocation(pr,'BG'),4);
 for(const u of [2,3,4]){gl.activeTexture(gl.TEXTURE0+u);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]))}
-const U=n=>gl.getUniformLocation(pr,n),kinds=()=>B.kind=='mask'||B.kind=='unmask';
+const _Uc={};const U=n=>_Uc[n]||(_Uc[n]=gl.getUniformLocation(pr,n)),kinds=()=>B.kind=='mask'||B.kind=='unmask';
 /* Nở trường dời ngang ra ngoài viền người: BFS pixel người gần nhất
    cho từng ô nền, cache theo protVer (mask đổi mới tính lại). */
 let dilIdx=null,dilDist=null,dilVer=-1;
 function dilEnsure(){if(!autoOn||!autoReady){dilIdx=null;return}
  if(dilIdx&&dilVer==protVer)return;
+ if(dilIdx&&protStaleOk()){protScheduleRebuild();return}
  dilIdx=new Int32Array(G*G);dilDist=new Int16Array(G*G).fill(999);
  const q=[];
  for(let i=0;i<G*G;i++)if(auto[i]<.5){dilIdx[i]=i;dilDist[i]=0;q.push(i)}
@@ -1072,6 +1087,7 @@ function dilEnsure(){if(!autoOn||!autoReady){dilIdx=null;return}
 let manIdx=null,manDist=null,manVer=-1;
 function manEnsure(){if(!autoOn||!autoReady){manIdx=null;return}
  if(manIdx&&manVer==protVer)return;
+ if(manIdx&&protStaleOk()){protScheduleRebuild();return}
  manIdx=new Int32Array(G*G);manDist=new Int16Array(G*G).fill(999);
  const q=[];
  for(let i=0;i<G*G;i++)if(auto[i]<.5){manIdx[i]=i;manDist[i]=0;q.push(i)}
@@ -1087,12 +1103,18 @@ function manEnsure(){if(!autoOn||!autoReady){manIdx=null;return}
    Plate = ảnh gốc nguyên vẹn ngoài vùng người + vùng sau người được
    inpaint (pyramid diffusion) để khi thu hẹp người, nền lộ ra tự nhiên.
    Warp chỉ chạy trên lớp người rồi ghép lên plate -> nền sau không méo. */
-let plateVer=-1,plateSrc=null;
+let plateVer=-1,plateSrc=null,plateBuilt=false;
 function plateEnsure(){
  if(!autoReady||!srcC)return false;
  if(plateVer==protVer&&plateSrc==srcC)return true;
+ /* Dang to vung: giu plate cu, rebuild sau khi tha tay 450ms.
+    Truoc day moi net to tinh lai plate 1024 + diffusion 24 vong
+    ngay trong draw() -> do cung tren dien thoai. */
+if(plateBuilt&&plateSrc==srcC&&protStaleOk()){protScheduleRebuild();return true}
+ const _pt0=performance.now();
  try{
-  const pw=Math.max(8,Math.round(1024*Math.min(1,W/H))),ph=Math.max(8,Math.round(1024*Math.min(1,H/W)));
+  const PS=IS_MOB?640:1024;
+  const pw=Math.max(8,Math.round(PS*Math.min(1,W/H))),ph=Math.max(8,Math.round(PS*Math.min(1,H/W)));
   const sc=document.createElement('canvas');sc.width=pw;sc.height=ph;
   const sx=sc.getContext('2d');sx.drawImage(srcC,0,0,pw,ph);
   const im=sx.getImageData(0,0,pw,ph),dd=im.data;
@@ -1115,8 +1137,8 @@ function plateEnsure(){
    for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++){const q=y*a.w+x;if(a.k[q])continue;
     const bx=Math.min(b.w-1,x>>1),by=Math.min(b.h-1,y>>1),r=(by*b.w+bx)*4;
     a.d[q*4]=b.d[r];a.d[q*4+1]=b.d[r+1];a.d[q*4+2]=b.d[r+2]}}
-  const top=levels[0];
-  for(let it=0;it<24;it++){const src=top.d.slice();
+  const top=levels[0];let _srcBuf=new Float32Array(top.d.length);
+  for(let it=0;it<(IS_MOB?8:24);it++){_srcBuf.set(top.d);const src=_srcBuf;
    for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){const q=y*pw+x;if(top.k[q])continue;
     let n=0,r=0,g=0,b=0;
     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;
@@ -1135,18 +1157,20 @@ function plateEnsure(){
    for(let gx=0;gx<G;gx++){const a=Math.max(0,Math.min(1,(0.42-auto[gy*G+gx])/0.12));
     const j=(row*G+gx)*4;mid.data[j]=mid.data[j+1]=mid.data[j+2]=255;mid.data[j+3]=a*255}}
   mx.putImageData(mid,0,0);
-  const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;
+  const psc=Math.min(1,(IS_MOB?1280:2048)/Math.max(W,H));
+  const pW=Math.max(8,Math.round(W*psc)),pH=Math.max(8,Math.round(H*psc));
+  const tmp=document.createElement('canvas');tmp.width=pW;tmp.height=pH;
   const tx=tmp.getContext('2d');tx.imageSmoothingEnabled=true;tx.imageSmoothingQuality='high';
-  tx.drawImage(fill,0,0,W,H);
-  tx.globalCompositeOperation='destination-in';tx.drawImage(mc,0,0,W,H);
-  const plate=document.createElement('canvas');plate.width=W;plate.height=H;
-  const px2=plate.getContext('2d');px2.drawImage(srcC,0,0);px2.drawImage(tmp,0,0);
+  tx.drawImage(fill,0,0,pW,pH);
+  tx.globalCompositeOperation='destination-in';tx.drawImage(mc,0,0,pW,pH);
+  const plate=document.createElement('canvas');plate.width=pW;plate.height=pH;
+  const px2=plate.getContext('2d');px2.drawImage(srcC,0,0,pW,pH);px2.drawImage(tmp,0,0);
   gl.activeTexture(gl.TEXTURE4);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,plate);
-  gl.generateMipmap(gl.TEXTURE_2D);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-  plateVer=protVer;plateSrc=srcC;return true;
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+plateVer=protVer;plateSrc=srcC;plateBuilt=true;PERF.plateMs=performance.now()-_pt0;PERF.plateN++;return true;
  }catch(e){return false}}
-function draw(){if(!has)return;if(rmDirty){const px=rmC.getContext('2d').getImageData(0,0,G,G).data;rmPx=new Uint8Array(G*G);for(let i=0;i<G*G;i++)rmPx[i]=px[i*4];rmDirty=false}
+function draw(){if(!has)return;const _dt0=performance.now();if(rmDirty){const px=rmC.getContext('2d').getImageData(0,0,G,G).data;rmPx=new Uint8Array(G*G);for(let i=0;i<G*G;i++)rmPx[i]=px[i*4];rmDirty=false}
  if(rgPending&&RG1C){gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.activeTexture(gl.TEXTURE2);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,RG1C);gl.activeTexture(gl.TEXTURE3);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,RG2C);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);rgPending=false}
  dilEnsure();manEnsure();
  const plateOk=(autoOn&&autoReady)?plateEnsure():false;
@@ -1156,7 +1180,7 @@ function draw(){if(!has)return;if(rmDirty){const px=rmC.getContext('2d').getImag
   draw._ox=new Float32Array(G*G);draw._oy=new Float32Array(G*G);
   draw._tmp=new Float32Array(G*G)}
  const MX=draw._mx,MY=draw._my,OX=draw._ox,OY=draw._oy;
- let maxDisp=0;
+ let maxDisp=0,maxDispOther=0,manMax=0;
  for(let i=0;i<G*G;i++){const a=autoOn?auto[i]:0;
   const fz=Math.max(0,Math.min(1,data[i*3+2]));const pr2=1-fz;
   let fx=faceD[i*3]+bodyD[i*3];
@@ -1176,11 +1200,14 @@ function draw(){if(!has)return;if(rmDirty){const px=rmC.getContext('2d').getImag
     else{mx=0;my=0}}}
   else if(!bgUserOff&&!autoReady){mx=0;my=0}
   else{mx=data[i*3]*pr2;my=data[i*3+1]*pr2}
+  const _ad=Math.abs(data[i*3])+Math.abs(data[i*3+1]);if(_ad>manMax)manMax=_ad;
   MX[i]=mx;MY[i]=my;OX[i]=(fx*pr2+legD[i*3])*warpGate;
-  OY[i]=((faceD[i*3+1]+bodyD[i*3+1])*pr2+legD[i*3+1])*warpGate}
+  OY[i]=((faceD[i*3+1]+bodyD[i*3+1])*pr2+legD[i*3+1])*warpGate;
+  const _od=Math.abs(mx+fx*pr2)+Math.abs(my+(faceD[i*3+1]+bodyD[i*3+1])*pr2);
+  if(_od>maxDispOther)maxDispOther=_od}
  /* Làm mượt trường cọ quanh viền người: trường ô-gần-nhất từng gây bậc
     răng cưa ở mép hông khi kéo mạnh. Box blur bán kính 3, 2 lượt. */
- if(manLayer&&warpGate){const TMP=draw._tmp,r=3;
+ if(manLayer&&warpGate&&manMax>0){const TMP=draw._tmp,r=3;
   for(const A of[MX,MY])for(let pass=0;pass<2;pass++){
    for(let y=0;y<G;y++){let sum=0;
     for(let xx=-r;xx<=r;xx++)sum+=A[y*G+Math.max(0,Math.min(G-1,xx))];
@@ -1195,7 +1222,9 @@ function draw(){if(!has)return;if(rmDirty){const px=rmC.getContext('2d').getImag
   const ad=Math.abs(ddx)+Math.abs(ddy);if(ad>maxDisp)maxDisp=ad;
   u8[i*4]=Math.max(0,Math.min(1,.5+ddx*5))*255;
   u8[i*4+1]=Math.max(0,Math.min(1,.5+ddy*5))*255;u8[i*4+2]=Math.max(0,Math.min(1,(autoOn?auto[i]:0)+data[i*3+2]))*255;u8[i*4+3]=rmPx?rmPx[(G-1-(i/G|0))*G+(i%G)]:255}
- gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,G,G,0,gl.RGBA,gl.UNSIGNED_BYTE,u8);
+ gl.activeTexture(gl.TEXTURE1);
+ if(draw._texAlloc)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,G,G,gl.RGBA,gl.UNSIGNED_BYTE,u8);
+ else{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,G,G,0,gl.RGBA,gl.UNSIGNED_BYTE,u8);draw._texAlloc=true}
  gl.viewport(0,0,cv.width,cv.height);gl.uniform1f(U('asp'),cv.width/cv.height);
  gl.uniform2f(U('iTex'),1/Math.max(1,W),1/Math.max(1,H));
  if(BD.height||BD.legs)hlEnsure();
@@ -1204,10 +1233,19 @@ function draw(){if(!has)return;if(rmDirty){const px=rmC.getContext('2d').getImag
  gl.uniform1f(U('lgY1'),LL.y1);gl.uniform1f(U('lgBand'),Math.max(0,LL.y2-LL.y1));
  gl.uniform1f(U('lgS'),BD.legs&&warpGate?lgScale():1);gl.uniform1f(U('lgF'),lgFeather());
  gl.uniform1f(U('hlWhole'),hlWhole?1:0);
- const layerOn=autoOn&&autoReady&&!orig&&
-  (maxDisp>0.0006||((BD.height||BD.legs)&&!hlWhole))&&plateOk;
- gl.uniform1f(U('layer'),layerOn?1:0);for(const k in P)gl.uniform1f(U(k),P[k]);gl.uniform1f(U('orig'),orig);for(const [k,u] of[['mkB','mkBC'],['mkL','mkLC'],['mkS','mkSC'],['mkEy','mkEC'],['mkBr','mkBrC'],['mkC','mkCC'],['mkMs','mkMsC']]){const n=parseInt(MKC[k].slice(1),16);gl.uniform3f(U(u),(n>>16&255)/255,(n>>8&255)/255,(n&255)/255)}gl.uniform1f(U('msM'),MSSTYLES[msStyle][1]);gl.uniform1f(U('rmv'),tab=='rm'?1:0);{const s=CTS[ctStyle];gl.uniform1f(U('ctLo'),s[1]);gl.uniform1f(U('ctHi'),s[2]);gl.uniform1f(U('ctE'),s[3]);gl.uniform1f(U('ctM'),s[4])}gl.uniform1f(U('ov'),(tab=='liq'&&kinds())?1:0);gl.drawArrays(gl.TRIANGLES,0,3);blStamp++;drawOv()}
-function fit(){const v=$('#view'),a=cv.width/cv.height,mob=matchMedia('(max-width:820px)').matches,h=Math.max(mob?40:120,Math.min(v.clientHeight-(mob?2:90),(v.clientWidth-(mob?2:50))/a))*zoom;cv.style.height=h+'px';cv.style.width=h*a+'px';const ov=$('#ov');if(ov){ov.width=cv.width;ov.height=cv.height}drawOv();$('#zv').textContent=Math.round(zoom*100)+'%';if(cropOn)placeCrop()}
+ /* Gian ca mang (hlWhole): khong ghep plate, ke ca legD co truong,
+    tranh bong dang cu/inpaint lo ra khi thu ngan chan. */
+ const layerOn=autoOn&&autoReady&&!orig&&plateOk&&
+  ((BD.height||BD.legs)?(!hlWhole||maxDispOther>0.0006):maxDisp>0.0006);
+ gl.uniform1f(U('layer'),layerOn?1:0);for(const k in P)gl.uniform1f(U(k),P[k]);gl.uniform1f(U('orig'),orig);for(const [k,u] of[['mkB','mkBC'],['mkL','mkLC'],['mkS','mkSC'],['mkEy','mkEC'],['mkBr','mkBrC'],['mkC','mkCC'],['mkMs','mkMsC']]){const n=parseInt(MKC[k].slice(1),16);gl.uniform3f(U(u),(n>>16&255)/255,(n>>8&255)/255,(n&255)/255)}gl.uniform1f(U('msM'),MSSTYLES[msStyle][1]);gl.uniform1f(U('rmv'),tab=='rm'?1:0);{const s=CTS[ctStyle];gl.uniform1f(U('ctLo'),s[1]);gl.uniform1f(U('ctHi'),s[2]);gl.uniform1f(U('ctE'),s[3]);gl.uniform1f(U('ctM'),s[4])}gl.uniform1f(U('ov'),(tab=='liq'&&kinds())?1:0);gl.drawArrays(gl.TRIANGLES,0,3);blStamp++;
+ if(layerOn&&typeof scheduleMigan=='function')scheduleMigan();
+ const _dms=performance.now()-_dt0;PERF.drawMs=PERF.drawN?PERF.drawMs*.85+_dms*.15:_dms;
+ PERF.drawN++;if(_dms>PERF.drawMax)PERF.drawMax=_dms;drawOv()}
+function fit(light){const v=$('#view'),a=cv.width/cv.height,mob=matchMedia('(max-width:820px)').matches,h=Math.max(mob?40:120,Math.min(v.clientHeight-(mob?2:90),(v.clientWidth-(mob?2:50))/a))*zoom;cv.style.height=h+'px';cv.style.width=h*a+'px';
+ const ov=$('#ov');if(ov){const os=Math.min(1,1200/Math.max(cv.width,cv.height));
+  const ow=Math.max(2,Math.round(cv.width*os)),oh=Math.max(2,Math.round(cv.height*os));
+  if(ov.width!=ow||ov.height!=oh){ov.width=ow;ov.height=oh}}
+ if(!light)drawOv();$('#zv').textContent=Math.round(zoom*100)+'%';if(cropOn)placeCrop()}
 function placeCrop(){const b=$('#cropbox');if(!b)return;const vr=$('#view').getBoundingClientRect(),cr=cv.getBoundingClientRect(),vw2=$('#view');
  b.style.left=(cr.left-vr.left+vw2.scrollLeft+cropF.x*cv.clientWidth)+'px';b.style.top=(cr.top-vr.top+vw2.scrollTop+cropF.y*cv.clientHeight)+'px';b.style.width=cropF.w*cv.clientWidth+'px';b.style.height=cropF.h*cv.clientHeight+'px'}
 function showCrop(){removeCrop();const b=document.createElement('div');b.id='cropbox';
@@ -1291,7 +1329,7 @@ function ctsvg(i){const face='<ellipse cx="20" cy="24" rx="13" ry="17" fill="var
 let accState={};try{accState=JSON.parse(localStorage.getItem('pb_acc')||'{}')}catch(e){}
 function accRestore(root,scope){if(!root)return;root.querySelectorAll('details.acc').forEach(d=>{const sm=d.querySelector('summary');if(!sm)return;const k=scope+'|'+sm.textContent.trim();if(k in accState)d.open=!!accState[k]})}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('acc')){const sm=d.querySelector('summary');if(!sm)return;const scope=d.closest('#panel')?tab:'home';accState[scope+'|'+sm.textContent.trim()]=d.open;try{localStorage.setItem('pb_acc',JSON.stringify(accState))}catch(err){}}},true);
-function render(fresh){R.length=0;const T=TABS[tab];let h=`<h2>${T[2]}</h2><p class="sub">${T[3]}</p>`,opts=null,hint='';if(['face','liq','skin','mk','edit','bt'].includes(tab))h+=`<button class="prot${autoOn?' on':''}" data-p><span class="probtn-label">🛡 Bảo vệ nền: ${autoOn?'BẬT':'TẮT'}</span><span class="prodia" data-pro="BG Bảo vệ" title="Tính năng Pro" aria-label="Tính năng Pro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="url(#pbDiaGrad)"/><path d="M2 9h20M12 21L8 9l2.5-6M12 21l4-12-2.5-6" stroke="#fff" fill="none" stroke-width="1"/></svg></span></button><div class="protrow"><button data-peye class="${ck?'on':''}">👁 Xem vùng</button><button data-ppaint class="${protPaint?'on':''}">🖌 Tô vùng</button></div>`;
+function render(fresh){R.length=0;const T=TABS[tab];let h=`<h2>${T[2]}</h2><p class="sub">${T[3]}</p>`,opts=null,hint='';if(['face','liq','skin','mk','edit','bt'].includes(tab))h+=`<button class="prot${autoOn?' on':''}" data-p><span class="probtn-label">🛡 Bảo vệ nền: ${autoOn?'BẬT':'TẮT'}</span><span class="prodia" data-pro="BG Bảo vệ" title="Tính năng Pro" aria-label="Tính năng Pro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="url(#pbDiaGrad)"/><path d="M2 9h20M12 21L8 9l2.5-6M12 21l4-12-2.5-6" stroke="#fff" fill="none" stroke-width="1"/></svg></span></button><div class="protrow"><button data-peye class="${ck?'on':''}">👁 Xem vùng</button><button data-ppaint class="${protPaint?'on':''}">🖌 Tô vùng</button><button data-predo>↻ Tách nền lại</button></div>`;
  if(tab=='liq'){
   const armOk=KP&&!KP.elbowL.hidden&&!KP.elbowR.hidden;
   const armSegOk={ul:KP&&!KP.elbowL.hidden,fl:KP&&!KP.elbowL.hidden&&!KP.wristL.hidden,
@@ -1413,6 +1451,7 @@ $('#panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.p!==undefined){protect();return}
  if(b.dataset.peye!==undefined){toggleEye();return}
  if(b.dataset.ppaint!==undefined){togglePaint();return}
+ if(b.dataset.predo!==undefined){redoBg();return}
  if(b.dataset.fs!==undefined){fsub=b.dataset.fs;render();return}
  if(b.dataset.hs!==undefined){healSize=+b.dataset.hs;render();return}
  if(b.dataset.lm!==undefined){showLM=!showLM;render();drawOv();return}
@@ -1492,7 +1531,7 @@ $('#panel').oninput=e=>{const t=e.target;
  if(t.id=='rps'){rmTol=+t.value;const lb=$('#rpv');if(lb)lb.textContent=rmTol;return}
  const r=R[t.dataset.i];if(!r)return;const k=r[0];if(k in P)P[k]=+t.value;else B[k]=+t.value;if(['ct','sa','wm','ex'].includes(k)&&filtSel>=0){filtSel=-1;document.querySelectorAll('[data-fl]').forEach(c=>c.classList.remove('on'))}$('#v'+t.dataset.i).textContent=Math.round(+t.value*r[1]*100)/100+(k=='size'?'%':k in P&&r[1]==100?'%':'');draw()};
 mark();render(1);
-$('#f').onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=await createImageBitmap(f),s=Math.min(1,2048/Math.max(b.width,b.height));
+$('#f').onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=await createImageBitmap(f),s=Math.min(1,(IS_MOB?1600:2048)/Math.max(b.width,b.height));
  const t=document.createElement('canvas');t.width=Math.round(b.width*s);t.height=Math.round(b.height*s);t.getContext('2d').drawImage(b,0,0,t.width,t.height);
  bakeCanvas(t,f.name,true);e.target.value=''};
 $('#x').onclick=()=>{has=false;$('#wrap').hidden=true;$('#empty').hidden=false;$('#th').hidden=true;say('Đã đóng ảnh.')};
@@ -1511,6 +1550,7 @@ function apply(p,l){if(brushBlocked(p))return;const kind=B.kind,r=B.size/100,S=B
 function loop(){if(!down)return;apply(cur,last);last={...cur};draw();requestAnimationFrame(loop)}
 function pmode(){return protPaint?'prot':tab=='rm'?'rm':tab=='face'&&fsub=='acne'?'heal':tab=='liq'?'brush':(tab=='bt'&&btHairMode)?'bthair':(tab=='bt'&&btBrush)?'btrm':tab=='wm'?'wm':tab=='blur'&&BL.mode=='manual'?'blur':tab=='mk'&&MK.mode=='manual'?'makeup':null}
 cv.onpointerdown=e=>{if(!has||e.button===2||e.button===1)return;const p=pos(e);
+ if(e.isPrimary===false){down=false;protLast=null;protCursor=null;return}
  if(protPaint){try{cv.setPointerCapture(e.pointerId)}catch(err){}protHist.push(auto.slice());if(protHist.length>16)protHist.shift();down=true;protLast=p;protCursor=p;protPaintSeg(p,p);return}
  if(showLM&&KP&&['face','liq'].includes(tab)&&!(tab=='face'&&fsub=='acne')){
   const asp=aspWH();let best=null,bd=1e9;
@@ -1637,7 +1677,11 @@ const MPDEF={bundle:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.1
  pose:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',
  seg:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite'};
 let mpMod=null,mpModels=null,mpLoading=null;
-function mpCfg(){return Object.assign({},MPDEF,window.BC_MP||{})}
+function mpCfg(){const c=Object.assign({},MPDEF,window.BC_MP||{});
+ /* Dien thoai: pose lite (5,5MB) thay full (9,4MB), nhanh + nhe RAM hon */
+ if(IS_MOB&&!(window.BC_MP&&window.BC_MP.pose))
+  c.pose='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+ return c}
 function withTimeout(p,ms,what){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(what+' quá lâu')),ms))])}
 async function mpLoad(){
  if(mpModels)return mpModels;
@@ -1878,6 +1922,25 @@ function maskStats(){let person=0,core=0,bg=0;
  for(let i=0;i<G*G;i++){const a=auto[i];if(a<.5)person++;if(a<.35)core++;if(a>.65)bg++}
  const n=G*G;return{person:person/n,core:core/n,bg:bg/n}}
 function maskPlausible(ms){return ms.person>.005&&ms.person<.995&&ms.core>.0015&&ms.bg>.001}
+let maskPadCells=0;
+function padMask5cm(){
+ let minY=G,maxY=-1;
+ for(let gy=0;gy<G;gy++)for(let gx=0;gx<G;gx++)
+  if(auto[gy*G+gx]<.5){if(gy<minY)minY=gy;if(gy>maxY)maxY=gy}
+ if(maxY<0){maskPadCells=0;return}
+ const r=Math.max(6,Math.min(24,Math.round((maxY-minY+1)*.03)));
+ maskPadCells=r;
+ const dist=new Int16Array(G*G).fill(999),q=[];
+ for(let i=0;i<G*G;i++)if(auto[i]<.5){dist[i]=0;q.push(i)}
+ for(let h=0;h<q.length;h++){const i=q[h];if(dist[i]>=r+4)continue;
+  const x=i%G,y=(i/G)|0;
+  if(x>0&&dist[i-1]>dist[i]+1){dist[i-1]=dist[i]+1;q.push(i-1)}
+  if(x<G-1&&dist[i+1]>dist[i]+1){dist[i+1]=dist[i]+1;q.push(i+1)}
+  if(y>0&&dist[i-G]>dist[i]+1){dist[i-G]=dist[i]+1;q.push(i-G)}
+  if(y<G-1&&dist[i+G]>dist[i]+1){dist[i+G]=dist[i]+1;q.push(i+G)}}
+ for(let i=0;i<G*G;i++){const d=dist[i];if(!d||d>r+4)continue;
+  if(d<=r)auto[i]=Math.min(auto[i],.05);
+  else{const t=(d-r)/4;auto[i]=Math.min(auto[i],.05+.9*t*t*(3-2*t))}}}
 /* MODNet (Apache-2.0, fp16 ~13MB, matte 512) refine mask MediaPipe 256:
    chạy free trong trình duyệt qua onnxruntime-web WASM 1 thread, tải 1 lần
    rồi cache HTTP. Chỉ thay mask khi độ phủ hợp lý + đồng thuận IoU với mask
@@ -1890,11 +1953,14 @@ function aiCfg(){return Object.assign({ort:'https://cdn.jsdelivr.net/npm/onnxrun
  window.BC_MODNET||{})}
 async function ortLoad(){const cfg=aiCfg();
  if(!ortModP)ortModP=(async()=>{
-  try{const ort=await import(/* @vite-ignore */cfg.ort);
-   ort.env.wasm.wasmPaths=cfg.wasm;ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;return ort}
+  /* proxy=true: WASM chay trong Web Worker, khong chan luong chinh
+      (UI/slider van muot khi model dang chay). Loi thi tat proxy. */
+   try{const ort=await import(/* @vite-ignore */cfg.ort);
+   ort.env.wasm.wasmPaths=cfg.wasm;ort.env.wasm.numThreads=1;
+    ort.env.wasm.proxy=IS_MOB;PERF.model=IS_MOB?'worker':'main';return ort}
   catch(e){const ort=await import(/* @vite-ignore */'https://unpkg.com/onnxruntime-web@1.20.1/dist/ort.wasm.min.mjs');
    ort.env.wasm.wasmPaths='https://unpkg.com/onnxruntime-web@1.20.1/dist/';
-   ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;return ort}})();
+    ort.env.wasm.numThreads=1;ort.env.wasm.proxy=IS_MOB;return ort}})();
  try{return await ortModP}catch(e){ortModP=null;throw e}}
 async function modelBuf(url,label){
  const prog=(done,total)=>{const n=Date.now();if(n-bgProgT<700)return;bgProgT=n;
@@ -1940,7 +2006,7 @@ async function waitBg(){
  try{await detectP}catch(e){}
  if(autoReady)return true;
  if(bgP){say('Đang tách người khỏi nền…');
-  try{await Promise.race([bgP,new Promise(r=>setTimeout(r,120000))])}catch(e){}}
+  try{await Promise.race([bgP,new Promise(r=>setTimeout(r,35000))])}catch(e){}}
  return autoReady}
 /* Guided filter alpha theo cạnh ảnh thật (lưới G): mép tóc/áo bám pixel,
    không còn viền mềm 256 của mask thô. */
@@ -1976,7 +2042,13 @@ function guidedAlpha(){
  }catch(e){}}
 /* MI-GAN (MIT, ~28MB) inpaint plate nền sau người thay diffusion mờ:
    lazy-load sau mask, cache model; lỗi thì giữ plate diffusion. */
+let miganBusy=false,miganDoneSrc=null,miganSchedT=0;
+function scheduleMigan(){ /* chi tai/chay MI-GAN khi da that su warp tren lop nguoi */
+ if(miganBusy||plateQuality=='migan'||miganDoneSrc==srcC||!autoReady)return;
+ clearTimeout(miganSchedT);
+ miganSchedT=setTimeout(()=>{if(has&&autoReady&&!down)miganPlate(detectSeq,srcC)},900)}
 async function miganPlate(seq,src){
+ if(miganBusy)return;miganBusy=true;PERF.migan='dang-chay';
  const ver0=protVer;
  try{
   if(!autoReady)return;
@@ -1984,8 +2056,8 @@ async function miganPlate(seq,src){
   if(!miganSess)miganSess=ort.InferenceSession.create(
    await modelBuf(cfg.migan,'(lấp nền)'),{executionProviders:['wasm']});
   const sess=await miganSess;
-  if(seq!=detectSeq||src!=srcC||ver0!=protVer)return;
-  const sc=Math.min(1,1024/Math.max(src.width,src.height));
+   if(seq!=detectSeq||src!=srcC||ver0!=protVer)return;
+   const sc=Math.min(1,(IS_MOB?512:1024)/Math.max(src.width,src.height));
   const iw=Math.max(64,Math.round(src.width*sc)),ih=Math.max(64,Math.round(src.height*sc));
   const c=document.createElement('canvas');c.width=iw;c.height=ih;
   const x=c.getContext('2d');x.drawImage(src,0,0,iw,ih);
@@ -2001,7 +2073,9 @@ async function miganPlate(seq,src){
         iName=names.find(n=>n!=mName)||names[0];
   feeds[iName]=new ort.Tensor('uint8',img,[1,3,ih,iw]);
   feeds[mName]=new ort.Tensor('uint8',msk,[1,1,ih,iw]);
-  const out=await sess.run(feeds),t=out[sess.outputNames[0]];
+  const out=await Promise.race([sess.run(feeds),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error('migan timeout')),45000))]);
+   const t=out[sess.outputNames[0]];
   if(seq!=detectSeq||src!=srcC||ver0!=protVer)return;
   const oc=document.createElement('canvas');oc.width=iw;oc.height=ih;
   const ox=oc.getContext('2d'),oid=ox.createImageData(iw,ih),od=t.data;
@@ -2014,29 +2088,35 @@ async function miganPlate(seq,src){
    for(let gx=0;gx<G;gx++){const a=Math.max(0,Math.min(1,(0.42-auto[gy*G+gx])/0.12));
     const j=(row*G+gx)*4;mid.data[j]=mid.data[j+1]=mid.data[j+2]=255;mid.data[j+3]=a*255}}
   mx.putImageData(mid,0,0);
-  const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;
-  const tx=tmp.getContext('2d');tx.imageSmoothingEnabled=true;tx.imageSmoothingQuality='high';
-  tx.drawImage(oc,0,0,W,H);
-  tx.globalCompositeOperation='destination-in';tx.drawImage(mc,0,0,W,H);
-  const plate=document.createElement('canvas');plate.width=W;plate.height=H;
-  const px2=plate.getContext('2d');px2.drawImage(srcC,0,0);px2.drawImage(tmp,0,0);
-  gl.activeTexture(gl.TEXTURE4);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,plate);
-  gl.generateMipmap(gl.TEXTURE_2D);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-  plateVer=protVer;plateSrc=srcC;plateQuality='migan';draw();
- }catch(e){/* giữ plate diffusion */}}
+  const psc=Math.min(1,(IS_MOB?1280:2048)/Math.max(W,H));
+   const pW=Math.max(8,Math.round(W*psc)),pH=Math.max(8,Math.round(H*psc));
+   const tmp=document.createElement('canvas');tmp.width=pW;tmp.height=pH;
+   const tx=tmp.getContext('2d');tx.imageSmoothingEnabled=true;tx.imageSmoothingQuality='high';
+   tx.drawImage(oc,0,0,pW,pH);
+   tx.globalCompositeOperation='destination-in';tx.drawImage(mc,0,0,pW,pH);
+   const plate=document.createElement('canvas');plate.width=pW;plate.height=pH;
+   const px2=plate.getContext('2d');px2.drawImage(srcC,0,0,pW,pH);px2.drawImage(tmp,0,0);
+   gl.activeTexture(gl.TEXTURE4);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,plate);
+   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+plateVer=protVer;plateSrc=srcC;plateBuilt=true;plateQuality='migan';miganDoneSrc=src;PERF.migan='xong';draw();
+  }catch(e){PERF.migan='loi-giu-diffusion'}finally{miganBusy=false}}
 async function modnetRefine(seq,src){
  const ver0=protVer,old=auto.slice(),oldOk=autoReady;
  try{
   const cfg=aiCfg();
   if(!modnetSess)modnetSess=(async()=>{const ort=await ortLoad();
-   const sess=await ort.InferenceSession.create(
-    await modelBuf(cfg.model,'(tách người)'),{executionProviders:['wasm']});
+   const buf=await modelBuf(cfg.model,'(tách người)');let sess;
+   try{sess=await ort.InferenceSession.create(buf,{executionProviders:['wasm']})}
+   catch(e){if(!ort.env.wasm.proxy)throw e;
+    ort.env.wasm.proxy=false;PERF.model='main-fallback';
+    sess=await ort.InferenceSession.create(buf,{executionProviders:['wasm']})}
    return{ort,sess}})();
   const {ort,sess}=await modnetSess;
   if(seq!=detectSeq||src!=srcC||ver0!=protVer)return;
-  let sc=512/Math.min(src.width,src.height);
-  if(Math.max(src.width,src.height)*sc>896)sc=896/Math.max(src.width,src.height);
+   let sc=(IS_MOB?384:512)/Math.min(src.width,src.height);
+   const _cap=IS_MOB?640:896;
+   if(Math.max(src.width,src.height)*sc>_cap)sc=_cap/Math.max(src.width,src.height);
   const iw=Math.max(32,Math.round(src.width*sc/32)*32),
         ih=Math.max(32,Math.round(src.height*sc/32)*32);
   const c=document.createElement('canvas');c.width=iw;c.height=ih;
@@ -2044,8 +2124,13 @@ async function modnetRefine(seq,src){
   const px=x.getImageData(0,0,iw,ih).data,inp=new Float32Array(3*iw*ih);
   for(let i=0;i<iw*ih;i++)for(let ch=0;ch<3;ch++)
    inp[ch*iw*ih+i]=(px[i*4+ch]/255-.5)/.5;
-  const out=await sess.run({[sess.inputNames[0]]:
-   new ort.Tensor('float32',inp,[1,3,ih,iw])});
+  let out;
+  try{out=await Promise.race([sess.run({[sess.inputNames[0]]:
+   new ort.Tensor('float32',inp,[1,3,ih,iw])}),
+   new Promise((_,rej)=>setTimeout(()=>rej(new Error('modnet timeout')),30000))])}
+  catch(e){if(!ort.env.wasm.proxy)throw e;
+   ort.env.wasm.proxy=false;PERF.model='main-fallback';modnetSess=null;
+   return modnetRefine(seq,src)}
   const t=out[sess.outputNames[0]],al=t.data,ow=t.dims[3],oh=t.dims[2];
   if(seq!=detectSeq||src!=srcC||ver0!=protVer)return;
   const nm=new Float32Array(G*G);
@@ -2064,9 +2149,9 @@ async function modnetRefine(seq,src){
   const cov=person/(G*G),iou=uni?inter/uni:0;
   if(cov<.005||cov>.995||(oldOk&&iou<.4)){acceptMaskFallback(seq,src);return}
   for(let i=0;i<G*G;i++)auto[i]=oldOk?nm[i]*.8+old[i]*.2:nm[i];
-  guidedAlpha();
-  autoReady=true;autoOn=!bgUserOff;maskQuality='modnet';DET.seg='modnet';protVer++;
-  miganPlate(seq,src);
+  guidedAlpha();padMask5cm();
+   autoReady=true;autoOn=!bgUserOff;maskQuality='modnet';DET.seg='modnet';protVer++;
+   /* MI-GAN khong chay ngay: chi khi nguoi dung that su warp (scheduleMigan) */
   bodyRecompute();faceRecompute();render();draw();drawOv();
  }catch(e){modnetSess=null;acceptMaskFallback(seq,src)}}
 
@@ -2084,18 +2169,22 @@ async function detectAllInner(){
  try{models=await mpLoad()}catch(e){DET.err=e.message||String(e);DET.face='error';DET.body='error'}
  if(seq!=detectSeq||src!=srcC)return; // ảnh đã đổi: kết quả cũ không được ghi đè
  if(models){
-  try{const r=models.pose.detect(src);POSE=r.landmarks&&r.landmarks[0]?r.landmarks[0]:null;
+  let dsrc=src;{const dc=Math.min(1,(IS_MOB?1024:1280)/Math.max(src.width,src.height));
+   if(dc<1){dsrc=document.createElement('canvas');
+    dsrc.width=Math.round(src.width*dc);dsrc.height=Math.round(src.height*dc);
+    dsrc.getContext('2d').drawImage(src,0,0,dsrc.width,dsrc.height)}}
+  await yieldUI();try{const r=models.pose.detect(dsrc);POSE=r.landmarks&&r.landmarks[0]?r.landmarks[0]:null;
    DET.body=POSE?'ok':'none'}catch(e){DET.body='error';DET.err=e.message}
-  try{const r=models.face.detect(src);LM=r.faceLandmarks&&r.faceLandmarks[0]?r.faceLandmarks[0]:null;
+  await yieldUI();try{const r=models.face.detect(dsrc);LM=r.faceLandmarks&&r.faceLandmarks[0]?r.faceLandmarks[0]:null;
    DET.faceSource=LM?'full':'none';
    // Mặt nhỏ trong ảnh toàn thân hay bị sót; bbox lệch khỏi mũi pose cũng coi là bắt nhầm.
    if(POSE&&(!LM||!facePlausible(LM,POSE))){
-    const cropped=detectFaceOnPoseCrop(models.face,POSE,src);
+    const cropped=detectFaceOnPoseCrop(models.face,POSE,dsrc);
     if(cropped){LM=cropped.landmarks;DET.faceSource='crop'}
     else if(LM&&!facePlausible(LM,POSE)){LM=null;DET.faceSource='none'}
    }
    DET.face=LM?'ok':'none';if(LM)buildRegions()}catch(e){DET.face='error';DET.err=e.message}
-  if(models.seg){try{const r=models.seg.segment(src);const m=r.confidenceMasks&&r.confidenceMasks[0];
+  if(models.seg){await yieldUI();try{const r=models.seg.segment(dsrc);const m=r.confidenceMasks&&r.confidenceMasks[0];
     if(m){const arr=m.getAsFloat32Array(),mw=m.width,mh=m.height;
      for(let row=0;row<G;row++)for(let q=0;q<G;q++){
        const fx=(q+.5)/G*mw-.5,fy=(row+.5)/G*mh-.5;
@@ -2105,14 +2194,17 @@ async function detectAllInner(){
        const vv=(arr[y0*mw+x0]*(1-tx)+arr[y0*mw+x1]*tx)*(1-ty)
               +(arr[y1*mw+x0]*(1-tx)+arr[y1*mw+x1]*tx)*ty;
        auto[(G-1-row)*G+q]=1-Math.max(0,Math.min(1,vv))}
-     refineMask();autoReady=true;autoOn=!bgUserOff;protVer++;DET.seg='ok';m.close&&m.close()}
+     refineMask();padMask5cm();autoReady=true;autoOn=!bgUserOff;protVer++;DET.seg='ok';m.close&&m.close()}
     else DET.seg='none'}catch(e){DET.seg='error'}}
  }
  if(seq!=detectSeq||src!=srcC)return;
  if(DET.seg!='ok'){ // fallback tách nền thường, nói rõ
-  try{segment();autoReady=true;autoOn=!bgUserOff;protVer++;DET.seg='fallback'}catch(e){DET.seg='error'}}
+  try{segment();padMask5cm();autoReady=true;autoOn=!bgUserOff;protVer++;DET.seg='fallback'}catch(e){DET.seg='error'}}
  maskQuality=DET.seg=='fallback'?'fallback':'mediapipe';
- if(autoReady&&!maskPlausible(maskStats())){autoReady=false;autoOn=false;maskQuality='weak'}
+ if(autoReady&&!maskPlausible(maskStats())){
+   const _ms=maskStats();
+   if(_ms.person>.003&&_ms.person<.998)maskQuality='weak'; /* dung tam, MODNet sua sau */
+   else{autoReady=false;autoOn=false;maskQuality='weak'}}
  bgP=modnetRefine(seq,src);
  if(!LM&&POSE)DET.faceSource='pose-estimate';
  if(!POSE||!LM){DET.manual=true} /* nhận diện ngầm: không tự hiện điểm lên ảnh */
@@ -2812,14 +2904,22 @@ vw.addEventListener('pointerup',()=>pan=null);vw.addEventListener('pointercancel
 /* ===== Xem vùng + cọ tô vùng bảo vệ (sửa mask thật auto[]) =====
    auto[] = xác suất NỀN trên lưới G, hàng 0 = đáy ảnh. Tô tay cộng/trừ
    thẳng vào auto[] nên warp dùng ngay; hoàn tác theo từng nét. */
+let protTintId=null,protTintBox=null;
 function protTintCanvas(){
  if(protTintC&&protTintVer==protVer)return protTintC;
+ if(protTintC&&protTintId&&protStaleOk()){
+  /* Dang to: net to da cap nhat tang dan vao ImageData trong protStamp,
+     chi day vung ban len canvas, khong quet lai 262k o moi net. */
+  const x=protTintC.getContext('2d'),b=protTintBox;
+  if(b)x.putImageData(protTintId,0,0,b.x0,b.y0,b.x1-b.x0+1,b.y1-b.y0+1);
+  else x.putImageData(protTintId,0,0);
+  protTintBox=null;protTintVer=protVer;return protTintC}
  const c=document.createElement('canvas');c.width=c.height=G;
  const x=c.getContext('2d'),id=x.createImageData(G,G);
  for(let gy=0;gy<G;gy++){const row=(G-1-gy)*G; // lật hàng: auto hàng 0 = đáy
   for(let gx=0;gx<G;gx++){const a=auto[gy*G+gx],j=(row+gx)*4;
    id.data[j]=128;id.data[j+1]=77;id.data[j+2]=242;id.data[j+3]=Math.round(a*140)}}
- x.putImageData(id,0,0);protTintC=c;protTintVer=protVer;return c}
+ x.putImageData(id,0,0);protTintC=c;protTintId=id;protTintBox=null;protTintVer=protVer;return c}
 function protDrawTint(x,w,h){
  if(!has||!autoReady||!autoOn||!(ck||protPaint))return;
  x.save();x.imageSmoothingEnabled=true;x.drawImage(protTintCanvas(),0,0,w,h);
@@ -2832,10 +2932,11 @@ function syncProtUI(){
  const eye=document.getElementById('mEye'),pa=document.getElementById('mPaint'),bar=document.getElementById('protBar');
  if(eye)eye.classList.toggle('on',!!ck);
  if(pa)pa.classList.toggle('on',!!protPaint);
- if(bar){bar.hidden=!protPaint;
-  if(protPaint&&matchMedia('(max-width:820px)').matches){const sh=document.getElementById('mFloat')||document.getElementById('mSheet');
-   if(sh&&sh.offsetHeight)bar.style.bottom=(innerHeight-sh.getBoundingClientRect().top+8)+'px'}
-  else bar.style.bottom=''}
+  if(bar){bar.hidden=!protPaint;
+   if(bar.dataset.moved){/* nguoi dung da keo thanh: giu nguyen vi tri */}
+   else if(protPaint&&matchMedia('(max-width:820px)').matches){const sh=document.getElementById('mFloat')||document.getElementById('mSheet');
+    if(sh&&sh.offsetHeight)bar.style.bottom=(innerHeight-sh.getBoundingClientRect().top+8)+'px'}
+   else bar.style.bottom=''}
  document.querySelectorAll('[data-peye]').forEach(b=>b.classList.toggle('on',!!ck));
  document.querySelectorAll('[data-ppaint]').forEach(b=>b.classList.toggle('on',!!protPaint))}
 async function protEnsureMask(){
@@ -2854,6 +2955,80 @@ async function togglePaint(){
  if(!(await protEnsureMask()))return;
  autoOn=true;protPaint=true;render();syncProtUI();draw();drawOv();
  say('Tô lên nền cần giữ nguyên, tẩy chỗ quét lấn vào người.')}
+const yieldUI=()=>new Promise(r=>setTimeout(r,0));
+let bgRedoBusy=false;
+function warpActive(){
+ for(const k in BD)if(BD[k])return true;
+ for(const k in F)if(F[k])return true;
+ for(let i=0;i<data.length;i+=3)
+  if(Math.abs(data[i])>.0004||Math.abs(data[i+1])>.0004)return true;
+ return false}
+/* Khoa dang hien tai: chup dung khung dang hien thi (chi warp, khong
+   mau/trang diem chong len) thanh anh goc moi, reset warp ve 0. Tach
+   lai sau do chay tren dang moi nen mask/plate/vung tim khop nguoi
+   hien tai, khong con dang cu. Tra false neu warp chua duoc render
+   that (mask/plate chua san) de khong lam mat chinh sua. */
+function bakeWarpForRedo(){
+ draw();
+ if(autoOn&&autoReady&&!plateBuilt)return false;
+ const saveP={...P},saveTab=tab,saveOrig=orig,saveCk=ck;
+ for(const k in P)P[k]=PDEF[k];
+ tab='';orig=0;ck=false;
+ if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
+ draw();
+ const nc=document.createElement('canvas');nc.width=W;nc.height=H;
+ nc.getContext('2d').drawImage(cv,0,0);
+ Object.assign(P,saveP);tab=saveTab;orig=saveOrig;ck=saveCk;
+ srcC=nc;texI(nc);
+ data.fill(0);faceD.fill(0);bodyD.fill(0);legD.fill(0);htD.fill(0);
+ for(const k in BD)BD[k]=0;for(const k in F)F[k]=0;
+ HL={y1:.55,y2:.90,init:false,touched:false};
+ LL={y1:.55,y2:.90,init:false,touched:false};
+ hlHist=[];hlRedo=[];hist=[];redo=[];hk.length=0;phist.length=0;
+ shapeSel=-1;eoSel=-1;bustPre=-1;bustPos=null;bSnap=null;bustDrag=false;hlDrag=null;
+ KP=null;POSE=null;LM=null;RG1C=RG2C=null;rgPending=false;
+ healC=null;lastHealMask=null;aiC=null;AI.result=null;
+ try{btFx=null;btMaskC=null}catch(e){}
+ DET.face=DET.body=DET.seg='idle';DET.err='';DET.faceSource='none';DET.hiddenPoints=[];
+ const q=document.createElement('canvas');q.width=52;q.height=62;
+ q.getContext('2d').drawImage(nc,0,0,52,62);
+ const th=document.getElementById('th');if(th){th.src=q.toDataURL();th.hidden=false}
+ fit();return true}
+async function redoBg(){
+ if(!has){say('Hãy thêm ảnh trước.');return}
+ if(bgRedoBusy)return;bgRedoBusy=true;
+ const btn=document.getElementById('mBgRedo');
+ if(btn){btn.disabled=true;btn.classList.add('on')}
+ try{
+  /* Dang da warp (chan dai/chieu cao/be ngang/thu cong/mat): khoa
+     dang hien tai truoc, tach lai tren dang moi. */
+  const warped=warpActive();
+  if(warped){
+   if(!autoReady&&!bgUserOff){
+    say('Đang tách người khỏi nền…');
+    await Promise.race([waitBg(),new Promise(r=>setTimeout(r,35000))])}
+   if(!bakeWarpForRedo()){
+    say('Chưa khóa được dáng hiện tại — chờ tách nền xong rồi bấm Tách lại nha.');
+    return}}
+  /* Xoa mask to tay + plate cu, tach lai tu dau */
+  protPaint=false;ck=false;protHist.length=0;protCursor=null;
+  auto.fill(0);autoReady=false;autoOn=false;bgUserOff=false;
+  maskQuality='none';plateQuality='diffusion';plateBuilt=false;plateVer=-1;
+  dilIdx=null;manIdx=null;protTintC=null;protTintId=null;protTintVer=-1;
+  miganDoneSrc=null;detectP=null;detectSrc=null;bgP=null;protVer++;
+  render();syncProtUI();draw();drawOv();
+  say(warped?'Đã khóa dáng hiện tại — đang tách nền lại…':'Đang tách nền lại… 10%');
+  await yieldUI();
+  const ok=await Promise.race([waitBg(),
+   new Promise(r=>setTimeout(()=>r(false),60000))]);
+  await yieldUI();
+  if(ok){autoOn=true;render();bodyRecompute();faceRecompute();
+   syncProtUI();draw();drawOv();
+   say('Đã tách nền lại xong — nền đã khóa.')}
+  else say('Tách nền lại chưa xong, thử lại sau chút nha.');
+ }catch(e){say('Tách nền lại bị lỗi, thử lại sau chút nha.')}
+ finally{bgRedoBusy=false;
+  if(btn){btn.disabled=false;btn.classList.remove('on')}}}
 function protStamp(p,r){
  const rx=Math.max(.6,protBrush/2/Math.max(1,r.width)*G),ry=Math.max(.6,protBrush/2/Math.max(1,r.height)*G);
  const cx=p.x*G,cy=p.y*G;
@@ -2861,14 +3036,20 @@ function protStamp(p,r){
  const y0=Math.max(0,Math.floor(cy-ry-1)),y1=Math.min(G-1,Math.ceil(cy+ry+1));
  for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++){
   const d=Math.hypot((gx+.5-cx)/rx,(gy+.5-cy)/ry);if(d>=1)continue;
-  const w=d<.55?1:(1-(d-.55)/.45)*.85,i=gy*G+gx;
-  auto[i]=protErase?Math.min(auto[i],1-w):Math.max(auto[i],w)}}
+   const w=d<.55?1:(1-(d-.55)/.45)*.85,i=gy*G+gx;
+   auto[i]=protErase?Math.min(auto[i],1-w):Math.max(auto[i],w);
+   if(protTintId){const row=G-1-gy,j=(row*G+gx)*4;
+    protTintId.data[j]=128;protTintId.data[j+1]=77;protTintId.data[j+2]=242;
+    protTintId.data[j+3]=Math.round(auto[i]*140);
+    if(!protTintBox)protTintBox={x0:gx,y0:row,x1:gx,y1:row};
+    else{protTintBox.x0=Math.min(protTintBox.x0,gx);protTintBox.x1=Math.max(protTintBox.x1,gx);
+     protTintBox.y0=Math.min(protTintBox.y0,row);protTintBox.y1=Math.max(protTintBox.y1,row)}}}}
 function protPaintSeg(a,b){
  const r=cv.getBoundingClientRect();
  const dist=Math.hypot((b.x-a.x)*r.width,(b.y-a.y)*r.height),step=Math.max(2,protBrush*.3);
  const n=Math.max(1,Math.ceil(dist/step));
- for(let i=0;i<=n;i++)protStamp({x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n},r);
- protVer++;drawOv();
+  for(let i=0;i<=n;i++)protStamp({x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n},r);
+  protVer++;protDirtyT=Date.now();drawOv();
  if(!protRaf){protRaf=true;requestAnimationFrame(()=>{protRaf=false;draw()})}}
 function protUndo(){
  if(!protHist.length){say('Chưa có nét tô nào để hoàn tác.');return}
@@ -2877,9 +3058,7 @@ function protBarSync(){
  document.querySelectorAll('#protBar [data-pb]').forEach(b=>{
   if(b.dataset.pb=='add')b.classList.toggle('on',!protErase);
   if(b.dataset.pb=='erase')b.classList.toggle('on',protErase)});
- document.querySelectorAll('#protBar [data-pbsz]').forEach(b=>
-  b.classList.toggle('on',+b.dataset.pbsz==protBrush));
- const r=document.getElementById('pbRange'),v=document.getElementById('pbVal');
+  const r=document.getElementById('pbRange'),v=document.getElementById('pbVal');
  if(r)r.value=protBrush;if(v)v.textContent=protBrush+'px'}
 function drawOv(){const ov=document.getElementById('ov');if(!ov)return;const x=ov.getContext('2d');
  x.clearRect(0,0,ov.width,ov.height);if(!has)return;
@@ -4518,12 +4697,12 @@ vw.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&ptrs.size>=2){const p=[...ptrs.values()];
   const d=Math.max(10,Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y));
-  zoom=Math.max(.3,Math.min(6,pinch.z*d/pinch.d));fit();
-  vw.scrollLeft=pinch.l-((p[0].x+p[1].x)/2-pinch.mx);
-  vw.scrollTop=pinch.t-((p[0].y+p[1].y)/2-pinch.my);e.preventDefault()}
+  zoom=Math.max(.3,Math.min(6,pinch.z*d/pinch.d));fit(1);
+   vw.scrollLeft=pinch.l-((p[0].x+p[1].x)/2-pinch.mx);
+   vw.scrollTop=pinch.t-((p[0].y+p[1].y)/2-pinch.my);e.preventDefault()}
  else if(panTouch&&ptrs.size==1){vw.scrollLeft=panTouch.l-(e.clientX-panTouch.x);
   vw.scrollTop=panTouch.t-(e.clientY-panTouch.y)}});
-const ptrEnd=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(ptrs.size==0)panTouch=null};
+const ptrEnd=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2&&pinch){pinch=null;drawOv()}if(ptrs.size==0)panTouch=null};
 vw.addEventListener('pointerup',ptrEnd);vw.addEventListener('pointercancel',ptrEnd);
 
 /* PWA: cài ra màn hình chính */
@@ -4775,7 +4954,7 @@ function mToast(t){if(!mMQ.matches||!t)return;const el=$('#mToast');if(!el)retur
 /* móc vào render/say/fit gốc mà không đổi logic của chúng */
 const _render0=render;render=function(f){_render0(f);mSync()};
 const _say0=say;say=function(t){_say0(t);mToast(t)};
-const _fit0=fit;fit=function(){_fit0();mStageSync()};
+const _fit0=fit;fit=function(light){_fit0(light);mStageSync()};
 if(window.ResizeObserver){let mRaf=0;
  new ResizeObserver(()=>{cancelAnimationFrame(mRaf);mRaf=requestAnimationFrame(()=>{if(has)fit()})}).observe($('#view'))}
 mMQ.addEventListener&&mMQ.addEventListener('change',()=>{mSync();fit()});
@@ -4792,12 +4971,26 @@ $('#mZoom').onclick=()=>{zoom=1;fit();$('#view').scrollLeft=$('#view').scrollTop
 $('#mBg').onclick=()=>protect();
 $('#mEye').onclick=()=>toggleEye();
 $('#mPaint').onclick=()=>togglePaint();
+$('#mBgRedo').onclick=()=>redoBg();
 $('#protBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.pbsz){protBrush=+b.dataset.pbsz;protBarSync();return}
  const a=b.dataset.pb;if(a=='add')protErase=false;else if(a=='erase')protErase=true;
- else if(a=='undo')protUndo();else if(a=='done'){togglePaint();return}
+ else if(a=='done'){togglePaint();return}
  protBarSync()});
 $('#pbRange').addEventListener('input',e=>{protBrush=+e.target.value;protBarSync()});
+/* Keo thanh To/Xoa bang tay nam de khong che vung anh can to */
+{const bar=$('#protBar'),grip=$('#pbGrip');let gd=null;
+ grip.addEventListener('pointerdown',e=>{const r=bar.getBoundingClientRect();
+  gd={dx:e.clientX-r.left,dy:e.clientY-r.top};
+  try{grip.setPointerCapture(e.pointerId)}catch(err){}
+  e.preventDefault();e.stopPropagation()});
+ grip.addEventListener('pointermove',e=>{if(!gd)return;
+  const r=bar.getBoundingClientRect();
+  const x=Math.max(4,Math.min(innerWidth-r.width-4,e.clientX-gd.dx));
+  const y=Math.max(4,Math.min(innerHeight-r.height-4,e.clientY-gd.dy));
+  bar.dataset.moved='1';bar.style.left=x+'px';bar.style.top=y+'px';
+  bar.style.bottom='auto';bar.style.transform='none'});
+ const gEnd=()=>{gd=null};
+ grip.addEventListener('pointerup',gEnd);grip.addEventListener('pointercancel',gEnd)}
 protBarSync();syncProtUI();
 {const cm2=$('#mCmp');
  cm2.addEventListener('pointerdown',e=>{e.preventDefault();orig=1;draw()});
@@ -4820,8 +5013,8 @@ protBarSync();syncProtUI();
   if(twoDown&&Date.now()-twoDown<350&&ptrs.size==0){twoDown=0;
    zoom=Math.abs(zoom-1)<.01?2.2:1;fit();
    if(zoom==1)$('#view').scrollLeft=$('#view').scrollTop=0;return}
-  if(pmode())return;
-  const now=Date.now();
+   if(pmode()&&!protPaint)return;
+   const now=Date.now();
   if(now-lastTap<330&&lastXY&&Math.hypot(e.clientX-lastXY.x,e.clientY-lastXY.y)<48){
    lastTap=0;
    if(Math.abs(zoom-1)>.01){zoom=1;fit();$('#view').scrollLeft=$('#view').scrollTop=0}
@@ -4855,12 +5048,12 @@ window.BC={WM,AI,drawWM,drawOv,stkAddFiles,stkUse,stkDel,stkPasteClipboard,stkLi
  hlSet:(y1,y2)=>{HL.y1=y1;HL.y2=y2;HL.init=true;HL.touched=true;bodyRecompute();drawOv()},llSet:(y1,y2)=>{LL.y1=y1;LL.y2=y2;LL.init=true;LL.touched=true;bodyRecompute();drawOv()},setWhole:v=>{hlWhole=!!v;draw()},hlUndo,hlRedoFn,hlResetLines,
  KP:()=>KP,LM:()=>LM,POSE:()=>POSE,DET,detectAll,buildKP,imgPt,drawLandmarks,
  healApply,healPaint,healEnsure,healSize:()=>healSize,setHealSize:v=>{healSize=v},
- srcCanvas:()=>srcC,uploadImage,draw,
+ srcCanvas:()=>srcC,uploadImage,draw,perf:()=>({...PERF,drawMs:+PERF.drawMs.toFixed(1),drawMax:+PERF.drawMax.toFixed(1),plateMs:+PERF.plateMs.toFixed(1)}),
  setShowLM:v=>{showLM=v;drawOv()},
  setZoom:v=>{zoom=Math.max(.3,Math.min(6,v));fit()},fit,
  state:()=>({tab,has,W,H,zoom,det:{...DET,hiddenPoints:[...DET.hiddenPoints]}}),
  setTab:t=>{const prevTab=tab;tab=t;if(t=='blur'&&prevTab!='blur')blDefaultLevel();mark();render(1);drawOv()},mSetDetent,
- BL,blPaint,blEnsure,BT,btAction,btPaintRm,btPaintHair,btHairState:()=>({mode:btHairMode,size:btHairSize,view:btHairView,add:!!btHairAdd,erase:!!btHairErase}),btUndo,btRedoFn,btCompositeInto,btState:()=>({...BT,hist:btHist.length,redo:btRedo.length}),GR,grAction,grCompose,edApply,grState:()=>({on:GR.on,layout:GR.layout,sel:GR.sel,gap:GR.gap,radius:GR.radius,bg:GR.bg,cells:GR.cells.map(c=>!!c)}),MK,MKPRESETS,mkState:()=>({aegyo:MK.aegyo,aegyoAmt:MK.aegyoAmt,hl:MK.hl,hlAmt:MK.hlAmt,lipShape:MK.lipShape,lipShapeAmt:MK.lipShapeAmt}),mkApplyPreset,mkPaint,mkUndo,mkRedoFn,mkClear,mkAutoDraw,mkDrawManual,mkState:()=>({mode:MK.mode,preset:MK.preset,amt:MK.amt,lash:MK.lash,freckles:MK.freckles,hist:mkHist.length,redo:mkRedo.length,hasLayer:!!mkC}),P,MKC,getLM:()=>LM,protPaintSeg,protUndo,toggleEye,togglePaint,protState:()=>({paint:protPaint,erase:protErase,brush:protBrush,ck,autoOn,autoReady,bgUserOff,maskQuality,plateQuality,seg:DET.seg,hist:protHist.length}),autoMask:()=>auto,blUndo,blClear,blCompositeInto,blFaceEllipse,blEffMask,wmEditOpen,wmEditState:()=>({open:WME.open,tool:WME.tool,brush:WME.brush,soft:WME.soft,zoom:WME.zoom,crop:{...WME.crop},hist:WME.hist.length,w:WME.work?WME.work.width:0,h:WME.work?WME.work.height:0,scale:WME.scale,ox:WME.ox,oy:WME.oy}),
+ BL,blPaint,blEnsure,BT,btAction,btPaintRm,btPaintHair,btHairState:()=>({mode:btHairMode,size:btHairSize,view:btHairView,add:!!btHairAdd,erase:!!btHairErase}),btUndo,btRedoFn,btCompositeInto,btState:()=>({...BT,hist:btHist.length,redo:btRedo.length}),GR,grAction,grCompose,edApply,grState:()=>({on:GR.on,layout:GR.layout,sel:GR.sel,gap:GR.gap,radius:GR.radius,bg:GR.bg,cells:GR.cells.map(c=>!!c)}),MK,MKPRESETS,mkState:()=>({aegyo:MK.aegyo,aegyoAmt:MK.aegyoAmt,hl:MK.hl,hlAmt:MK.hlAmt,lipShape:MK.lipShape,lipShapeAmt:MK.lipShapeAmt}),mkApplyPreset,mkPaint,mkUndo,mkRedoFn,mkClear,mkAutoDraw,mkDrawManual,mkState:()=>({mode:MK.mode,preset:MK.preset,amt:MK.amt,lash:MK.lash,freckles:MK.freckles,hist:mkHist.length,redo:mkRedo.length,hasLayer:!!mkC}),P,MKC,getLM:()=>LM,protPaintSeg,protUndo,toggleEye,togglePaint,redoBg,protState:()=>({paint:protPaint,erase:protErase,brush:protBrush,ck,autoOn,autoReady,bgUserOff,maskQuality,plateQuality,seg:DET.seg,hist:protHist.length,pad:maskPadCells}),autoMask:()=>auto,blUndo,blClear,blCompositeInto,blFaceEllipse,blEffMask,wmEditOpen,wmEditState:()=>({open:WME.open,tool:WME.tool,brush:WME.brush,soft:WME.soft,zoom:WME.zoom,crop:{...WME.crop},hist:WME.hist.length,w:WME.work?WME.work.width:0,h:WME.work?WME.work.height:0,scale:WME.scale,ox:WME.ox,oy:WME.oy}),
  setKP:k=>{KP=k},deliverExport,expIsMobile,expPreview,brush:B,applyBrush:apply,dataField:()=>data,histState:()=>({hist:hist.length,redo:redo.length}),bodyState:()=>({bsub,shapeSel,shapeAmt,eoSel,bustMode,bustPre,hipMode,armMode,armRange,bustPos,widthStyle}),setWidthStyle:v=>{widthStyle=v;bodyRecompute()},setBranch,blSet:(k,v)=>{BL[k]=v;blFx=null;drawOv()},mTools:()=>mTools.map(t=>t.type+':'+t.label),mSelect:k=>{mSelKey[tab]=k;mToolsRender();mZoneRender()}};
 
 try{mpLoad().catch(()=>{})}catch(e){} // tải sẵn model nhận diện, lỗi sẽ báo rõ khi nạp ảnh
@@ -5786,7 +5979,7 @@ mSync();
    }
    return;
   }
-  loadFirebase().catch(()=>msg('Chưa kết nối được hệ thống tài khoản, kiểm tra mạng rồi tải lại trang nha.'));
+  setTimeout(()=>loadFirebase().catch(()=>msg('Chưa kết nối được hệ thống tài khoản, kiểm tra mạng rồi tải lại trang nha.')),1500);
  })();
  if(window.BC){BC.showProSheet=showProSheet;BC.hideProSheet=hideProSheet;BC.pbIsPro=pbIsPro;BC.pbGateOpen=pbGateOpen;
   BC.accountState=()=>({mode,method,adv:PB_ADV,backendReady:pbBackendReady(),
