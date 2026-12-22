@@ -369,25 +369,24 @@ header .tabs,header .web{display:none}
 .protrow{display:flex;gap:8px;margin:-6px 0 16px}
 .protrow button{flex:1;padding:10px 6px;border-radius:12px;border:1.5px solid var(--bd);color:var(--mut);font-weight:700;background:var(--pn)}
 .protrow button.on{border-color:var(--ac);color:var(--ac);background:var(--soft)}
-#protBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:65;width:min(560px,94vw);background:var(--pn);border:1px solid var(--bd);border-radius:18px;padding:12px 14px;box-shadow:0 12px 40px #000a;color:var(--fg)}
+#protBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:65;width:min(560px,96vw);background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:8px 10px;box-shadow:0 12px 40px #000a;color:var(--fg)}
 #protBar[hidden]{display:none}
-.pb-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pb-row button{padding:10px 13px;border-radius:999px;border:1.5px solid var(--bd);font-weight:700;color:var(--mut);background:var(--bg);min-height:44px}
+.pb-row{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.pb-row button{flex:1;padding:8px 4px;border-radius:999px;border:1.5px solid var(--bd);font-weight:700;font-size:13.5px;white-space:nowrap;color:var(--mut);background:var(--bg);min-height:40px}
 .pb-row button.on{border-color:var(--ac);color:#fff;background:linear-gradient(90deg,var(--ac),var(--ac2))}
 .pb-row .pb-done{margin-left:auto;color:#fff;background:linear-gradient(90deg,var(--ac),var(--ac2));border-color:transparent}
-.pb-sizes{margin-top:10px}
+.pb-sizes{margin-top:6px}
 .pb-sizes span{color:var(--mut);font-size:13px;font-weight:600}
-.pb-sizes button{padding:7px 10px;min-height:38px;font-size:13px}
-.pb-sizes input[type=range]{flex:1;min-width:90px;accent-color:var(--ac)}
-.pb-sizes b{color:var(--ac);min-width:44px;text-align:right}
-.pb-hint{color:var(--mut);font-size:12.5px;margin:9px 2px 0;line-height:1.5}
+.pb-sizes button{flex:none;padding:5px 9px;min-height:34px;font-size:12.5px}
+.pb-sizes input[type=range]{flex:1;min-width:60px;height:34px;accent-color:var(--ac)}
+.pb-sizes b{color:var(--ac);min-width:42px;text-align:right;font-size:13px}
 @media(max-width:820px){
  #mBg{order:3;min-width:min(34vw,190px)}
  #mEye{order:4}#mPaint{order:5}#mZoom{order:6}#mCmp{order:7}
  .mprot{width:46px;height:46px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:16px;line-height:1.05;color:var(--mut);background:var(--soft);flex:none}
  .mprot small{font-size:8.5px;font-weight:700;white-space:nowrap}
  .mprot.on{color:#fff;background:linear-gradient(90deg,var(--ac),var(--ac2))}
- #protBar{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+ #protBar{bottom:calc(238px + env(safe-area-inset-bottom,0px))}
 }
 
 /* ===== Tài khoản + Bunnie Pro ===== */
@@ -723,7 +722,7 @@ input[type=range]{touch-action:none;-webkit-tap-highlight-color:transparent}
 <section id="st">
 <div id="view"><div id="empty"><div class="dz"><div class="dzi">＋</div>Bấm vào đây hoặc kéo thả ảnh vào để bắt đầu.<br><span>Là bạn nhưng đẹp hơn.</span></div></div>
 <div id="wrap" hidden><div id="fn"><span id="fname"></span><button id="x" title="Đóng ảnh">✕</button></div><div id="stage"><canvas id="c" width="800" height="1000"></canvas><canvas id="ov" width="800" height="1000"></canvas></div></div><div id="toast" hidden>☝ Kéo nhẹ để chỉnh dáng.</div></div>
-<div id="mFloat"><button class="mchip" id="mAdd">＋ Ảnh</button><button class="mround" id="mUn" title="Hoàn tác">↶</button><button class="mround" id="mRe" title="Làm lại">↷</button><button class="mround" id="mRs" title="Đặt lại">⟲</button><button class="mround" id="mZoom" hidden>100%</button><button class="mround" id="mCmp" title="Giữ để xem ảnh gốc">◫ Gốc</button><button id="mBg">🛡 Bảo vệ nền</button><button class="mround mprot" id="mEye" title="Xem vùng bảo vệ" aria-label="Xem vùng bảo vệ">👁<small>Xem vùng</small></button><button class="mround mprot" id="mPaint" title="Tô vùng bảo vệ" aria-label="Tô vùng bảo vệ">🖌<small>Tô vùng</small></button><div id="mToast"></div></div><div id="protBar" hidden><div class="pb-row"><button data-pb="add" class="on">＋ Thêm vùng</button><button data-pb="erase">⌫ Tẩy bớt</button><button data-pb="undo">↶ Hoàn tác</button><button data-pb="done" class="pb-done">✓ Xong</button></div><div class="pb-row pb-sizes"><span>Cỡ cọ</span><button data-pbsz="1">1px</button><button data-pbsz="2">2px</button><button data-pbsz="4">XS</button><button data-pbsz="8">S</button><button data-pbsz="14" class=on>M</button><button data-pbsz="24">L</button><button data-pbsz="40">XL</button><input type="range" id="pbRange" min="1" max="80" step="0.5" value="14"><b id="pbVal">14px</b></div><p class="pb-hint">Tô lên phần nền cần giữ nguyên; tẩy ở chỗ quét lấn vào người. Vùng tím là vùng đang được bảo vệ.</p></div><div id="expM" hidden><div class="box"><h3>Xuất ảnh — chọn kích thước</h3><div class="sub">Miễn phí xuất tới 1K. Full HD/2K/4K thuộc Pro 💎. Lớn hơn ảnh gốc là phóng to, không thêm chi tiết thật.</div><div id="expOpts"></div><button class="x2" id="expX">Huỷ</button></div></div>
+<div id="mFloat"><button class="mchip" id="mAdd">＋ Ảnh</button><button class="mround" id="mUn" title="Hoàn tác">↶</button><button class="mround" id="mRe" title="Làm lại">↷</button><button class="mround" id="mRs" title="Đặt lại">⟲</button><button class="mround" id="mZoom" hidden>100%</button><button class="mround" id="mCmp" title="Giữ để xem ảnh gốc">◫ Gốc</button><button id="mBg">🛡 Bảo vệ nền</button><button class="mround mprot" id="mEye" title="Xem vùng bảo vệ" aria-label="Xem vùng bảo vệ">👁<small>Xem vùng</small></button><button class="mround mprot" id="mPaint" title="Tô vùng bảo vệ" aria-label="Tô vùng bảo vệ">🖌<small>Tô vùng</small></button><div id="mToast"></div></div><div id="protBar" hidden><div class="pb-row"><button data-pb="add" class="on">＋ Thêm vùng</button><button data-pb="erase">⌫ Tẩy bớt</button><button data-pb="undo">↶ Hoàn tác</button><button data-pb="done" class="pb-done">✓ Xong</button></div><div class="pb-row pb-sizes"><span>🖌</span><button data-pbsz="10">XS</button><button data-pbsz="18">S</button><button data-pbsz="36" class=on>M</button><button data-pbsz="56">L</button><button data-pbsz="84">XL</button><input type="range" id="pbRange" min="4" max="140" step="2" value="36"><b id="pbVal">36px</b></div></div><div id="expM" hidden><div class="box"><h3>Xuất ảnh — chọn kích thước</h3><div class="sub">Miễn phí xuất tới 1K. Full HD/2K/4K thuộc Pro 💎. Lớn hơn ảnh gốc là phóng to, không thêm chi tiết thật.</div><div id="expOpts"></div><button class="x2" id="expX">Huỷ</button></div></div>
 <div id="bar"><button id="un" title="Hoàn tác">↶</button><button id="re" title="Làm lại">↷</button><span>Đã chỉnh sửa</span><span>|</span><button id="rs">⟲ Đặt lại</button><button id="cmp">◫ So sánh ảnh gốc</button><span class="sp"></span><div class="z"><button id="zm">−</button><span id="zv">100%</span><button id="zp">+</button></div></div>
 <div id="strip"><label id="add"><span>＋</span>Thêm ảnh<input id="f" type="file" accept="image/*" hidden></label><img id="th" hidden alt=""><div class="note">Mỗi lần một ảnh.<br>Chỉ ảnh đang chọn được chỉnh sửa.</div></div>
 <div id="msg">Sẵn sàng.</div><input id="wmf" type="file" accept="image/png,image/webp,image/jpeg,image/gif,image/*" multiple hidden>
@@ -783,7 +782,7 @@ document.addEventListener('input',e=>{
     try{navigator.vibrate&&navigator.vibrate(8)}catch(err){}}}
  }else if(t.dataset.snapped)delete t.dataset.snapped;
 },true);
-let protPaint=false,protErase=false,protBrush=14,protHist=[],protVer=0,protLast=null,protTintC=null,protTintVer=-1,protRaf=false;
+let protPaint=false,protErase=false,protBrush=36,protCursor=null,protHist=[],protVer=0,protLast=null,protTintC=null,protTintVer=-1,protRaf=false;
 let tab='liq',seg=0,opt=0,zoom=1,redo=[],hist=[],has=false,orig=0,down=false,last=null,cur=null,ck=false,R=[],autoOn=false,autoReady=false,bgUserOff=false,bgWarnT=0,maskQuality='none',plateQuality='diffusion',srcC=null,W=0,H=0,fsub='pre',LM=null,rgPending=false,rmDirty=false,rmPx=null,healSize=8,rmMode='paint',rmSize=10,rmTol=26,faceBusy=false;
 
 /* ===== Prettie Bunnie mở rộng: Nhãn dán + Làm đẹp AI trên máy ===== */
@@ -1512,6 +1511,7 @@ function apply(p,l){if(brushBlocked(p))return;const kind=B.kind,r=B.size/100,S=B
 function loop(){if(!down)return;apply(cur,last);last={...cur};draw();requestAnimationFrame(loop)}
 function pmode(){return protPaint?'prot':tab=='rm'?'rm':tab=='face'&&fsub=='acne'?'heal':tab=='liq'?'brush':(tab=='bt'&&btHairMode)?'bthair':(tab=='bt'&&btBrush)?'btrm':tab=='wm'?'wm':tab=='blur'&&BL.mode=='manual'?'blur':tab=='mk'&&MK.mode=='manual'?'makeup':null}
 cv.onpointerdown=e=>{if(!has||e.button===2||e.button===1)return;const p=pos(e);
+ if(protPaint){try{cv.setPointerCapture(e.pointerId)}catch(err){}protHist.push(auto.slice());if(protHist.length>16)protHist.shift();down=true;protLast=p;protCursor=p;protPaintSeg(p,p);return}
  if(showLM&&KP&&['face','liq'].includes(tab)&&!(tab=='face'&&fsub=='acne')){
   const asp=aspWH();let best=null,bd=1e9;
   for(const key in KP){if(key[0]=='_')continue;const q=KP[key];if(!q.label||q.hidden)continue;
@@ -1530,7 +1530,6 @@ cv.onpointerdown=e=>{if(!has||e.button===2||e.button===1)return;const p=pos(e);
    try{cv.setPointerCapture(e.pointerId)}catch(err){}
    bustDrag=true;down=true;bustPos={x:p.x,y:1-p.y};bodyRecompute();drawOv();return}}
  const m=pmode();if(!m)return;try{cv.setPointerCapture(e.pointerId)}catch(err){}
- if(m=='prot'){protHist.push(auto.slice());if(protHist.length>16)protHist.shift();down=true;protLast=p;protPaintSeg(p,p);return}
  if(m=='bthair'){btPushHist();down=true;btHairLast=p;btPaintHair(p,p);return}
  if(m=='btrm'){btPushHist();down=true;btBrushLast=p;btPaintRm(p,p);return}
  if(m=='wm'){if(!WM.img){say('Tải nhãn lên trước đã nha.');return}down=true;wmDrag={dx:p.x-(WM.mode=='tile'?WM.offX:WM.x),dy:(1-p.y)-(WM.mode=='tile'?WM.offY:WM.y)};return}
@@ -1548,7 +1547,7 @@ cv.onpointermove=e=>{if(!down)return;cur=pos(e);const m=pmode();
   bodyRecompute();drawOv();return}
  if(kpDrag&&KP[kpDrag]){KP[kpDrag].x=Math.max(0,Math.min(1,cur.x));KP[kpDrag].y=Math.max(0,Math.min(1,1-cur.y));
   DET.manual=true;faceRecompute();bodyRecompute();drawOv();return}
- if(m=='prot'){protPaintSeg(protLast||cur,cur);protLast=cur;return}
+ if(m=='prot'){protCursor=cur;protPaintSeg(protLast||cur,cur);protLast=cur;return}
  if(m=='blur'){blPaint(blLast||cur,cur);blLast=cur;return}
  if(m=='makeup'){mkPaint(mkLast||cur,cur);mkLast=cur;return}
   if(m=='heal'){healPaint(healLast||cur,cur);healLast=cur;return}
@@ -1562,7 +1561,7 @@ cv.onpointerup=cv.onpointercancel=()=>{if(kpDrag){say('Đã chỉnh điểm '+KP
  if(down&&pmode()=='brush')say('Đã áp dụng chỉnh sửa.');
  if(down&&pmode()=='wm')wmSave();
  if(hlDrag){hlDrag=null;down=false;render();say('Line trên '+Math.round(HL.y1*100)+'% · line dưới '+Math.round(HL.y2*100)+'% — kéo thanh Kéo cao ↔ Thu ngắn.');return}
- down=false;bustDrag=false;aiLast=null;wmDrag=null;blLast=null;mkLast=null;protLast=null};
+ down=false;bustDrag=false;aiLast=null;wmDrag=null;blLast=null;mkLast=null;protLast=null;if(protCursor){protCursor=null;drawOv()}};
 function segment(){const c=document.createElement('canvas');c.width=c.height=G;const x=c.getContext('2d');x.drawImage(srcC,0,0,G,G);const px=x.getImageData(0,0,G,G).data,N=G*G,seeds=[];
  for(let r=0;r<G;r++)for(let q=0;q<G;q++)if(r<10||r>=G-10||q<10||q>=G-10)seeds.push(r*G+q);
  const L=i=>px[i*4]*.3+px[i*4+1]*.59+px[i*4+2]*.11,s=seeds.slice().sort((a,b)=>L(a)-L(b)),n=s.length,D=(i,c2)=>(px[i*4]-c2[0])**2+(px[i*4+1]-c2[1])**2+(px[i*4+2]-c2[2])**2;
@@ -2823,12 +2822,20 @@ function protTintCanvas(){
  x.putImageData(id,0,0);protTintC=c;protTintVer=protVer;return c}
 function protDrawTint(x,w,h){
  if(!has||!autoReady||!autoOn||!(ck||protPaint))return;
- x.save();x.imageSmoothingEnabled=true;x.drawImage(protTintCanvas(),0,0,w,h);x.restore()}
+ x.save();x.imageSmoothingEnabled=true;x.drawImage(protTintCanvas(),0,0,w,h);
+ if(protPaint&&protCursor){const r=cv.getBoundingClientRect(),rad=protBrush/2/Math.max(1,r.width)*w;
+  x.beginPath();x.arc(protCursor.x*w,(1-protCursor.y)*h,rad,0,7);
+  x.fillStyle='rgba(255,46,126,.18)';x.fill();
+  x.lineWidth=Math.max(2,w*.004);x.strokeStyle='#ff2e7e';x.stroke()}
+ x.restore()}
 function syncProtUI(){
  const eye=document.getElementById('mEye'),pa=document.getElementById('mPaint'),bar=document.getElementById('protBar');
  if(eye)eye.classList.toggle('on',!!ck);
  if(pa)pa.classList.toggle('on',!!protPaint);
- if(bar)bar.hidden=!protPaint;
+ if(bar){bar.hidden=!protPaint;
+  if(protPaint&&matchMedia('(max-width:820px)').matches){const sh=document.getElementById('mFloat')||document.getElementById('mSheet');
+   if(sh&&sh.offsetHeight)bar.style.bottom=(innerHeight-sh.getBoundingClientRect().top+8)+'px'}
+  else bar.style.bottom=''}
  document.querySelectorAll('[data-peye]').forEach(b=>b.classList.toggle('on',!!ck));
  document.querySelectorAll('[data-ppaint]').forEach(b=>b.classList.toggle('on',!!protPaint))}
 async function protEnsureMask(){
@@ -2847,8 +2854,8 @@ async function togglePaint(){
  if(!(await protEnsureMask()))return;
  autoOn=true;protPaint=true;render();syncProtUI();draw();drawOv();
  say('Tô lên nền cần giữ nguyên, tẩy chỗ quét lấn vào người.')}
-function protStamp(p){
- const rx=Math.max(.6,protBrush/2/Math.max(1,W)*G),ry=Math.max(.6,protBrush/2/Math.max(1,H)*G);
+function protStamp(p,r){
+ const rx=Math.max(.6,protBrush/2/Math.max(1,r.width)*G),ry=Math.max(.6,protBrush/2/Math.max(1,r.height)*G);
  const cx=p.x*G,cy=p.y*G;
  const x0=Math.max(0,Math.floor(cx-rx-1)),x1=Math.min(G-1,Math.ceil(cx+rx+1));
  const y0=Math.max(0,Math.floor(cy-ry-1)),y1=Math.min(G-1,Math.ceil(cy+ry+1));
@@ -2857,9 +2864,10 @@ function protStamp(p){
   const w=d<.55?1:(1-(d-.55)/.45)*.85,i=gy*G+gx;
   auto[i]=protErase?Math.min(auto[i],1-w):Math.max(auto[i],w)}}
 function protPaintSeg(a,b){
- const dist=Math.hypot((b.x-a.x)*W,(b.y-a.y)*H),step=Math.max(1,protBrush*.3);
+ const r=cv.getBoundingClientRect();
+ const dist=Math.hypot((b.x-a.x)*r.width,(b.y-a.y)*r.height),step=Math.max(2,protBrush*.3);
  const n=Math.max(1,Math.ceil(dist/step));
- for(let i=0;i<=n;i++)protStamp({x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n});
+ for(let i=0;i<=n;i++)protStamp({x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n},r);
  protVer++;drawOv();
  if(!protRaf){protRaf=true;requestAnimationFrame(()=>{protRaf=false;draw()})}}
 function protUndo(){
