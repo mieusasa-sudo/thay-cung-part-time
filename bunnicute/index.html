@@ -116,6 +116,14 @@ select.txt{appearance:none}
 .stbox.err{background:#3d0f1e;color:#ffb9cb}
 @media(prefers-color-scheme:dark){.stbox.err{background:#3d0f1e;color:#ffb9cb}}
 .wmthumb{display:block;max-width:120px;max-height:90px;margin:8px auto;border:1px dashed var(--bd);border-radius:10px;background:repeating-conic-gradient(#0001 0 25%,transparent 0 50%) 0 0/14px 14px}
+.stkdrop{margin-top:10px;padding:14px 10px;border:1.5px dashed var(--ac);border-radius:12px;text-align:center;color:var(--mut);font-size:13px;background:var(--soft);outline:none;min-height:48px}
+.stkdrop:focus{color:var(--fg)}
+.stkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:10px}
+.stkitem{position:relative}
+.stkuse{width:100%;aspect-ratio:1;border:1.5px solid var(--bd);border-radius:12px;background:repeating-conic-gradient(#0001 0 25%,transparent 0 50%) 0 0/14px 14px;padding:4px;cursor:pointer}
+.stkuse img{width:100%;height:100%;object-fit:contain;display:block}
+.stkdel{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--pn);border:1.5px solid var(--bd);font-size:12px;line-height:1;cursor:pointer}
+.mz-opts .stkth{width:44px;height:44px;object-fit:contain;display:block}
 /* ===== Lớp vỏ điện thoại kiểu PrettyUp (ẩn trên desktop) ===== */
 .monly,#mSheet,#mFloat,#mHelpM{display:none}
 @media(max-width:820px){
@@ -624,6 +632,7 @@ input[type=range]{touch-action:none;-webkit-tap-highlight-color:transparent}
    </div></details>
    <details class="acc"><summary>Giới thiệu</summary><div class="in">
     <p class="hint" style="margin:0">Prettie Bunnie — Là bạn nhưng đẹp hơn. Nhãn dán, hộp nháp và cài đặt lưu trong trình duyệt này.</p>
+    <p class="hint">Sticker: Seukku (seukku.cc) — kho sticker miễn phí, không khóa Pro.</p>
    </div></details>
   </section>
   <section class="hsec" id="hAccount" hidden><h2>Tài khoản</h2><p class="sub2">Đăng nhập để lưu kho ảnh và hạng thành viên của bạn.</p>
@@ -717,7 +726,7 @@ input[type=range]{touch-action:none;-webkit-tap-highlight-color:transparent}
 <div id="mFloat"><button class="mchip" id="mAdd">＋ Ảnh</button><button class="mround" id="mUn" title="Hoàn tác">↶</button><button class="mround" id="mRe" title="Làm lại">↷</button><button class="mround" id="mRs" title="Đặt lại">⟲</button><button class="mround" id="mZoom" hidden>100%</button><button class="mround" id="mCmp" title="Giữ để xem ảnh gốc">◫ Gốc</button><button id="mBg">🛡 Bảo vệ nền</button><button class="mround mprot" id="mEye" title="Xem vùng bảo vệ" aria-label="Xem vùng bảo vệ">👁<small>Xem vùng</small></button><button class="mround mprot" id="mPaint" title="Tô vùng bảo vệ" aria-label="Tô vùng bảo vệ">🖌<small>Tô vùng</small></button><div id="mToast"></div></div><div id="protBar" hidden><div class="pb-row"><button data-pb="add" class="on">＋ Thêm vùng</button><button data-pb="erase">⌫ Tẩy bớt</button><button data-pb="undo">↶ Hoàn tác</button><button data-pb="done" class="pb-done">✓ Xong</button></div><div class="pb-row pb-sizes"><span>Cỡ cọ</span><button data-pbsz="1">1px</button><button data-pbsz="2">2px</button><button data-pbsz="4">XS</button><button data-pbsz="8">S</button><button data-pbsz="14" class=on>M</button><button data-pbsz="24">L</button><button data-pbsz="40">XL</button><input type="range" id="pbRange" min="1" max="80" step="0.5" value="14"><b id="pbVal">14px</b></div><p class="pb-hint">Tô lên phần nền cần giữ nguyên; tẩy ở chỗ quét lấn vào người. Vùng tím là vùng đang được bảo vệ.</p></div><div id="expM" hidden><div class="box"><h3>Xuất ảnh — chọn kích thước</h3><div class="sub">Miễn phí xuất tới 1K. Full HD/2K/4K thuộc Pro 💎. Lớn hơn ảnh gốc là phóng to, không thêm chi tiết thật.</div><div id="expOpts"></div><button class="x2" id="expX">Huỷ</button></div></div>
 <div id="bar"><button id="un" title="Hoàn tác">↶</button><button id="re" title="Làm lại">↷</button><span>Đã chỉnh sửa</span><span>|</span><button id="rs">⟲ Đặt lại</button><button id="cmp">◫ So sánh ảnh gốc</button><span class="sp"></span><div class="z"><button id="zm">−</button><span id="zv">100%</span><button id="zp">+</button></div></div>
 <div id="strip"><label id="add"><span>＋</span>Thêm ảnh<input id="f" type="file" accept="image/*" hidden></label><img id="th" hidden alt=""><div class="note">Mỗi lần một ảnh.<br>Chỉ ảnh đang chọn được chỉnh sửa.</div></div>
-<div id="msg">Sẵn sàng.</div><input id="wmf" type="file" accept="image/*" hidden>
+<div id="msg">Sẵn sàng.</div><input id="wmf" type="file" accept="image/png,image/webp,image/jpeg,image/gif,image/*" multiple hidden>
 </section></div>
 <div id="mHelpM" hidden><div class="box"><h3>Cách dùng Prettie Bunnie trên điện thoại</h3>• Hàng tab sát đáy: chọn nhóm công cụ (Mặt, Da, Liquify…).<br>• Hàng công cụ phía trên tab: chạm 1 công cụ, thanh trượt của nó hiện ngay phía trên — kéo để chỉnh.<br>• Kéo tay cầm xám lên để mở panel đầy đủ, kéo xuống để thu gọn xem ảnh to.<br>• Chụm 2 ngón để phóng to ảnh, chạm 2 lần để phóng vừa màn hình / thu về.<br>• Giữ nút ◫ Gốc ở góc dưới-phải để so sánh trước–sau; ↶ ↷ là hoàn tác / làm lại.<br>• Nút Bảo vệ nền nổi trên ảnh: bật thì nền đứng yên khi nắn dáng.<button id="mHelpX">Đã hiểu</button></div></div>
 <script>
@@ -1577,8 +1586,9 @@ function refineMask(){for(let pass=0;pass<1;pass++){const s=auto.slice();
   auto[y*G+x]=t/n}}}
 async function makeMask(){await detectAll();return autoReady}
 async function protect(){if(!has){say('Hãy thêm ảnh trước.');return}
- if(!autoReady){say('Đang tách nền…');await detectAll();
-  if(!autoReady){say('Chưa tách được nền cho ảnh này.');return}}
+ if(!autoReady){say('Đang tách người khỏi nền…');
+  if(typeof waitBg=='function')await waitBg();else await detectAll();
+  if(!autoReady){say('Chưa tách được nền cho ảnh này — thử Nhận diện lại trong Chỉnh điểm mốc.');return}}
  autoOn=!autoOn;bgUserOff=!autoOn;if(!autoOn){ck=false;protPaint=false}
  render();bodyRecompute();faceRecompute();syncProtUI();drawOv();
  say(autoOn?'Đã bật bảo vệ nền — nền đứng yên khi nắn dáng.':'Đã tắt bảo vệ nền.')}
@@ -1868,28 +1878,71 @@ function brushBlocked(p){
 function maskStats(){let person=0,core=0,bg=0;
  for(let i=0;i<G*G;i++){const a=auto[i];if(a<.5)person++;if(a<.35)core++;if(a>.65)bg++}
  const n=G*G;return{person:person/n,core:core/n,bg:bg/n}}
-function maskPlausible(ms){return ms.person>.01&&ms.person<.985&&ms.core>.003&&ms.bg>.005}
+function maskPlausible(ms){return ms.person>.005&&ms.person<.995&&ms.core>.0015&&ms.bg>.001}
 /* MODNet (Apache-2.0, fp16 ~13MB, matte 512) refine mask MediaPipe 256:
    chạy free trong trình duyệt qua onnxruntime-web WASM 1 thread, tải 1 lần
    rồi cache HTTP. Chỉ thay mask khi độ phủ hợp lý + đồng thuận IoU với mask
    cũ (tránh MODNet cắt mất chân ở ảnh toàn thân); lỗi mạng thì giữ mask cũ. */
-let modnetSess=null,ortModP=null,miganSess=null;
+let modnetSess=null,ortModP=null,miganSess=null,detectP=null,detectSrc=null,bgP=null,bgProgT=0;
 function aiCfg(){return Object.assign({ort:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.mjs',
  wasm:'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/',
  model:'https://huggingface.co/Xenova/modnet/resolve/main/onnx/model_fp16.onnx',
  migan:'https://huggingface.co/andraniksargsyan/migan/resolve/main/migan_pipeline_v2.onnx'},
  window.BC_MODNET||{})}
 async function ortLoad(){const cfg=aiCfg();
- if(!ortModP)ortModP=(async()=>{const ort=await import(/* @vite-ignore */cfg.ort);
-  ort.env.wasm.wasmPaths=cfg.wasm;ort.env.wasm.numThreads=1;return ort})();
- return ortModP}
-async function modelBuf(url){
- try{const c=await caches.open('pb-models-v1');let r=await c.match(url);
-  if(!r){r=await fetch(url);if(!r.ok)throw new Error('model '+r.status);
-   await c.put(url,r.clone())}
-  return await r.arrayBuffer()}
- catch(e){const r=await fetch(url);if(!r.ok)throw new Error('model '+r.status);
-  return await r.arrayBuffer()}}
+ if(!ortModP)ortModP=(async()=>{
+  try{const ort=await import(/* @vite-ignore */cfg.ort);
+   ort.env.wasm.wasmPaths=cfg.wasm;ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;return ort}
+  catch(e){const ort=await import(/* @vite-ignore */'https://unpkg.com/onnxruntime-web@1.20.1/dist/ort.wasm.min.mjs');
+   ort.env.wasm.wasmPaths='https://unpkg.com/onnxruntime-web@1.20.1/dist/';
+   ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;return ort}})();
+ try{return await ortModP}catch(e){ortModP=null;throw e}}
+async function modelBuf(url,label){
+ const prog=(done,total)=>{const n=Date.now();if(n-bgProgT<700)return;bgProgT=n;
+  say('Đang tải bộ tách nền'+(label?' '+label:'')+(total?' '+Math.min(99,Math.round(done/total*100))+'%':'…')+' (lần đầu, sau đó lưu máy)')};
+ let cache=null;
+ try{cache=await caches.open('pb-models-v1');
+  const hit=await cache.match(url);if(hit)return await hit.arrayBuffer()}catch(e){}
+ const urls=[url];
+ if(url.includes('huggingface.co/'))urls.push(url.replace('huggingface.co/','hf-mirror.com/'));
+ let lastErr=null;
+ for(const u of urls){
+  try{
+   const r=await fetch(u);if(!r.ok)throw new Error('model '+r.status);
+   const total=+r.headers.get('content-length')||0;
+   let buf;
+   if(r.body&&r.body.getReader){
+    const rd=r.body.getReader(),chunks=[];let done=0;
+    for(;;){const{done:d,value}=await rd.read();if(d)break;
+     chunks.push(value);done+=value.length;prog(done,total)}
+    buf=new Uint8Array(done);let off=0;
+    for(const ch of chunks){buf.set(ch,off);off+=ch.length}
+    buf=buf.buffer;
+   }else buf=await r.arrayBuffer();
+   if(cache){try{await cache.put(url,new Response(buf.slice(0),
+     {headers:{'Content-Type':'application/octet-stream'}}))}catch(e){}}
+   return buf;
+  }catch(e){lastErr=e}
+ }
+ throw lastErr||new Error('model load failed')}
+function acceptMaskFallback(seq,src){
+ if(seq!=detectSeq||src!=srcC||autoReady)return autoReady;
+ const ms=maskStats();
+ if(ms.person>.003&&ms.core>.001&&ms.person<.998){
+  autoReady=true;autoOn=!bgUserOff;protVer++;
+  if(maskQuality=='weak'||maskQuality=='none')
+   maskQuality=DET.seg=='fallback'?'fallback':'mediapipe';
+  bodyRecompute();faceRecompute();render();draw();drawOv();syncProtUI();
+  return true}
+ return false}
+async function waitBg(){
+ if(autoReady)return true;
+ if(!detectP)detectAll();
+ try{await detectP}catch(e){}
+ if(autoReady)return true;
+ if(bgP){say('Đang tách người khỏi nền…');
+  try{await Promise.race([bgP,new Promise(r=>setTimeout(r,120000))])}catch(e){}}
+ return autoReady}
 /* Guided filter alpha theo cạnh ảnh thật (lưới G): mép tóc/áo bám pixel,
    không còn viền mềm 256 của mask thô. */
 function guidedAlpha(){
@@ -1930,7 +1983,7 @@ async function miganPlate(seq,src){
   if(!autoReady)return;
   const cfg=aiCfg(),ort=await ortLoad();
   if(!miganSess)miganSess=ort.InferenceSession.create(
-   await modelBuf(cfg.migan),{executionProviders:['wasm']});
+   await modelBuf(cfg.migan,'(lấp nền)'),{executionProviders:['wasm']});
   const sess=await miganSess;
   if(seq!=detectSeq||src!=srcC||ver0!=protVer)return;
   const sc=Math.min(1,1024/Math.max(src.width,src.height));
@@ -1979,7 +2032,7 @@ async function modnetRefine(seq,src){
   const cfg=aiCfg();
   if(!modnetSess)modnetSess=(async()=>{const ort=await ortLoad();
    const sess=await ort.InferenceSession.create(
-    await modelBuf(cfg.model),{executionProviders:['wasm']});
+    await modelBuf(cfg.model,'(tách người)'),{executionProviders:['wasm']});
    return{ort,sess}})();
   const {ort,sess}=await modnetSess;
   if(seq!=detectSeq||src!=srcC||ver0!=protVer)return;
@@ -2010,15 +2063,20 @@ async function modnetRefine(seq,src){
   for(let i=0;i<G*G;i++){const a=nm[i]<.5,b=old[i]<.5;
    if(a)person++;if(a&&b)inter++;if(a||b)uni++}
   const cov=person/(G*G),iou=uni?inter/uni:0;
-  if(cov<.01||cov>.985||(oldOk&&iou<.55)){maskQuality=oldOk?maskQuality:'weak';return}
+  if(cov<.005||cov>.995||(oldOk&&iou<.4)){acceptMaskFallback(seq,src);return}
   for(let i=0;i<G*G;i++)auto[i]=oldOk?nm[i]*.8+old[i]*.2:nm[i];
   guidedAlpha();
   autoReady=true;autoOn=!bgUserOff;maskQuality='modnet';DET.seg='modnet';protVer++;
   miganPlate(seq,src);
   bodyRecompute();faceRecompute();render();draw();drawOv();
- }catch(e){/* giữ mask MediaPipe/fallback, không báo lỗi ồn */}}
+ }catch(e){modnetSess=null;acceptMaskFallback(seq,src)}}
 
-async function detectAll(){
+function detectAll(){
+ if(detectP&&detectSrc==srcC)return detectP;
+ detectSrc=srcC;
+ detectP=detectAllInner().finally(()=>{if(detectSrc==srcC)detectP=null});
+ return detectP}
+async function detectAllInner(){
  if(!srcC)return;
  const seq=++detectSeq,src=srcC;
  DET.face=DET.body=DET.seg='loading';DET.err='';DET.manual=false;
@@ -2056,7 +2114,7 @@ async function detectAll(){
   try{segment();autoReady=true;autoOn=!bgUserOff;protVer++;DET.seg='fallback'}catch(e){DET.seg='error'}}
  maskQuality=DET.seg=='fallback'?'fallback':'mediapipe';
  if(autoReady&&!maskPlausible(maskStats())){autoReady=false;autoOn=false;maskQuality='weak'}
- modnetRefine(seq,src);miganPlate(seq,src);
+ bgP=modnetRefine(seq,src);
  if(!LM&&POSE)DET.faceSource='pose-estimate';
  if(!POSE||!LM){DET.manual=true} /* nhận diện ngầm: không tự hiện điểm lên ảnh */
  buildKP();faceRecompute();bodyRecompute();render();drawOv();
@@ -4026,12 +4084,125 @@ function btDrawPreview(x,w,h){
 /* ===== Nhãn dán / Watermark ===== */
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 function wmSl(l,k,min,max,val,unit){return `<div class="r"><span>${l}</span><b data-wmv="${k}">${Math.round(val)}${unit}</b></div><input type="range" data-wm="${k}" min="${min}" max="${max}" step="1" value="${val}">`}
+
+/* ===== Kho sticker ca nhan: nguoi dung tu nhap (paste/file/keo-tha) =====
+   Luu IndexedDB tren may, du phong localStorage. App khong chua san
+   sticker cua Seukku hay bat ky kho ben thu ba nao. */
+let STK=[];
+function stkId(){return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function stkDb(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('no idb'));
+ const r=indexedDB.open('prettie-bunnie',1);
+ r.onupgradeneeded=()=>{r.result.createObjectStore('stickers',{keyPath:'id'})};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function stkLoad(){try{const db=await stkDb();
+  STK=await new Promise((res,rej)=>{const q=db.transaction('stickers').objectStore('stickers').getAll();
+   q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)});db.close()}
+ catch(e){try{STK=JSON.parse(localStorage.getItem('bc_stk_lib')||'[]')}catch(_){STK=[]}}
+ STK.sort((a,b)=>b.ts-a.ts);
+ if(typeof tab!=='undefined'&&tab=='wm'&&typeof render=='function')render()}
+async function stkPersist(item,del){try{const db=await stkDb();
+  await new Promise((res,rej)=>{const tx=db.transaction('stickers','readwrite'),os=tx.objectStore('stickers');
+   if(del)os.delete(item.id);else os.put(item);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close()}
+ catch(e){try{localStorage.setItem('bc_stk_lib',JSON.stringify(STK))}
+  catch(_){say('Kho sticker đầy bộ nhớ máy — xoá bớt sticker cũ nha.')}}}
+async function stkFileToUrl(f){
+ let bmp=null;try{bmp=await createImageBitmap(f)}catch(e){}
+ if(!bmp){const u=URL.createObjectURL(f);try{bmp=await new Promise((res,rej)=>{
+   const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u})}finally{URL.revokeObjectURL(u)}}
+ const bw=bmp.naturalWidth||bmp.width,bh=bmp.naturalHeight||bmp.height;
+ const s=Math.min(1,1024/Math.max(bw,bh));
+ const c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(bw*s));c.height=Math.max(1,Math.round(bh*s));
+ const x=c.getContext('2d');x.drawImage(bmp,0,0,c.width,c.height);
+ /* cat vien trong suot thua quanh sticker sao chep de keo/scale dung tam */
+ try{const d=x.getImageData(0,0,c.width,c.height).data;
+  let x0=c.width,y0=c.height,x1=-1,y1=-1;
+  for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)
+   if(d[(j*c.width+i)*4+3]>8){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+  if(x1>=0&&(x0>2||y0>2||x1<c.width-3||y1<c.height-3)){
+   x0=Math.max(0,x0-2);y0=Math.max(0,y0-2);
+   x1=Math.min(c.width-1,x1+2);y1=Math.min(c.height-1,y1+2);
+   const n=document.createElement('canvas');n.width=x1-x0+1;n.height=y1-y0+1;
+   n.getContext('2d').drawImage(c,x0,y0,n.width,n.height,0,0,n.width,n.height);
+   return n.toDataURL('image/png')}}catch(e){}
+ return c.toDataURL('image/png')}
+function stkApply(it){WM.url=it.url;WM.origUrl=it.url;WM.mode='single';WM.apply=true;
+ const im=new Image();im.onload=()=>{WM.img=im;wmSave();render();drawOv()};im.src=it.url}
+async function stkAddFiles(files){
+ const imgs=[...files].filter(f=>f&&(f.type||'').indexOf('image/')===0);
+ if(!imgs.length){say('Không thấy ảnh sticker — sao chép sticker rồi dán lại, hoặc chọn file PNG trong suốt.');return 0}
+ let first=null,added=0;
+ for(const f of imgs){try{const url=await stkFileToUrl(f);
+   let it=STK.find(s2=>s2.url===url);
+   if(!it){it={id:stkId(),url,name:(f.name||'sticker').replace(/\.[^.]+$/,''),ts:Date.now()};
+    STK.unshift(it);await stkPersist(it);added++}
+   else{it.ts=Date.now();STK=[it,...STK.filter(s2=>s2!==it)];await stkPersist(it)}
+   if(!first)first=it}catch(e){}}
+ while(STK.length>80){const old=STK.pop();await stkPersist(old,true)}
+ if(first)stkApply(first);
+ say(added?('Đã nhập '+added+' sticker vào kho của bạn — kéo trên ảnh để đặt vị trí, mở Cách đặt nhãn để chỉnh độ rõ / kích thước / xoay.')
+          :'Sticker này đã có trong kho — đã áp lên ảnh.');
+ return added}
+function stkUse(id){const it=STK.find(s2=>s2.id===id)||(window.STK_FREE||[]).find(s2=>s2.id===id);
+ if(it){stkApply(it);say('Đã áp sticker — kéo trên ảnh để đặt vị trí.')}}
+async function stkDel(id){STK=STK.filter(s2=>s2.id!==id);
+ await stkPersist({id},true);render();say('Đã xoá sticker khỏi kho.')}
+async function stkPasteClipboard(){
+ try{if(!navigator.clipboard||!navigator.clipboard.read)throw new Error('no read');
+  const items=await navigator.clipboard.read(),files=[];
+  for(const it of items){const t=(it.types||[]).find(x=>x.indexOf('image/')===0);
+   if(t){const b=await it.getType(t);files.push(new File([b],'sticker.png',{type:t}))}}
+  if(files.length){await stkAddFiles(files);return}}catch(e){}
+ say('Chưa đọc được clipboard — chạm vào ô dán bên dưới rồi nhấn giữ → Dán, hoặc Ctrl+V.');
+ const z=document.querySelector('.stkdrop');if(z)z.focus()}
+document.addEventListener('paste',e=>{
+ const t=e.target,inZone=!!(t&&t.closest&&t.closest('.stkdrop'));
+ if(tab!=='wm'&&!inZone)return;
+ if(!inZone&&t&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA'||t.isContentEditable))return;
+ const files=[],cd=e.clipboardData;
+ if(cd){for(const f of cd.files||[])files.push(f);
+  if(!files.length)for(const it of cd.items||[])
+   if(it.type&&it.type.indexOf('image/')===0){const f=it.getAsFile();if(f)files.push(f)}}
+ if(files.length){e.preventDefault();stkAddFiles(files)}
+ else if(inZone){e.preventDefault();
+  say('Clipboard chưa có ảnh sticker — sao chép sticker trước rồi dán lại.')}});
+['dragover','drop'].forEach(ev=>document.addEventListener(ev,e=>{
+ if(tab!=='wm')return;
+ const types=e.dataTransfer&&e.dataTransfer.types;
+ if(!types||![...types].includes('Files'))return;
+ e.preventDefault();e.stopPropagation();
+ if(ev=='drop')stkAddFiles(e.dataTransfer.files)},true));
+stkLoad();
+
+/* Kho sticker mien phi (3 meo cua Nhien + chon loc Seukku, ghi nguon,
+   khong khoa Pro) — tai rieng stickers-free.js khi mo tab Nhan dan. */
+let stkFreeLoading=false;
+function stkFreeLoad(){if(window.STK_FREE||stkFreeLoading)return;stkFreeLoading=true;
+ const s=document.createElement('script');s.src='stickers-free.js';
+ s.onload=()=>{stkFreeLoading=false;if(tab=='wm')render()};
+ s.onerror=()=>{stkFreeLoading=false};document.head.appendChild(s)}
+function stkFreePanel(){stkFreeLoad();const F=window.STK_FREE||[];
+ return `<details class="acc" open><summary>Sticker miễn phí${F.length?' ('+F.length+')':''}</summary><div class="in">
+  ${F.length?`<div class="stkgrid stkfree">${F.map(s2=>`<div class="stkitem"><button class="stkuse" data-wmbtn="use:${s2.id}" title="${esc(s2.name)}"><img class="stkth" loading="lazy" src="${s2.url}" alt=""></button></div>`).join('')}</div>`
+            :'<p class="hint">Đang tải kho sticker miễn phí…</p>'}
+  <p class="hint">Sticker: Seukku (seukku.cc) — kho miễn phí, không khóa Pro. Bấm sticker để áp lên ảnh, kéo để đặt vị trí.</p>
+  </div></details>`}
+
+function stkPanel(){return `<details class="acc"><summary>Kho sticker của bạn${STK.length?' ('+STK.length+')':''}</summary><div class="in">
+  <button class="bigbtn" data-wmbtn="import">⬆ Nhập sticker</button>
+  <div class="rowbtns"><button data-wmbtn="paste">📋 Dán từ clipboard</button><button data-wmbtn="up">Chọn file PNG</button></div>
+  <div class="stkdrop" tabindex="0" contenteditable="true" inputmode="none" aria-label="Ô dán sticker">Dán sticker vào đây (nhấn giữ → Dán / Ctrl+V) hoặc kéo-thả file PNG vào app</div>
+  <p class="hint">Sao chép sticker ở Seukku hay nơi khác rồi dán vào đây. Sticker chỉ lưu trong kho cá nhân trên máy này — app không chứa sẵn kho của họ. Bấm sticker trong kho để áp lên ảnh.</p>
+  ${STK.length?`<div class="stkgrid">${STK.map(s2=>`<div class="stkitem"><button class="stkuse" data-wmbtn="use:${s2.id}" title="Áp sticker lên ảnh"><img class="stkth" src="${s2.url}" alt=""></button><button class="stkdel" data-wmbtn="delstk:${s2.id}" title="Xoá khỏi kho">✕</button></div>`).join('')}</div>`
+              :'<p class="hint">Kho đang trống — nhập sticker đầu tiên nha.</p>'}
+  </div></details>`}
+
 function wmPanel(){
- if(!WM.img)return `<details class="acc" open><summary>Nhãn của bạn</summary><div class="in">
+ if(!WM.img)return stkFreePanel()+stkPanel()+`<details class="acc"><summary>Nhãn của bạn</summary><div class="in">
   <button class="bigbtn" data-wmbtn="up">⬆ Tải nhãn / logo lên</button>
   <p class="hint">Dùng ảnh PNG nền trong suốt là đẹp nhất. Nhãn được nhớ trên máy này, lần sau mở lên là có sẵn, không phải tải lại.</p></div></details>`;
  const single=WM.mode=='single';
- return `<details class="acc" open><summary>Nhãn của bạn</summary><div class="in">
+ return stkFreePanel()+stkPanel()+`<details class="acc"><summary>Nhãn của bạn</summary><div class="in">
   <img class="wmthumb" src="${WM.url}" alt="">
   <div class="rowbtns"><button data-wmbtn="edit">✂ Chỉnh nhãn</button><button data-wmbtn="up">Đổi nhãn</button><button data-wmbtn="del">Xoá nhãn</button></div>
   ${WM.origUrl&&WM.origUrl!=WM.url?'<div class="rowbtns"><button data-wmbtn="reset">⟲ Đặt lại nhãn gốc</button></div>':''}
@@ -4046,19 +4217,16 @@ function wmPanel(){
           +'<p class="hint">Nhãn lặp đều khắp ảnh, mờ vừa phải là chống lấy trộm ảnh tốt nhất. Kéo trên ảnh để xê dịch cả lưới.</p>'}
   </div></details>`}
 function wmAction(a){
- if(a=='up'){$('#wmf').click();return}
+ if(a=='up'||a=='import'){$('#wmf').click();return}
+ if(a=='paste'){stkPasteClipboard();return}
+ if(a.indexOf('use:')===0){stkUse(a.slice(4));return}
+ if(a.indexOf('delstk:')===0){stkDel(a.slice(7));return}
  if(a=='edit'){wmEditOpen();return}
  if(a=='reset'){if(!WM.origUrl)return;WM.url=WM.origUrl;const im=new Image();
   im.onload=()=>{WM.img=im;wmSave();render();drawOv();say('Đã đặt lại nhãn gốc.')};im.src=WM.url;return}
  if(a=='del'){WM.img=null;WM.url='';WM.origUrl='';wmSave();render();drawOv();say('Đã xoá nhãn.');return}
  if(a=='mode-single'||a=='mode-tile'){WM.mode=a.slice(5);wmSave();render();drawOv();return}}
-$('#wmf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const bmp=await createImageBitmap(f),s=Math.min(1,1024/Math.max(bmp.width,bmp.height));
-  const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
-  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-  WM.url=c.toDataURL('image/png');WM.origUrl=WM.url;const im=new Image();
-  im.onload=()=>{WM.img=im;wmSave();render();drawOv();say('Đã tải nhãn — kéo trên ảnh để đặt vị trí.')};im.src=WM.url;
- }catch(err){say('Không đọc được file nhãn này — thử ảnh PNG/JPG khác nha.')}};
+$('#wmf').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)stkAddFiles(fs)};
 
 
 /* ===== Trình chỉnh nhãn: cắt xén + cọ xoá chi tiết thừa ===== */
@@ -4360,7 +4528,7 @@ const mMQ=matchMedia('(max-width:820px)');
 let mDetent='normal',mTools=[],mSelKey={},mToastT=null,mDetailClosed=true;
 document.body.dataset.detent=mDetent;
 const mShort=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>(n||16)?t.slice(0,(n||16)-1)+'…':t};
-function mIcon(l){const m=[[/đầu|tóc|hair/i,'🧑'],[/mắt|eye|pupil|mi|mascara|eyeliner|shadow/i,'👁'],[/mũi|nose/i,'👃'],
+function mIcon(l){const m=[[/sticker|nhập|dán|clipboard/i,'🏷'],[/đầu|tóc|hair/i,'🧑'],[/mắt|eye|pupil|mi|mascara|eyeliner|shadow/i,'👁'],[/mũi|nose/i,'👃'],
  [/môi|lip/i,'👄'],[/mày|brow/i,'〰'],[/má|blush|contour/i,'🌸'],[/mặt|face|thon/i,'☺'],[/eo/i,'⌛'],[/hông/i,'🍑'],
  [/đùi/i,'🦵'],[/chân/i,'🦿'],[/chiều cao/i,'↕'],[/bề ngang/i,'↔'],[/vòng 1|ngực/i,'◉'],[/cọ|brush|quẹt/i,'🖌'],
  [/cường độ|mức/i,'💪'],[/mờ|blur/i,'🌫'],[/màu|filter|lọc|sáng|tương phản|bão hòa|ấm|phơi/i,'🎨'],[/cắt|crop/i,'✂'],
@@ -4372,6 +4540,8 @@ function mGroupLabel(el,fg){
  if(el.dataset&&el.dataset.mlabel)return el.dataset.mlabel;
  if(el.classList.contains('ftabs'))return tab=='rm'?'Chế độ xoá':tab=='blur'?'Chế độ mờ':tab=='mk'?'Chế độ':'Nhóm mặt';
   if(el.classList.contains('blstyles'))return 'Kiểu mờ';
+ if(el.classList.contains('stkfree'))return 'Sticker free';
+ if(el.classList.contains('stkgrid'))return 'Kho sticker';
  if(el.classList.contains('seg'))return tab=='wm'?'Cách đặt nhãn':'Nhóm cọ';
  if(el.classList.contains('szchips'))return 'Cỡ cọ';
  if(el.classList.contains('looks'))return 'Look';
@@ -4398,7 +4568,7 @@ function mScan(){const tools=[];let lastFg='';
     {type:'branch',label:b.textContent.trim(),btn:b,branch:b.dataset.bsub,sec}));
    continue}
   if(ch.classList.contains('bdetail'))continue; /* chi tiết nhánh vẽ trong zone */
-  if(ch.matches('.ftabs,.seg,.chips,.szchips,.looks,.ctss,.sws,.rowbtns,.blstyles')){
+  if(ch.matches('.ftabs,.seg,.chips,.szchips,.looks,.ctss,.sws,.rowbtns,.blstyles,.stkgrid')){
    tools.push({type:'group',label:mGroupLabel(ch,sec||lastFg),el:ch,sec});continue}
   if(ch.tagName=='INPUT'&&ch.type=='range'){const r=ch.previousElementSibling;
    const lab=r&&r.classList.contains('r')&&r.querySelector('span')?r.querySelector('span').textContent:'Thanh trượt';
@@ -4667,7 +4837,7 @@ document.addEventListener('pointercancel',()=>mFloatShow(300),true);
 cv.addEventListener('pointerdown',()=>{if(pmode())mFloatHide();else mFloatShow()});
 cv.addEventListener('pointerup',()=>mFloatShow(700));
 mSync();
-window.BC={WM,AI,drawWM,drawOv,compositePixels,buildInpaintWorkflow,
+window.BC={WM,AI,drawWM,drawOv,stkAddFiles,stkUse,stkDel,stkPasteClipboard,stkList:()=>STK,stkFreeList:()=>window.STK_FREE||[],compositePixels,buildInpaintWorkflow,
  comfyBase,comfyRun,comfyCheck,comfyModels,bakeCanvas,
  BD,F,bodyRecompute,faceRecompute,setPose:p=>{POSE=p;buildKP()},setLM:p=>{LM=p;buildKP()},bodyD:()=>bodyD,faceD:()=>faceD,legD:()=>legD,htD:()=>htD,heightState:()=>({y1:HL.y1,y2:HL.y2,ly1:LL.y1,ly2:LL.y2,legs:BD.legs,legScale:lgScale(),whole:hlWhole,init:HL.init,
  height:BD.height,hist:hlHist.length,redo:hlRedo.length,
