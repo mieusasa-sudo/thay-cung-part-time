@@ -795,21 +795,21 @@ let protDirtyT=0,protRebuildT=0;
 function protScheduleRebuild(){clearTimeout(protRebuildT);
  protRebuildT=setTimeout(()=>{if((protPaint&&down)||Date.now()-protDirtyT<400){
    protScheduleRebuild();return}
-  plateVer=-1;dilVer=-1;manVer=-1;if(has)draw()},450)}
+  plateVer=-1;dilVer=-1;manVer=-1;plateQuality='diffusion';miganDoneSrc=null;if(has)draw()},450)}
 const protStaleOk=()=>protPaint||Date.now()-protDirtyT<450;
 let tab='liq',seg=0,opt=0,zoom=1,redo=[],hist=[],has=false,orig=0,down=false,last=null,cur=null,ck=false,R=[],autoOn=false,autoReady=false,bgUserOff=false,bgWarnT=0,maskQuality='none',plateQuality='diffusion',srcC=null,W=0,H=0,fsub='pre',LM=null,rgPending=false,rmDirty=false,rmPx=null,healSize=8,rmMode='paint',rmSize=10,rmTol=26,faceBusy=false;
 
 /* ===== Prettie Bunnie mở rộng: Nhãn dán + Làm đẹp AI trên máy ===== */
-const WM={img:null,url:'',origUrl:'',mode:'<rect x="3.8" y="6.4" width="16.4" height="11.2" rx="5.6"/><circle cx="8.6" cy="12" r="2.9"/>',x:.5,y:.85,scale:.32,rot:0,op:.85,
+const WM={img:null,url:'',origUrl:'',mode:'single',x:.5,y:.85,scale:.32,rot:0,op:.85,
  tileSize:.26,tileGap:.16,tileRot:-20,tileOp:.35,offX:0,offY:0,apply:true};
 const AI={prompt:'',neg:'blurry, deformed, distorted, low quality, watermark, text',
  denoise:.75,brush:12,erase:false,lock:true,feather:6,maxSide:1280,steps:25,
  addr:'127.0.0.1:8188',model:'',models:[],busy:false,status:'',statusErr:false,
  result:null,showResult:true,conn:''};
-let aiC=null,aiHist=[],aiLast=null,wmDrag=null;
+let aiC=null,aiHist=[],aiLast=null,wmDrag=null,wmSel=false,wmPinch=null,wmAlphaC=null,wmAlphaFor=null;
 const BL={mode:'manual',style:'gauss',level:3,brush:14,erase:false,faceOn:false};
 let blC=null,blHist=[],blLast=null,blBox=null,blFx=null,blSnap=null,blStamp=0,blSnapStamp=-1,blMaskVer=0;
-try{const c=JSON.parse(localStorage.getItem('bc_wm_cfg')||'null');if(c)Object.assign(WM,c,{img:null,url:'',origUrl:''});
+try{const c=JSON.parse(localStorage.getItem('bc_wm_cfg')||'null');if(c)Object.assign(WM,c,{img:null,url:'',origUrl:''});if(WM.mode!='tile')WM.mode='single';
  AI.addr=localStorage.getItem('bc_comfy')||AI.addr;AI.model=localStorage.getItem('bc_model')||'';
  const u=localStorage.getItem('bc_wm_img');WM.origUrl=localStorage.getItem('bc_wm_orig')||u||'';if(u){WM.url=u;const im=new Image();im.onload=()=>{WM.img=im;if(typeof drawOv=='function')drawOv()};im.src=u}}catch(e){}
 function wmSave(){try{const{img,url,origUrl,...cfg}=WM;localStorage.setItem('bc_wm_cfg',JSON.stringify(cfg));
@@ -999,7 +999,7 @@ void main(){vec4 t=texture(D,v);vec2 d=(t.rg-.5)/5.;float m=t.b;
  /* Kiến trúc lớp (BG Bảo vệ): warp CHỈ lớp người (uvP), alpha người lấy
     từ mask tại nguồn, ghép lên plate nền đóng băng ở cuối. Nền ngoài
     người không bao giờ bị warp chạm tới. */
- vec2 uvP=uvFull;float alphaP=mix(smoothstep(.50,.42,m),smoothstep(.48,.40,mSrc),clamp(length(d)*90.,0.,1.));
+ vec2 uvP=uvFull;float alphaP=smoothstep(.52,.44,mSrc);
  vec2 uv=orig>.5?v:(layer>.5?uvFull:mix(uvFull,v,bgLockW));
  vec3 c;
  if(orig<.5&&(hlS!=1.||lgS!=1.)){
@@ -1121,7 +1121,7 @@ if(plateBuilt&&plateSrc==srcC&&protStaleOk()){protScheduleRebuild();return true}
   const known=new Uint8Array(pw*ph);
   for(let y=0;y<ph;y++){const gy=Math.min(G-1,Math.round((1-(y+.5)/ph)*G));
    for(let x=0;x<pw;x++){const gx=Math.min(G-1,Math.round((x+.5)/pw*G));
-    known[y*pw+x]=auto[gy*G+gx]>.55?1:0}}
+    known[y*pw+x]=auto[gy*G+gx]>.65?1:0}}
   /* Pyramid: thu nhỏ dần, ô nào có pixel nền đã biết thì lấy trung bình,
      rồi phóng ngược lên lấp vùng người, cuối diffusion mượt mép. */
   const levels=[{w:pw,h:ph,d:Float32Array.from(dd),k:known}];
@@ -1154,10 +1154,10 @@ if(plateBuilt&&plateSrc==srcC&&protStaleOk()){protScheduleRebuild();return true}
   const mc=document.createElement('canvas');mc.width=G;mc.height=G;
   const mx=mc.getContext('2d'),mid=mx.createImageData(G,G);
   for(let gy=0;gy<G;gy++){const row=G-1-gy;
-   for(let gx=0;gx<G;gx++){const a=Math.max(0,Math.min(1,(0.42-auto[gy*G+gx])/0.12));
+   for(let gx=0;gx<G;gx++){const a=Math.max(0,Math.min(1,(0.65-auto[gy*G+gx])/0.20));
     const j=(row*G+gx)*4;mid.data[j]=mid.data[j+1]=mid.data[j+2]=255;mid.data[j+3]=a*255}}
   mx.putImageData(mid,0,0);
-  const psc=Math.min(1,(IS_MOB?1280:2048)/Math.max(W,H));
+  const psc=Math.min(1,2048/Math.max(W,H)); /* plate dung do phan giai anh: thu nho la nen xa mo di */
   const pW=Math.max(8,Math.round(W*psc)),pH=Math.max(8,Math.round(H*psc));
   const tmp=document.createElement('canvas');tmp.width=pW;tmp.height=pH;
   const tx=tmp.getContext('2d');tx.imageSmoothingEnabled=true;tx.imageSmoothingQuality='high';
@@ -1235,8 +1235,8 @@ function draw(){if(!has)return;const _dt0=performance.now();if(rmDirty){const px
  gl.uniform1f(U('hlWhole'),hlWhole?1:0);
  /* Gian ca mang (hlWhole): khong ghep plate, ke ca legD co truong,
     tranh bong dang cu/inpaint lo ra khi thu ngan chan. */
- const layerOn=autoOn&&autoReady&&!orig&&plateOk&&
-  ((BD.height||BD.legs)?(!hlWhole||maxDispOther>0.0006):maxDisp>0.0006);
+ const layerOn=autoOn&&autoReady&&!orig&&plateOk&&maxDisp>0.0006&&
+  !(hlWhole&&(BD.height||BD.legs));
  gl.uniform1f(U('layer'),layerOn?1:0);for(const k in P)gl.uniform1f(U(k),P[k]);gl.uniform1f(U('orig'),orig);for(const [k,u] of[['mkB','mkBC'],['mkL','mkLC'],['mkS','mkSC'],['mkEy','mkEC'],['mkBr','mkBrC'],['mkC','mkCC'],['mkMs','mkMsC']]){const n=parseInt(MKC[k].slice(1),16);gl.uniform3f(U(u),(n>>16&255)/255,(n>>8&255)/255,(n&255)/255)}gl.uniform1f(U('msM'),MSSTYLES[msStyle][1]);gl.uniform1f(U('rmv'),tab=='rm'?1:0);{const s=CTS[ctStyle];gl.uniform1f(U('ctLo'),s[1]);gl.uniform1f(U('ctHi'),s[2]);gl.uniform1f(U('ctE'),s[3]);gl.uniform1f(U('ctM'),s[4])}gl.uniform1f(U('ov'),(tab=='liq'&&kinds())?1:0);gl.drawArrays(gl.TRIANGLES,0,3);blStamp++;
  if(layerOn&&typeof scheduleMigan=='function')scheduleMigan();
  const _dms=performance.now()-_dt0;PERF.drawMs=PERF.drawN?PERF.drawMs*.85+_dms*.15:_dms;
@@ -1552,6 +1552,18 @@ function pmode(){return protPaint?'prot':tab=='rm'?'rm':tab=='face'&&fsub=='acne
 cv.onpointerdown=e=>{if(!has||e.button===2||e.button===1)return;const p=pos(e);
  if(e.isPrimary===false){down=false;protLast=null;protCursor=null;return}
  if(protPaint){try{cv.setPointerCapture(e.pointerId)}catch(err){}protHist.push(auto.slice());if(protHist.length>16)protHist.shift();down=true;protLast=p;protCursor=p;protPaintSeg(p,p);return}
+ if(WM.img&&WM.mode=='single'&&(tab=='wm'||WM.apply)){
+  const hk=wmHit(p);
+  if(hk=='del'){WM.img=null;WM.url='';WM.origUrl='';wmSel=false;wmSave();render();drawOv();say('Đã xoá sticker.');return}
+  if(hk){try{cv.setPointerCapture(e.pointerId)}catch(err){}
+   wmSel=true;down=true;
+   const{g}=wmLocal(p);
+   wmDrag={kind:hk,dx:p.x-WM.x,dy:(1-p.y)-WM.y,
+    d0:Math.max(10,Math.hypot(p.x*g.r.width-g.cx,(1-p.y)*g.r.height-g.cy)),
+    a0:Math.atan2((1-p.y)*g.r.height-g.cy,p.x*g.r.width-g.cx),
+    scale0:WM.scale,rot0:WM.rot};
+   drawOv();return}
+  if(wmSel){wmSel=false;drawOv()}}
  if(showLM&&KP&&['face','liq'].includes(tab)&&!(tab=='face'&&fsub=='acne')){
   const asp=aspWH();let best=null,bd=1e9;
   for(const key in KP){if(key[0]=='_')continue;const q=KP[key];if(!q.label||q.hidden)continue;
@@ -1580,6 +1592,17 @@ cv.onpointerdown=e=>{if(!has||e.button===2||e.button===1)return;const p=pos(e);
  if(brushBlocked(p))return;
  hist.push(data.slice());hk.push('d');if(hist.length>30){hist.shift();hk.shift()}redo=[];down=true;cur=p;last={...p};loop()};
 cv.onpointermove=e=>{if(!down)return;cur=pos(e);const m=pmode();
+ if(wmDrag&&WM.img){const g=wmGeomPx();
+  const X=cur.x*g.r.width,Y=(1-cur.y)*g.r.height;
+  if(wmDrag.kind=='move'){
+   WM.x=Math.max(-.2,Math.min(1.2,cur.x-wmDrag.dx));
+   WM.y=Math.max(-.2,Math.min(1.2,(1-cur.y)-wmDrag.dy))}
+  else if(wmDrag.kind=='scale'){
+   const d=Math.max(10,Math.hypot(X-g.cx,Y-g.cy));
+   WM.scale=Math.max(.03,Math.min(1.5,wmDrag.scale0*d/wmDrag.d0))}
+  else if(wmDrag.kind=='rot'){
+   WM.rot=wmDrag.rot0+(Math.atan2(Y-g.cy,X-g.cx)-wmDrag.a0)*180/Math.PI}
+  drawOv();return}
  if(hlDrag){const top=Math.max(.01,Math.min(.99,1-cur.y)),L=lineState();
   if(hlDrag=='y1')L.y1=Math.min(top,L.y2-.08);else L.y2=Math.max(top,L.y1+.08);
   bodyRecompute();drawOv();return}
@@ -1599,7 +1622,7 @@ cv.onpointermove=e=>{if(!down)return;cur=pos(e);const m=pmode();
 cv.onpointerup=cv.onpointercancel=()=>{if(kpDrag){say('Đã chỉnh điểm '+KP[kpDrag].label+'.');kpDrag=null;down=false;return}
  if(down&&pmode()=='heal'){healApply();down=false;healLast=null;return}
  if(down&&pmode()=='brush')say('Đã áp dụng chỉnh sửa.');
- if(down&&pmode()=='wm')wmSave();
+ if(down&&(pmode()=='wm'||wmDrag))wmSave();
  if(hlDrag){hlDrag=null;down=false;render();say('Line trên '+Math.round(HL.y1*100)+'% · line dưới '+Math.round(HL.y2*100)+'% — kéo thanh Kéo cao ↔ Thu ngắn.');return}
  down=false;bustDrag=false;aiLast=null;wmDrag=null;blLast=null;mkLast=null;protLast=null;if(protCursor){protCursor=null;drawOv()}};
 function segment(){const c=document.createElement('canvas');c.width=c.height=G;const x=c.getContext('2d');x.drawImage(srcC,0,0,G,G);const px=x.getImageData(0,0,G,G).data,N=G*G,seeds=[];
@@ -1922,14 +1945,14 @@ function maskStats(){let person=0,core=0,bg=0;
  for(let i=0;i<G*G;i++){const a=auto[i];if(a<.5)person++;if(a<.35)core++;if(a>.65)bg++}
  const n=G*G;return{person:person/n,core:core/n,bg:bg/n}}
 function maskPlausible(ms){return ms.person>.005&&ms.person<.995&&ms.core>.0015&&ms.bg>.001}
-let maskPadCells=0;
+let maskPadCells=0,maskPadDist=null;
 function padMask5cm(){
  let minY=G,maxY=-1;
  for(let gy=0;gy<G;gy++)for(let gx=0;gx<G;gx++)
   if(auto[gy*G+gx]<.5){if(gy<minY)minY=gy;if(gy>maxY)maxY=gy}
  if(maxY<0){maskPadCells=0;return}
  const r=Math.max(6,Math.min(24,Math.round((maxY-minY+1)*.03)));
- maskPadCells=r;
+ maskPadCells=r;maskPadDist=null;
  const dist=new Int16Array(G*G).fill(999),q=[];
  for(let i=0;i<G*G;i++)if(auto[i]<.5){dist[i]=0;q.push(i)}
  for(let h=0;h<q.length;h++){const i=q[h];if(dist[i]>=r+4)continue;
@@ -1938,9 +1961,9 @@ function padMask5cm(){
   if(x<G-1&&dist[i+1]>dist[i]+1){dist[i+1]=dist[i]+1;q.push(i+1)}
   if(y>0&&dist[i-G]>dist[i]+1){dist[i-G]=dist[i]+1;q.push(i-G)}
   if(y<G-1&&dist[i+G]>dist[i]+1){dist[i+G]=dist[i]+1;q.push(i+G)}}
- for(let i=0;i<G*G;i++){const d=dist[i];if(!d||d>r+4)continue;
-  if(d<=r)auto[i]=Math.min(auto[i],.05);
-  else{const t=(d-r)/4;auto[i]=Math.min(auto[i],.05+.9*t*t*(3-2*t))}}}
+ /* Dem chi de hien thi vung tim nhat quanh nguoi, KHONG sua auto[]:
+    sua auto la lop nguoi an ca nen sat mep -> cat lop gia. */
+ maskPadDist=dist}
 /* MODNet (Apache-2.0, fp16 ~13MB, matte 512) refine mask MediaPipe 256:
    chạy free trong trình duyệt qua onnxruntime-web WASM 1 thread, tải 1 lần
    rồi cache HTTP. Chỉ thay mask khi độ phủ hợp lý + đồng thuận IoU với mask
@@ -2085,10 +2108,10 @@ async function miganPlate(seq,src){
   const mc=document.createElement('canvas');mc.width=G;mc.height=G;
   const mx=mc.getContext('2d'),mid=mx.createImageData(G,G);
   for(let gy=0;gy<G;gy++){const row=G-1-gy;
-   for(let gx=0;gx<G;gx++){const a=Math.max(0,Math.min(1,(0.42-auto[gy*G+gx])/0.12));
+   for(let gx=0;gx<G;gx++){const a=Math.max(0,Math.min(1,(0.65-auto[gy*G+gx])/0.20));
     const j=(row*G+gx)*4;mid.data[j]=mid.data[j+1]=mid.data[j+2]=255;mid.data[j+3]=a*255}}
   mx.putImageData(mid,0,0);
-  const psc=Math.min(1,(IS_MOB?1280:2048)/Math.max(W,H));
+  const psc=Math.min(1,2048/Math.max(W,H)); /* plate dung do phan giai anh: thu nho la nen xa mo di */
    const pW=Math.max(8,Math.round(W*psc)),pH=Math.max(8,Math.round(H*psc));
    const tmp=document.createElement('canvas');tmp.width=pW;tmp.height=pH;
    const tx=tmp.getContext('2d');tx.imageSmoothingEnabled=true;tx.imageSmoothingQuality='high';
@@ -2148,6 +2171,9 @@ async function modnetRefine(seq,src){
    if(a)person++;if(a&&b)inter++;if(a||b)uni++}
   const cov=person/(G*G),iou=uni?inter/uni:0;
   if(cov<.005||cov>.995||(oldOk&&iou<.4)){acceptMaskFallback(seq,src);return}
+  /* Dang warp tren mask cu ma thay mask moi la dang nhay/thieu mang:
+     giu mask dang dung, Tach lai moi lay mask moi. */
+  if(oldOk&&typeof warpActive=='function'&&warpActive())return;
   for(let i=0;i<G*G;i++)auto[i]=oldOk?nm[i]*.8+old[i]*.2:nm[i];
   guidedAlpha();padMask5cm();
    autoReady=true;autoOn=!bgUserOff;maskQuality='modnet';DET.seg='modnet';protVer++;
@@ -2918,7 +2944,9 @@ function protTintCanvas(){
  const x=c.getContext('2d'),id=x.createImageData(G,G);
  for(let gy=0;gy<G;gy++){const row=(G-1-gy)*G; // lật hàng: auto hàng 0 = đáy
   for(let gx=0;gx<G;gx++){const a=auto[gy*G+gx],j=(row+gx)*4;
-   id.data[j]=128;id.data[j+1]=77;id.data[j+2]=242;id.data[j+3]=Math.round(a*140)}}
+   const pd=maskPadDist?maskPadDist[gy*G+gx]:999;
+   id.data[j]=128;id.data[j+1]=77;id.data[j+2]=242;
+   id.data[j+3]=Math.round(a*140*(pd<=maskPadCells?.22:1))}}
  x.putImageData(id,0,0);protTintC=c;protTintId=id;protTintBox=null;protTintVer=protVer;return c}
 function protDrawTint(x,w,h){
  if(!has||!autoReady||!autoOn||!(ck||protPaint))return;
@@ -2980,6 +3008,8 @@ function bakeWarpForRedo(){
  nc.getContext('2d').drawImage(cv,0,0);
  Object.assign(P,saveP);tab=saveTab;orig=saveOrig;ck=saveCk;
  srcC=nc;texI(nc);
+ plateBuilt=false;plateVer=-1;plateSrc=null;dilIdx=null;manIdx=null;
+ protTintC=null;protTintId=null;protTintVer=-1;maskPadDist=null;
  data.fill(0);faceD.fill(0);bodyD.fill(0);legD.fill(0);htD.fill(0);
  for(const k in BD)BD[k]=0;for(const k in F)F[k]=0;
  HL={y1:.55,y2:.90,init:false,touched:false};
@@ -3040,7 +3070,8 @@ function protStamp(p,r){
    auto[i]=protErase?Math.min(auto[i],1-w):Math.max(auto[i],w);
    if(protTintId){const row=G-1-gy,j=(row*G+gx)*4;
     protTintId.data[j]=128;protTintId.data[j+1]=77;protTintId.data[j+2]=242;
-    protTintId.data[j+3]=Math.round(auto[i]*140);
+    protTintId.data[j+3]=Math.round(auto[i]*140*
+     ((maskPadDist&&maskPadDist[i]<=maskPadCells)?.22:1));
     if(!protTintBox)protTintBox={x0:gx,y0:row,x1:gx,y1:row};
     else{protTintBox.x0=Math.min(protTintBox.x0,gx);protTintBox.x1=Math.max(protTintBox.x1,gx);
      protTintBox.y0=Math.min(protTintBox.y0,row);protTintBox.y1=Math.max(protTintBox.y1,row)}}}}
@@ -3064,7 +3095,9 @@ function drawOv(){const ov=document.getElementById('ov');if(!ov)return;const x=o
  x.clearRect(0,0,ov.width,ov.height);if(!has)return;
  protDrawTint(x,ov.width,ov.height);
  if(!orig){if(GR.on||BT.frame>0||BT.filterAmt>0){const comp=btMk(ov.width,ov.height),cx2=comp.getContext('2d');cx2.drawImage(cv,0,0,ov.width,ov.height);btDrawPreview(cx2,ov.width,ov.height);blDrawPreview(cx2,ov.width,ov.height);mkAutoDraw(cx2,ov.width,ov.height);mkDrawManual(cx2,ov.width,ov.height);let fin=comp,fx=0,fy=0,fw=ov.width,fh=ov.height;if(GR.on){fin=grComposeFit(comp,ov.width,ov.height);const sc=Math.min(ov.width/fin.width,ov.height/fin.height);fw=fin.width*sc;fh=fin.height*sc;fx=(ov.width-fw)/2;fy=(ov.height-fh)/2;x.fillStyle=GR.bg;x.fillRect(0,0,ov.width,ov.height)}edApply(fin.getContext('2d'),fin.width,fin.height);x.drawImage(fin,fx,fy,fw,fh)}else{btDrawPreview(x,ov.width,ov.height);blDrawPreview(x,ov.width,ov.height);mkAutoDraw(x,ov.width,ov.height);mkDrawManual(x,ov.width,ov.height)}}
- if(tab=='wm'&&WM.img){drawWM(x,ov.width,ov.height);return}
+ if(WM.img&&(tab=='wm'||WM.apply)){drawWM(x,ov.width,ov.height);
+  if(wmSel&&WM.mode=='single')drawWmSel(x,ov.width,ov.height);
+  if(tab=='wm')return}
  if(tab=='face'&&fsub=='acne'&&healC){const t=document.createElement('canvas');t.width=healC.width;t.height=healC.height;
   const tx=t.getContext('2d');tx.fillStyle='#f06ba8';tx.fillRect(0,0,t.width,t.height);
   tx.globalCompositeOperation='destination-in';tx.drawImage(healC,0,0);
@@ -3132,6 +3165,61 @@ function drawWM(x,w,h){if(!WM.img)return;const asp=WM.img.naturalHeight/Math.max
   x.translate(WM.x*w,WM.y*h);x.rotate(WM.rot*Math.PI/180);x.globalAlpha=WM.op;
   x.drawImage(WM.img,-ww/2,-hh/2,ww,hh)}
  x.restore();x.globalAlpha=1}
+/* Sticker don: hinh hoc theo pixel canvas hien thi. p tu pos(): x 0..1
+   trai->phai, y 0..1 duoi->tren. Tam WM.x/WM.y theo tren->duoi. */
+function wmGeomPx(){
+ const r=cv.getBoundingClientRect(),asp=WM.img.naturalHeight/Math.max(1,WM.img.naturalWidth);
+ const ww=Math.max(8,WM.scale*r.width);
+ return{r,cx:WM.x*r.width,cy:WM.y*r.height,ww,hh:ww*asp,rot:WM.rot*Math.PI/180}}
+function wmLocal(p){
+ const g=wmGeomPx(),X=p.x*g.r.width,Y=(1-p.y)*g.r.height;
+ const dx=X-g.cx,dy=Y-g.cy,c=Math.cos(-g.rot),sn=Math.sin(-g.rot);
+ return{g,lx:dx*c-dy*sn,ly:dx*sn+dy*c,X,Y}}
+function wmAlphaAt(u,v){
+ if(!WM.img)return 255;
+ if(wmAlphaFor!==WM.img){wmAlphaFor=WM.img;wmAlphaC=null;
+  try{const s=Math.min(1,256/Math.max(WM.img.naturalWidth,WM.img.naturalHeight));
+   const c=document.createElement('canvas');
+   c.width=Math.max(1,Math.round(WM.img.naturalWidth*s));
+   c.height=Math.max(1,Math.round(WM.img.naturalHeight*s));
+   const x=c.getContext('2d');x.drawImage(WM.img,0,0,c.width,c.height);
+   wmAlphaC={w:c.width,h:c.height,d:x.getImageData(0,0,c.width,c.height).data}}catch(e){}}
+ if(!wmAlphaC)return 255;
+ const ix=Math.max(0,Math.min(wmAlphaC.w-1,Math.floor(u*wmAlphaC.w)));
+ const iy=Math.max(0,Math.min(wmAlphaC.h-1,Math.floor(v*wmAlphaC.h)));
+ return wmAlphaC.d[(iy*wmAlphaC.w+ix)*4+3]}
+function wmHandles(){
+ const g=wmGeomPx(),hw=g.ww/2,hh=g.hh/2;
+ return[{k:'del',lx:hw+20,ly:-hh-20},{k:'rot',lx:0,ly:-hh-30},
+  {k:'scale',lx:-hw,ly:-hh},{k:'scale',lx:hw,ly:-hh},
+  {k:'scale',lx:-hw,ly:hh},{k:'scale',lx:hw,ly:hh}]}
+function wmHit(p){
+ if(!WM.img||WM.mode!='single')return null;
+ const{g,lx,ly}=wmLocal(p);
+ if(wmSel)for(const h of wmHandles())
+  if(Math.hypot(lx-h.lx,ly-h.ly)<=22)return h.k;
+ const tol=14;
+ if(Math.abs(lx)>g.ww/2+tol||Math.abs(ly)>g.hh/2+tol)return null;
+ const u=lx/g.ww+.5,v=ly/g.hh+.5;
+ if(u>=0&&u<=1&&v>=0&&v<=1&&wmAlphaAt(u,v)<=12)return null;
+ return 'move'}
+function drawWmSel(x,w,h){
+ const asp=WM.img.naturalHeight/Math.max(1,WM.img.naturalWidth);
+ const ww=Math.max(8,WM.scale*w),hh=ww*asp,hw=ww/2,hh2=hh/2;
+ const sc=w/Math.max(1,cv.getBoundingClientRect().width);
+ x.save();x.translate(WM.x*w,WM.y*h);x.rotate(WM.rot*Math.PI/180);
+ x.strokeStyle='#ff2e7e';x.lineWidth=Math.max(2,2*sc);x.setLineDash([7*sc,5*sc]);
+ x.strokeRect(-hw,-hh2,ww,hh);x.setLineDash([]);
+ x.beginPath();x.moveTo(0,-hh2);x.lineTo(0,-hh2-30*sc);x.stroke();
+ const dot=(lx,ly,fill)=>{x.beginPath();x.arc(lx,ly,11*sc,0,7);
+  x.fillStyle=fill;x.fill();x.strokeStyle='#fff';x.lineWidth=2*sc;x.stroke()};
+ for(const[lx,ly]of[[-hw,-hh2],[hw,-hh2],[-hw,hh2],[hw,hh2]])dot(lx,ly,'#ff2e7e');
+ dot(0,-hh2-30*sc,'#fff');
+ x.fillStyle='#ff2e7e';x.font='700 '+Math.round(15*sc)+'px system-ui,sans-serif';
+ x.textAlign='center';x.textBaseline='middle';x.fillText('↻',0,-hh2-30*sc+1);
+ dot(hw+20*sc,-hh2-20*sc,'#ff2e7e');
+ x.fillStyle='#fff';x.fillText('✕',hw+20*sc,-hh2-20*sc+1);
+ x.restore()}
 
 
 /* ===== Làm mờ: Mặt mờ tự động + cọ thủ công (nhòe hình xăm…) =====
@@ -4314,7 +4402,7 @@ async function stkFileToUrl(f){
    return n.toDataURL('image/png')}}catch(e){}
  return c.toDataURL('image/png')}
 function stkApply(it){WM.url=it.url;WM.origUrl=it.url;WM.mode='single';WM.apply=true;
- const im=new Image();im.onload=()=>{WM.img=im;wmSave();render();drawOv()};im.src=it.url}
+ const im=new Image();im.onload=()=>{WM.img=im;wmSel=true;wmAlphaFor=null;wmSave();render();drawOv()};im.src=it.url}
 async function stkAddFiles(files){
  const imgs=[...files].filter(f=>f&&(f.type||'').indexOf('image/')===0);
  if(!imgs.length){say('Không thấy ảnh sticker — sao chép sticker rồi dán lại, hoặc chọn file PNG trong suốt.');return 0}
@@ -4411,8 +4499,8 @@ function wmAction(a){
  if(a=='edit'){wmEditOpen();return}
  if(a=='reset'){if(!WM.origUrl)return;WM.url=WM.origUrl;const im=new Image();
   im.onload=()=>{WM.img=im;wmSave();render();drawOv();say('Đã đặt lại nhãn gốc.')};im.src=WM.url;return}
- if(a=='del'){WM.img=null;WM.url='';WM.origUrl='';wmSave();render();drawOv();say('Đã xoá nhãn.');return}
- if(a=='mode-single'||a=='mode-tile'){WM.mode=a.slice(5);wmSave();render();drawOv();return}}
+ if(a=='del'){WM.img=null;WM.url='';WM.origUrl='';wmSel=false;wmSave();render();drawOv();say('Đã xoá nhãn.');return}
+ if(a=='mode-single'||a=='mode-tile'){WM.mode=a.slice(5);wmSel=WM.mode=='single';wmSave();render();drawOv();return}}
 $('#wmf').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)stkAddFiles(fs)};
 
 
@@ -4688,21 +4776,40 @@ async function comfyRun(base,o,onStatus,shouldCancel){
 const ptrs=new Map();let pinch=null,panTouch=null;
 vw.addEventListener('pointerdown',e=>{if(e.button===2||e.button===1)return;
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(ptrs.size==2){down=false;aiLast=null;wmDrag=null;const p=[...ptrs.values()];
+ if(ptrs.size==2){down=false;aiLast=null;const p=[...ptrs.values()];
+  if(wmSel&&WM.img&&WM.mode=='single'){
+   const r=cv.getBoundingClientRect();
+   const q=p.map(v=>({x:(v.x-r.left)/r.width,y:1-(v.y-r.top)/r.height}));
+   if(wmDrag||wmHit(q[0])||wmHit(q[1])){
+    wmPinch={d:Math.max(10,Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)),
+     a:Math.atan2(p[1].y-p[0].y,p[1].x-p[0].x),scale:WM.scale,rot:WM.rot,
+     mx:(p[0].x+p[1].x)/2,my:(p[0].y+p[1].y)/2,x:WM.x,y:WM.y};
+    wmDrag=null;pinch=null;panTouch=null;return}}
+  wmDrag=null;
   pinch={d:Math.max(10,Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)),z:zoom,
    mx:(p[0].x+p[1].x)/2,my:(p[0].y+p[1].y)/2,l:vw.scrollLeft,t:vw.scrollTop};panTouch=null}
  else if(ptrs.size==1&&has&&!pmode()&&!(e.target&&e.target.id=='cropbox'))
   panTouch={x:e.clientX,y:e.clientY,l:vw.scrollLeft,t:vw.scrollTop}});
 vw.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pinch&&ptrs.size>=2){const p=[...ptrs.values()];
+ if(wmPinch&&ptrs.size>=2){const p=[...ptrs.values()];
+  const d=Math.max(10,Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y));
+  const r=cv.getBoundingClientRect();
+  WM.scale=Math.max(.03,Math.min(1.5,wmPinch.scale*d/wmPinch.d));
+  WM.rot=wmPinch.rot+(Math.atan2(p[1].y-p[0].y,p[1].x-p[0].x)-wmPinch.a)*180/Math.PI;
+  WM.x=wmPinch.x+(((p[0].x+p[1].x)/2)-wmPinch.mx)/Math.max(1,r.width);
+  WM.y=wmPinch.y+(((p[0].y+p[1].y)/2)-wmPinch.my)/Math.max(1,r.height);
+  drawOv();e.preventDefault()}
+ else if(pinch&&ptrs.size>=2){const p=[...ptrs.values()];
   const d=Math.max(10,Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y));
   zoom=Math.max(.3,Math.min(6,pinch.z*d/pinch.d));fit(1);
    vw.scrollLeft=pinch.l-((p[0].x+p[1].x)/2-pinch.mx);
    vw.scrollTop=pinch.t-((p[0].y+p[1].y)/2-pinch.my);e.preventDefault()}
  else if(panTouch&&ptrs.size==1){vw.scrollLeft=panTouch.l-(e.clientX-panTouch.x);
   vw.scrollTop=panTouch.t-(e.clientY-panTouch.y)}});
-const ptrEnd=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2&&pinch){pinch=null;drawOv()}if(ptrs.size==0)panTouch=null};
+const ptrEnd=e=>{ptrs.delete(e.pointerId);
+ if(ptrs.size<2&&wmPinch){wmPinch=null;wmSave();drawOv()}
+ if(ptrs.size<2&&pinch){pinch=null;drawOv()}if(ptrs.size==0)panTouch=null};
 vw.addEventListener('pointerup',ptrEnd);vw.addEventListener('pointercancel',ptrEnd);
 
 /* PWA: cài ra màn hình chính */
@@ -5038,7 +5145,7 @@ document.addEventListener('pointercancel',()=>mFloatShow(300),true);
 cv.addEventListener('pointerdown',()=>{if(pmode())mFloatHide();else mFloatShow()});
 cv.addEventListener('pointerup',()=>mFloatShow(700));
 mSync();
-window.BC={WM,AI,drawWM,drawOv,stkAddFiles,stkUse,stkDel,stkPasteClipboard,stkList:()=>STK,stkFreeList:()=>window.STK_FREE||[],compositePixels,buildInpaintWorkflow,
+window.BC={WM,AI,drawWM,drawOv,wmHit,wmState:()=>({sel:wmSel,mode:WM.mode,x:WM.x,y:WM.y,scale:WM.scale,rot:WM.rot,has:!!WM.img}),stkAddFiles,stkUse,stkDel,stkPasteClipboard,stkList:()=>STK,stkFreeList:()=>window.STK_FREE||[],compositePixels,buildInpaintWorkflow,
  comfyBase,comfyRun,comfyCheck,comfyModels,bakeCanvas,
  BD,F,bodyRecompute,faceRecompute,setPose:p=>{POSE=p;buildKP()},setLM:p=>{LM=p;buildKP()},bodyD:()=>bodyD,faceD:()=>faceD,legD:()=>legD,htD:()=>htD,heightState:()=>({y1:HL.y1,y2:HL.y2,ly1:LL.y1,ly2:LL.y2,legs:BD.legs,legScale:lgScale(),whole:hlWhole,init:HL.init,
  height:BD.height,hist:hlHist.length,redo:hlRedo.length,
