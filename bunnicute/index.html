@@ -366,9 +366,6 @@ header .tabs,header .web{display:none}
 }
 
 /* ===== Xem/Tô vùng bảo vệ ===== */
-.protrow{display:flex;gap:8px;margin:-6px 0 16px}
-.protrow button{flex:1;padding:10px 6px;border-radius:12px;border:1.5px solid var(--bd);color:var(--mut);font-weight:700;background:var(--pn)}
-.protrow button.on{border-color:var(--ac);color:var(--ac);background:var(--soft)}
 #protBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:65;display:flex;align-items:center;gap:6px;width:min(430px,94vw);background:var(--pn);border:1px solid var(--bd);border-radius:999px;padding:6px 8px;box-shadow:0 12px 40px #000a;color:var(--fg)}
 #pbGrip{cursor:grab;touch-action:none;color:var(--mut);padding:6px 2px;font-size:16px;line-height:1;flex:none}
 #protBar button{flex:none;padding:8px 12px;border-radius:999px;border:1.5px solid var(--bd);font-weight:700;font-size:13.5px;white-space:nowrap;color:var(--mut);background:var(--bg);min-height:40px}
@@ -761,7 +758,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  #topActions button:active{background:#241e2c}
  #topBack{display:none!important}
  body.pb-main #topCancel{display:none!important}
- body.pb-sub #mX{display:none!important}body.pb-sub #topUndo,body.pb-sub #topRedo{display:flex!important;min-width:36px}body.pb-sub #view,body.pb-sub #st{background:#000!important}body.pb-sub[data-tab=rm] #mSheet,body.pb-sub[data-tab=skin] #mSheet,body.pb-sub[data-tab=flash] #mSheet{display:none!important}body.pb-sub[data-tab=rm] #panel,body.pb-sub[data-tab=skin] #panel,body.pb-sub[data-tab=flash] #panel{display:block!important;order:2;flex:none;max-height:42dvh;overflow-y:auto;background:#121016;color:#f5eef3;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}body.pb-sub[data-tab=rm] #panel>h2,body.pb-sub[data-tab=rm] #panel>.sub,body.pb-sub[data-tab=skin] #panel>h2,body.pb-sub[data-tab=skin] #panel>.sub,body.pb-sub[data-tab=skin] #panel>.prot,body.pb-sub[data-tab=skin] #panel>.protrow,body.pb-sub[data-tab=flash] #panel>h2,body.pb-sub[data-tab=flash] #panel>.sub{display:none!important}body.pb-sub #panel .rmtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}body.pb-sub #panel .rmtop span{font-weight:800}body.pb-sub #panel .rmtop button{background:#241a26;color:#fff;border:0;border-radius:12px;padding:9px 14px;font-weight:700}body.pb-sub #panel .rmbar{display:flex;align-items:center;gap:10px;margin:6px 0}body.pb-sub #panel .rmbar .rmgo{flex:1}body.pb-sub #panel .foundrow{display:flex;gap:10px;overflow-x:auto;padding:8px 2px;scrollbar-width:none}body.pb-sub #panel .foundcard{flex:0 0 74px;background:#1d1620;color:#fff;border:2px solid transparent;border-radius:14px;padding:8px 4px;position:relative}body.pb-sub #panel .foundcard.on{border-color:#ff2e4d}body.pb-sub #panel .foundsw{display:block;width:52px;height:52px;border-radius:50%;margin:0 auto 6px}body.pb-sub #panel .flashrow{display:flex;gap:10px;overflow-x:auto;padding:8px 2px;scrollbar-width:none}body.pb-sub #panel .ftabs{display:flex;background:#241a26;border-radius:14px;padding:4px;gap:4px}body.pb-sub #panel .ftabs button{flex:1;background:transparent;color:#cbb8c9;border:0;border-radius:11px;padding:10px;font-weight:700}body.pb-sub #panel .ftabs button.on{background:#3a2438;color:#fff;box-shadow:inset 0 -3px #ff2e4d}body.pb-sub #panel .rmtop span{white-space:nowrap}body.pb-sub #panel .circrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:6px 0}
+ body.pb-sub #mX{display:none!important}body.pb-sub #topUndo,body.pb-sub #topRedo{display:flex!important;min-width:36px}body.pb-sub #view,body.pb-sub #st{background:#000!important}body.pb-sub[data-tab=rm] #mSheet,body.pb-sub[data-tab=skin] #mSheet,body.pb-sub[data-tab=flash] #mSheet{display:none!important}body.pb-sub[data-tab=rm] #panel,body.pb-sub[data-tab=skin] #panel,body.pb-sub[data-tab=flash] #panel{display:block!important;order:2;flex:none;max-height:42dvh;overflow-y:auto;background:#121016;color:#f5eef3;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}body.pb-sub[data-tab=rm] #panel>h2,body.pb-sub[data-tab=rm] #panel>.sub,body.pb-sub[data-tab=skin] #panel>h2,body.pb-sub[data-tab=skin] #panel>.sub,body.pb-sub[data-tab=flash] #panel>h2,body.pb-sub[data-tab=flash] #panel>.sub{display:none!important}body.pb-sub #panel .rmtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}body.pb-sub #panel .rmtop span{font-weight:800}body.pb-sub #panel .rmtop button{background:#241a26;color:#fff;border:0;border-radius:12px;padding:9px 14px;font-weight:700}body.pb-sub #panel .rmbar{display:flex;align-items:center;gap:10px;margin:6px 0}body.pb-sub #panel .rmbar .rmgo{flex:1}body.pb-sub #panel .foundrow{display:flex;gap:10px;overflow-x:auto;padding:8px 2px;scrollbar-width:none}body.pb-sub #panel .foundcard{flex:0 0 74px;background:#1d1620;color:#fff;border:2px solid transparent;border-radius:14px;padding:8px 4px;position:relative}body.pb-sub #panel .foundcard.on{border-color:#ff2e4d}body.pb-sub #panel .foundsw{display:block;width:52px;height:52px;border-radius:50%;margin:0 auto 6px}body.pb-sub #panel .flashrow{display:flex;gap:10px;overflow-x:auto;padding:8px 2px;scrollbar-width:none}body.pb-sub #panel .ftabs{display:flex;background:#241a26;border-radius:14px;padding:4px;gap:4px}body.pb-sub #panel .ftabs button{flex:1;background:transparent;color:#cbb8c9;border:0;border-radius:11px;padding:10px;font-weight:700}body.pb-sub #panel .ftabs button.on{background:#3a2438;color:#fff;box-shadow:inset 0 -3px #ff2e4d}body.pb-sub #panel .rmtop span{white-space:nowrap}body.pb-sub #panel .circrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:6px 0}
  #topCancel{font-size:15px!important;font-weight:600;min-width:52px!important}
  #topApply{background:#e53935!important;color:#fff;border-radius:999px!important;
   font-weight:800;font-size:15px!important;padding:0 18px!important;height:40px!important;
@@ -1188,6 +1185,25 @@ body.pb-sub #mSheet,body[data-detent="expanded"].pb-sub #panel{border-radius:30p
   background:var(--glass)!important;box-shadow:var(--shadow)}
 }
 </style>
+
+
+<style id="pb-bg-row">
+/* Hàng BG ngoài ảnh là nơi duy nhất của cụm khóa nền (24/12) */
+@media(min-width:821px){
+ body[data-screen="editor"].has-img[data-tab="liq"] #mFloat,
+ body[data-screen="editor"].has-img[data-tab="face"] #mFloat{
+  position:static!important;inset:auto!important;flex:none;display:flex!important;
+  align-items:center;gap:6px;margin:6px 10px;padding:6px 8px;width:auto;max-width:none;
+  background:var(--glass)!important;border:1px solid var(--bd);border-radius:20px;
+  box-shadow:var(--shadow);pointer-events:auto;opacity:1!important;overflow:visible}
+ body[data-screen="editor"] #mFloat #mAdd,body[data-screen="editor"] #mFloat #mUn,
+ body[data-screen="editor"] #mFloat #mRe,body[data-screen="editor"] #mFloat #mRs,
+ body[data-screen="editor"] #mFloat #mCmp{display:none!important}
+ #mBg{flex:1 1 auto;min-width:0}
+ #mFloat .mprot{flex:none}
+ body.prot-paint #mFloat{display:none!important}
+}
+</style>
 </head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pbDiaGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".5" stop-color="#f0abfc"/><stop offset="1" stop-color="#ff2e7e"/></linearGradient></defs></svg>
 
 <div id="home">
@@ -1567,7 +1583,7 @@ void main(){vec4 t=texture(D,v);vec2 d=(t.rg-.5)/5.;float m=t.b;
  /* Kiến trúc lớp (BG Bảo vệ): warp CHỈ lớp người (uvP), alpha người lấy
     từ mask tại nguồn, ghép lên plate nền đóng băng ở cuối. Nền ngoài
     người không bao giờ bị warp chạm tới. */
- vec2 uvP=uvFull;float alphaP=smoothstep(.52,.44,mSrc);
+ vec2 uvP=uvFull;float alphaP=smoothstep(.51,.45,mSrc);
  vec2 uv=orig>.5?v:(layer>.5?uvFull:mix(uvFull,v,bgLockW));
  vec3 c;
  if(orig<.5&&hlS!=1.){
@@ -1750,10 +1766,10 @@ function draw(force){if(!has)return;if(IS_MOB&&!force&&draw._drag){const _n=perf
  let maxDisp=0,maxDispOther=0,manMax=0;
  for(let i=0;i<G*G;i++){const a=autoOn?auto[i]:0;
   const fz=Math.max(0,Math.min(1,data[i*3+2]));const pr2=1-fz;
-  let fx=faceD[i*3]+bodyD[i*3];
+  let fx=faceD[i*3]+bodyD[i*3],fy=faceD[i*3+1]+bodyD[i*3+1];
   if(autoOn&&a>.5&&dilIdx){const dd=dilDist[i];
    if(dd<=12){const j=dilIdx[i];let w=dd<=6?1:(12-dd)/6;w=w*w*(3-2*w);
-    fx+=(faceD[j*3]+bodyD[j*3]-fx)*w}}
+    fx+=(faceD[j*3]+bodyD[j*3]-fx)*w;fy+=(faceD[j*3+1]+bodyD[j*3+1]-fy)*w}}
   /* Thủ công cắt lớp: ô người nguyên trường cọ; ô nền bỏ trường tô
      trên nền, lấy trường ô người gần nhất nở mềm (decay 4->48 ô).
      Tắt BG thì cọ toàn ảnh như cũ. */
@@ -1769,8 +1785,8 @@ function draw(force){if(!has)return;if(IS_MOB&&!force&&draw._drag){const _n=perf
   else{mx=data[i*3]*pr2;my=data[i*3+1]*pr2}
   const _ad=Math.abs(data[i*3])+Math.abs(data[i*3+1]);if(_ad>manMax)manMax=_ad;
   MX[i]=mx;MY[i]=my;OX[i]=fx*pr2*warpGate;
-  OY[i]=(faceD[i*3+1]+bodyD[i*3+1])*pr2*warpGate;
-  const _od=Math.abs(mx+fx*pr2)+Math.abs(my+(faceD[i*3+1]+bodyD[i*3+1])*pr2);
+  OY[i]=fy*pr2*warpGate;
+  const _od=Math.abs(mx+fx*pr2)+Math.abs(my+fy*pr2);
   if(_od>maxDispOther)maxDispOther=_od}
  /* Làm mượt trường cọ quanh viền người: trường ô-gần-nhất từng gây bậc
     răng cưa ở mép hông khi kéo mạnh. Box blur bán kính 3, 2 lượt. */
@@ -1897,7 +1913,7 @@ function ctsvg(i){const face='<ellipse cx="20" cy="24" rx="13" ry="17" fill="var
 let accState={};try{accState=JSON.parse(localStorage.getItem('pb_acc')||'{}')}catch(e){}
 function accRestore(root,scope){if(!root)return;root.querySelectorAll('details.acc').forEach(d=>{const sm=d.querySelector('summary');if(!sm)return;const k=scope+'|'+sm.textContent.trim();if(k in accState)d.open=!!accState[k]})}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('acc')){const sm=d.querySelector('summary');if(!sm)return;const scope=d.closest('#panel')?tab:'home';accState[scope+'|'+sm.textContent.trim()]=d.open;try{localStorage.setItem('pb_acc',JSON.stringify(accState))}catch(err){}}},true);
-function render(fresh){R.length=0;const T=TABS[tab];let h=`<h2>${T[2]}</h2><p class="sub">${T[3]}</p>`,opts=null,hint='';if(['face','liq','skin','mk','edit','bt'].includes(tab))h+=`<button class="prot${autoOn?' on':''}" data-p><span class="probtn-label">🛡 Bảo vệ nền: ${autoOn?'BẬT':'TẮT'}</span><span class="prodia" data-pro="BG Bảo vệ" title="Tính năng Pro" aria-label="Tính năng Pro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="url(#pbDiaGrad)"/><path d="M2 9h20M12 21L8 9l2.5-6M12 21l4-12-2.5-6" stroke="#fff" fill="none" stroke-width="1"/></svg></span></button><div class="protrow"><button data-peye class="${ck?'on':''}">👁 Xem vùng</button><button data-ppaint class="${protPaint?'on':''}">🖌 Tô vùng</button><button data-predo>↻ Tách nền lại</button></div>`;
+function render(fresh){R.length=0;const T=TABS[tab];let h=`<h2>${T[2]}</h2><p class="sub">${T[3]}</p>`,opts=null,hint='';/* Cụm khóa nền chỉ ở hàng ngoài ảnh (#mFloat), panel không bày trùng. */
  if(tab=='liq'){
   const armOk=KP&&!KP.elbowL.hidden&&!KP.elbowR.hidden;
   const armSegOk={ul:KP&&!KP.elbowL.hidden,fl:KP&&!KP.elbowL.hidden&&!KP.wristL.hidden,
@@ -1953,7 +1969,7 @@ function render(fresh){R.length=0;const T=TABS[tab];let h=`<h2>${T[2]}</h2><p cl
     +`<p class="hint">Chạm giữ rồi kéo trên người. Nền được Bảo vệ nền khóa, chụm 2 ngón để zoom.</p>`
     +`<div class="rowbtns"><button data-dhreset>⟲ Đặt lại</button><button data-dhdone>✓ Hoàn thành</button></div>`}
   h+='</div></div>'+detBox()}
- else if(tab=='face'){h+=`<div class="ftabs">${[['pre','Khuôn mặt'],['f3d','Mặt 3D'],['eyes','Mắt'],['nose','Mũi'],['lips','Môi'],['brow','Lông mày'],['magic','Magic'],['teeth','Răng'],['wr','Nếp nhăn'],['acne','Xoá vết']].map(x=>`<button data-fs="${x[0]}" class="${fsub==x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
+ else if(tab=='face'){if(fsub=='magic')fsub='pre';h+=`<div class="ftabs">${[['pre','Khuôn mặt'],['eyes','Mắt'],['nose','Mũi'],['lips','Môi'],['brow','Lông mày'],['teeth','Răng'],['wr','Nếp nhăn'],['acne','Xoá vết'],['f3d','Mặt 3D']].map(x=>`<button data-fs="${x[0]}" class="${fsub==x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
   const FACE_ITEMS=[['fwidth','Độ rộng mặt',null,'facewidth'],['slim','Thu gọn mặt',null,'faceslim'],['head','Thu nhỏ đầu',null,'headsize'],['hair','Độ cao trán',null,'hairline'],
    ['temple','Thái dương',null,'facegrp'],['cheekbone','Gò má',null,'facegrp'],['chinlen','Độ dài cằm',null,'chin'],['chinV','Cằm V',null,'chin'],['faceV','Mặt V',null,'faceslim'],
    ['jawangle','Góc hàm',null,'angle'],['jawline','Đường hàm',null,'angle'],['balance','Cân đối',null,'points'],['fsize','Mặt to nhỏ',null,'facesize']];
@@ -1977,8 +1993,7 @@ function render(fresh){R.length=0;const T=TABS[tab];let h=`<h2>${T[2]}</h2><p cl
     ['browDist','Khoảng cách',null,'points'],['browGap','Khoảng cách lông mày',null,'points'],['browTilt','Độ nghiêng',null,'angle'],['browShape','Độ cong',null,'brow']];
    h+=circRow(it,browSel,'browsel')+`<div class="sliderow">`+fsl(lab(it,browSel),browSel,-100,100)
    +`<div class="chips eyeside">${[['left','Trái'],['right','Phải'],['both','Cả hai']].map(x=>`<button data-browside="${x[0]}" class="${browSide==x[0]?'on':''}">${x[1]}</button>`).join('')}</div></div>`}
-  else if(fsub=='magic'){h+=`<details class="acc" open><summary>Magic — chạm là đẹp</summary><div class="in"><div class="looks">${LOOKS.map((L,i)=>`<button data-lk="${i}" class="${lookSel==i?'on':''}"><span class="lth" style="background:${L[2]}"></span>${L[0]}</button>`).join('')}</div></div></details>`; h+=detBox()}
-  else if(fsub=='teeth')h+=sl('Teeth whitening','tw',0,1,.01,100,'%')+'<p class="hint">Chỉ tác động vùng răng trong miệng đã nhận diện, không lem ra môi.</p>';
+    else if(fsub=='teeth')h+=sl('Teeth whitening','tw',0,1,.01,100,'%')+'<p class="hint">Chỉ tác động vùng răng trong miệng đã nhận diện, không lem ra môi.</p>';
   else if(fsub=='wr')h+=sl('Wrinkle','na',0,1,.01,100,'%')+'<p class="hint">Làm mềm rãnh cười / nếp nhăn theo vùng đã nhận diện.</p>';
   else h+=`<div class="fg">XOÁ VẾT THỦ CÔNG — MỤN / THÂM / NẾP NHĂN</div>
    
@@ -2021,9 +2036,17 @@ function render(fresh){R.length=0;const T=TABS[tab];let h=`<h2>${T[2]}</h2><p cl
  else if(tab=='blur')h+=blurPanel();
   else if(tab=='wm')h+=wmPanel();
  else if(tab=='bt')h+=btPanel();
- $('#panel').innerHTML=h;accRestore($('#panel'),tab);if(tab=='edit'&&cropOn&&has)showCrop();else removeCrop();draw()}
+ const _sc=[...document.querySelectorAll('#panel .ftabs,#panel .circrow')].map(e=>e.scrollLeft);
+ $('#panel').innerHTML=h;
+ document.querySelectorAll('#panel .ftabs,#panel .circrow').forEach((e,i)=>{
+  if(_sc[i])e.scrollLeft=_sc[i];
+  const on=e.querySelector('button.on');if(!on)return;
+  const wr=e.getBoundingClientRect(),br=on.getBoundingClientRect();
+  if(br.left<wr.left)e.scrollLeft+=br.left-wr.left-8;
+  else if(br.right>wr.right)e.scrollLeft+=br.right-wr.right+8});
+ accRestore($('#panel'),tab);if(tab=='edit'&&cropOn&&has)showCrop();else removeCrop();draw()}
 $('#rail').innerHTML=Object.entries(TABS).map(([k,t])=>`<button data-t="${k}"><i>${t[0]}</i>${t[1]}</button>`).join('');
-function mark(){document.querySelectorAll('#rail button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab))}
+function mark(){document.body.dataset.tab=tab;document.querySelectorAll('#rail button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab))}
 $('#rail').onclick=e=>{const b=e.target.closest('button');if(b){if(protPaint){protPaint=false;syncProtUI()}const prevTab=tab;tab=b.dataset.t;opt=0;if(tab=='blur'&&prevTab!='blur')blDefaultLevel();if(tab=='bt'||tab=='wm'||tab=='blur'){ck=false;orig=0}mark();render(1);drawOv()}};
 $('#panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.btbtn!==undefined){btAction(b.dataset.btbtn);return}
@@ -2941,39 +2964,56 @@ function faceRecompute(){if(frq)return;frq=true;requestAnimationFrame(()=>{frq=f
   const fixed=(p,s)=>anch(p,0,0,s||fw*asp*.9);
   // neo cố định: cổ/vai/tóc không bị kéo theo mặt
   fixed(k.neck,fw*asp*.8);fixed(k.shoulderL,fw*asp);fixed(k.shoulderR,fw*asp);
-  if(F.head){const s=curve(F.head)*.13,piv={x:k.neck.x,y:k.neck.y+fh*.1};
+  if(F.head){const s=curve(F.head)*.07,piv={x:k.neck.x,y:k.neck.y+fh*.1};
    for(const [p,f] of[[k.headTop,1],[k.headL,1],[k.headR,1],[k.forehead,.95],[k.cheekL,.9],[k.cheekR,.9],[k.jawL,.55],[k.jawR,.55],[k.chin,.3]])
     anch(p,(p.x-piv.x)*s*f,(p.y-piv.y)*s*f,fw*asp*.85);
    if(LM)for(const i of[33,263,1,61,291]){const p=LM[i];anch(p,(p.x-piv.x)*s*.9,(p.y-piv.y)*s*.9,fw*asp*.5)}}
-  if(F.fsize){const s=curve(F.fsize)*.11;
+  if(F.fsize){const s=curve(F.fsize)*.06;
    for(const [p,f] of[[k.forehead,.8],[k.cheekL,1],[k.cheekR,1],[k.jawL,.9],[k.jawR,.9],[k.chin,.7]])
     anch(p,(p.x-fc.x)*s*f,(p.y-fc.y)*s*f,fw*asp*.62);
    fixed(k.headTop,fw*asp*.7);fixed(k.headL,fw*asp*.6);fixed(k.headR,fw*asp*.6);
    if(LM)for(const i of[33,263,1,61,291]){const p=LM[i];anch(p,(p.x-fc.x)*s*.55,(p.y-fc.y)*s*.55,fw*asp*.42)}}
-  if(F.slim){const a=curve(F.slim)*.030;
+  if(F.slim){const a=curve(F.slim)*fw*.055;
    anch(k.cheekL,a,0,fw*asp*.55);anch(k.cheekR,-a,0,fw*asp*.55);
-   anch(k.jawL,a*1.15,-fh*.012*curve(F.slim),fw*asp*.5);anch(k.jawR,-a*1.15,-fh*.012*curve(F.slim),fw*asp*.5);
+   anch(k.jawL,a*1.15,-fh*.006*curve(F.slim),fw*asp*.5);anch(k.jawR,-a*1.15,-fh*.006*curve(F.slim),fw*asp*.5);
    fixed(k.forehead,fw*asp*.6);
     if(LM)for(const i of[33,263,1,13])fixed(LM[i],fw*asp*.34)}
-  if(F.hair){const dy=-curve(F.hair)*fh*.16;
+  if(F.hair){const dy=-curve(F.hair)*fh*.08;
    anch(k.forehead,0,dy,fw*asp*.7);anch(k.headTop,0,dy*.7,fw*asp*.8);fixed(k.chin,fw*asp*.7);
     if(LM)for(const i of[33,263,1,13])fixed(LM[i],fw*asp*.34)}
-  if(F.temple){const a=curve(F.temple)*fw*.10;anch(k.headL,-a,0,fw*asp*.5);anch(k.headR,a,0,fw*asp*.5)}
-  if(F.cheekbone){const a=curve(F.cheekbone)*fw*.11;anch(k.cheekL,-a,0,fw*asp*.48);anch(k.cheekR,a,0,fw*asp*.48)}
-  if(F.chinlen){const a=curve(F.chinlen)*fh*.13;anch(k.chin,0,-a,fw*asp*.55);anch(k.jawL,0,-a*.35,fw*asp*.5);anch(k.jawR,0,-a*.35,fw*asp*.5)}
-  if(F.chinV){const a=curve(F.chinV);anch(k.chin,0,-a*fh*.07,fw*asp*.5);anch(k.jawL,a*fw*.09,0,fw*asp*.48);anch(k.jawR,-a*fw*.09,0,fw*asp*.48)}
-  if(F.faceV){const a=curve(F.faceV);anch(k.cheekL,a*fw*.06,0,fw*asp*.52);anch(k.cheekR,-a*fw*.06,0,fw*asp*.52);
-   anch(k.jawL,a*fw*.13,-a*fh*.02,fw*asp*.48);anch(k.jawR,-a*fw*.13,-a*fh*.02,fw*asp*.48);anch(k.chin,0,-a*fh*.05,fw*asp*.5)}
-  if(F.jawangle){const a=curve(F.jawangle)*fw*.12;anch(k.jawL,-a,0,fw*asp*.46);anch(k.jawR,a,0,fw*asp*.46)}
-  if(F.jawline){const a=curve(F.jawline);anch(k.jawL,a*fw*.08,a*fh*.025,fw*asp*.5);anch(k.jawR,-a*fw*.08,a*fh*.025,fw*asp*.5);
-   anch(k.chin,0,a*fh*.02,fw*asp*.45)}
-  if(F.balance){const a=curve(F.balance)*fw*.07;anch(k.cheekL,a,0,fw*asp*.55);anch(k.cheekR,a,0,fw*asp*.55);
+  if(F.temple){const a=curve(F.temple)*fw*.055;anch(k.headL,-a,0,fw*asp*.5);anch(k.headR,a,0,fw*asp*.5)}
+  if(F.cheekbone){const a=curve(F.cheekbone)*fw*.06;anch(k.cheekL,-a,0,fw*asp*.48);anch(k.cheekR,a,0,fw*asp*.48)}
+  if(F.chinlen){const a=curve(F.chinlen)*fh*.07;anch(k.chin,0,-a,fw*asp*.55);anch(k.jawL,0,-a*.35,fw*asp*.5);anch(k.jawR,0,-a*.35,fw*asp*.5)}
+  if(F.chinV){const a=curve(F.chinV);anch(k.chin,0,-a*fh*.04,fw*asp*.5);anch(k.jawL,a*fw*.05,0,fw*asp*.48);anch(k.jawR,-a*fw*.05,0,fw*asp*.48)}
+  if(F.faceV){const a=curve(F.faceV);anch(k.cheekL,a*fw*.035,0,fw*asp*.52);anch(k.cheekR,-a*fw*.035,0,fw*asp*.52);
+   anch(k.jawL,a*fw*.07,-a*fh*.012,fw*asp*.48);anch(k.jawR,-a*fw*.07,-a*fh*.012,fw*asp*.48);anch(k.chin,0,-a*fh*.03,fw*asp*.5)}
+  if(F.jawangle){const a=curve(F.jawangle)*fw*.065;anch(k.jawL,-a,0,fw*asp*.46);anch(k.jawR,a,0,fw*asp*.46)}
+  if(F.jawline){const a=curve(F.jawline);anch(k.jawL,a*fw*.045,a*fh*.014,fw*asp*.5);anch(k.jawR,-a*fw*.045,a*fh*.014,fw*asp*.5);
+   anch(k.chin,0,a*fh*.012,fw*asp*.45)}
+  if(F.balance){const a=curve(F.balance)*fw*.04;anch(k.cheekL,a,0,fw*asp*.55);anch(k.cheekR,a,0,fw*asp*.55);
    anch(k.jawL,a*.8,0,fw*asp*.5);anch(k.jawR,a*.8,0,fw*asp*.5);anch(k.chin,a*.6,0,fw*asp*.45)}
-  if(F.f3dY||F.f3dX||F.f3dRot){const dx=curve(F.f3dX)*fw*.16,dy=curve(F.f3dY)*fh*.16,an=curve(F.f3dRot)*.12;
-   const mv=q=>{const rx=q.x-fc.x,ry=q.y-fc.y;return[dx+rx*(Math.cos(an)-1)-ry*Math.sin(an),dy+rx*Math.sin(an)+ry*(Math.cos(an)-1)]};
-   for(const q of[k.forehead,k.cheekL,k.cheekR,k.jawL,k.jawR,k.chin]){const d=mv(q);anch(q,d[0],d[1],fw*asp*.62)}
-   if(LM)for(const i of[33,263,1,61,291,105,334]){const d=mv(LM[i]);anch(LM[i],d[0],d[1],fw*asp*.45)}}
   if(A.length)anchorField(A,faceD);
+  /* Mặt 3D: dịch/xoay CỨNG cả mặt trong ellipse (ngũ quan dời cùng nhau,
+     không xé mặt), taper về 0 trước tóc/cổ/tay/nền. Biên độ tối đa
+     5.5% bề mặt, xoay ~2.3 độ — hết cỡ vẫn tự nhiên, không bóng ma. */
+  if(F.f3dY||F.f3dX||F.f3dRot){
+   const dx=curve(F.f3dX)*fw*.055,dy=curve(F.f3dY)*fh*.055,an=curve(F.f3dRot)*.04;
+   const ca=Math.cos(an)-1,sa=Math.sin(an),rx=fw*.80,ry=fh*.80;
+   const f3dGuards=[{x:k.neck.x,y:k.neck.y,r:fh*.38},
+    {x:k.shoulderL.x,y:k.shoulderL.y,r:fh*.38},{x:k.shoulderR.x,y:k.shoulderR.y,r:fh*.38}];
+   for(const q of[k.wristL,k.wristR,k.elbowL,k.elbowR])
+    if(q&&!q.hidden&&Math.abs(q.x-fc.x)<fw*1.25&&Math.abs(q.y-fc.y)<fh*1.35)
+     f3dGuards.push({x:q.x,y:q.y,r:fw*.42});
+   const gx0=Math.max(0,Math.floor((fc.x-rx)*G)),gx1=Math.min(G-1,Math.ceil((fc.x+rx)*G));
+   const gy0=Math.max(0,Math.floor((1-(fc.y+ry))*G)),gy1=Math.min(G-1,Math.ceil((1-(fc.y-ry))*G));
+   for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){
+    const u=(gx+.5)/G,y=1-(gy+.5)/G,ex=(u-fc.x)/rx,ey=(y-fc.y)/ry,q=ex*ex+ey*ey;
+    if(q>=1)continue;
+    let t=Math.max(0,Math.min(1,(1-q)/.55));const w=t*t*(3-2*t)*guardFactor(u,y,f3dGuards,asp);
+    if(!w)continue;
+    const px=u-fc.x,py=y-fc.y,i=(gy*G+gx)*3;
+    faceD[i]+=(dx+px*ca-py*sa)*w;
+    faceD[i+1]+=-((dy+px*sa+py*ca)*w)}}
   /* Bề ngang mặt/mặt thon/hairline: tâm mắt/mũi/môi neo cứng 0,
      không trôi/giãn theo má/hàm/thái dương. */
   let fwGuards=null;
@@ -2988,7 +3028,7 @@ function faceRecompute(){if(frq)return;frq=true;requestAnimationFrame(()=>{frq=f
      cửa sổ dọc trán->cằm, guard nhỏ quanh tâm mắt/mũi/môi = 0.
      Trường lưới trực tiếp: neo Shepard + guard lớn làm má một bên
      gần mắt bị dập gần hết, mặt nở lệch. */
-  if(F.fwidth){const amt=curve(F.fwidth)*.15;
+  if(F.fwidth){const amt=curve(F.fwidth)*.09;
    fwGuards=LM?fgGuards.map(g=>({...g,r:fw*.14})):null;
    /* Trục giữa mặt theo ngũ quan: mặt quay lệch thì tâm má lệch khỏi
       tâm mắt/mũi/môi, scale quanh tâm má làm một má bị guard dập hết
@@ -3026,6 +3066,8 @@ function faceRecompute(){if(frq)return;frq=true;requestAnimationFrame(()=>{frq=f
     {...eR,r:dst(lipC,eR)*.92},{...chinC,r:dst(lipC,chinC)*.9}];
    const bm=v=>v>0?'bloat':'pinch';
    const activeGuards=[];
+   if(F.brow||F.browShape||F.browThick||F.browLen||F.browDist||F.browGap||F.browTilt)
+    activeGuards.push({...eL,r:dst(browL,eL)*.92},{...eR,r:dst(browR,eR)*.92});
    if(F.eye||F.pupil||F.eshape)activeGuards.push(...gEye);
    if(F.nose||F.nwidth)activeGuards.push(...gNose);
    if(F.lip)activeGuards.push(...gLip);
@@ -3034,13 +3076,13 @@ function faceRecompute(){if(frq)return;frq=true;requestAnimationFrame(()=>{frq=f
      const bsides=browSide=='left'?['L']:browSide=='right'?['R']:['L','R'];
      for(const sd of bsides){const bc=sd=='L'?browL:browR,sgn=sd=='L'?-1:1;
       const inn=sd=='L'?LM[107]:LM[336],out=sd=='L'?LM[70]:LM[300];
-      if(F.brow)an3(bc,0,curve(F.brow)*fh*.07);
-      if(F.browDist)an3(bc,0,-curve(F.browDist)*fh*.05);
-      if(F.browLen){const dx=curve(F.browLen)*fw*.04;an3(out,sgn*dx,0);an3(inn,-sgn*dx,0)}
-      if(F.browGap)an3(inn,-sgn*curve(F.browGap)*fw*.045,0);
-      if(F.browTilt){const dy=curve(F.browTilt)*fh*.045;an3(out,0,dy);an3(inn,0,-dy*.6)}
-      if(F.browThick)fldGauss(faceD,bc.x,bc.y,ew*.85,ew*.32,'bloat',curve(F.browThick)*.14,gEye);
-      if(F.browShape)fldGauss(faceD,bc.x,bc.y,ew*.9,ew*.4,'bloat',curve(F.browShape)*.10,gEye)}
+      if(F.brow)an3(bc,0,curve(F.brow)*fh*.04);
+      if(F.browDist)an3(bc,0,-curve(F.browDist)*fh*.03);
+      if(F.browLen){const dx=curve(F.browLen)*fw*.025;an3(out,sgn*dx,0);an3(inn,-sgn*dx,0)}
+      if(F.browGap)an3(inn,-sgn*curve(F.browGap)*fw*.025,0);
+      if(F.browTilt){const dy=curve(F.browTilt)*fh*.025;an3(out,0,dy);an3(inn,0,-dy*.6)}
+      if(F.browThick)fldGauss(faceD,bc.x,bc.y,ew*.85,ew*.32,'bloat',curve(F.browThick)*.08,gEye);
+      if(F.browShape)fldGauss(faceD,bc.x,bc.y,ew*.9,ew*.4,'bloat',curve(F.browShape)*.06,gEye)}
      if(A3.length)anchorFieldAdd(A3,faceD)}}
    {const eyeKeys=['eyeY','eyeH','eyeLen','eyeDist','eyeIn','eyeOut','eyeTilt','eyeLow','eyeTail'];
     if(eyeKeys.some(kk=>F[kk])){const A2=[],an2=(q,dx,dy)=>A2.push({x:q.x,y:q.y,dx,dy,s:ew*asp*.75});
@@ -3048,54 +3090,70 @@ function faceRecompute(){if(frq)return;frq=true;requestAnimationFrame(()=>{frq=f
      for(const sd of sides){const e=sd=='L'?eL:eR,sgn=sd=='L'?-1:1;
       const inn=sd=='L'?LM[133]:LM[362],out=sd=='L'?LM[33]:LM[263];
       const top=sd=='L'?LM[159]:LM[386],bot=sd=='L'?LM[145]:LM[374];
-      if(F.eyeY){const dy=curve(F.eyeY)*fh*.07;an2(e,0,dy);an2(inn,0,dy);an2(out,0,dy)}
-      if(F.eyeDist)an2(e,sgn*curve(F.eyeDist)*fw*.07,0);
-      if(F.eyeH){const dy=curve(F.eyeH)*fh*.035;an2(top,0,dy);an2(bot,0,-dy)}
-      if(F.eyeLen){const dx=curve(F.eyeLen)*fw*.045;an2(out,sgn*dx,0);an2(inn,-sgn*dx,0)}
-      if(F.eyeIn)an2(inn,-sgn*curve(F.eyeIn)*fw*.05,0);
-      if(F.eyeOut)an2(out,sgn*curve(F.eyeOut)*fw*.05,0);
-      if(F.eyeTilt){const dy=curve(F.eyeTilt)*fh*.05;an2(out,0,dy);an2(inn,0,-dy*.6)}
-      if(F.eyeLow)an2(bot,0,-curve(F.eyeLow)*fh*.045);
-      if(F.eyeTail){an2(out,sgn*curve(F.eyeTail)*fw*.04,curve(F.eyeTail)*fh*.055)}}
+      if(F.eyeY){const dy=curve(F.eyeY)*fh*.04;an2(e,0,dy);an2(inn,0,dy);an2(out,0,dy)}
+      if(F.eyeDist)an2(e,sgn*curve(F.eyeDist)*fw*.04,0);
+      if(F.eyeH){const dy=curve(F.eyeH)*fh*.02;an2(top,0,dy);an2(bot,0,-dy)}
+      if(F.eyeLen){const dx=curve(F.eyeLen)*fw*.025;an2(out,sgn*dx,0);an2(inn,-sgn*dx,0)}
+      if(F.eyeIn)an2(inn,-sgn*curve(F.eyeIn)*fw*.028,0);
+      if(F.eyeOut)an2(out,sgn*curve(F.eyeOut)*fw*.028,0);
+      if(F.eyeTilt){const dy=curve(F.eyeTilt)*fh*.028;an2(out,0,dy);an2(inn,0,-dy*.6)}
+      if(F.eyeLow)an2(bot,0,-curve(F.eyeLow)*fh*.025);
+      if(F.eyeTail){an2(out,sgn*curve(F.eyeTail)*fw*.022,curve(F.eyeTail)*fh*.03)}}
      anchorFieldAdd(A2,faceD);applyGuards(faceD,[{...noseC,r:fw*.16},{...lipC,r:fw*.16}])}}
    const eyePts=eyeSide=='left'?[eL]:eyeSide=='right'?[eR]:[eL,eR];
-   if(F.eye)for(const e of eyePts)fldGauss(faceD,e.x,e.y,ew*.95,ew*.95,bm(F.eye),Math.abs(curve(F.eye))*.16,gEye);
-   if(F.pupil)for(const e of eyePts)fldGauss(faceD,e.x,e.y,ew*.45,ew*.45,bm(F.pupil),Math.abs(curve(F.pupil))*.12,gEye);
-   if(F.eshape){const a=curve(F.eshape)*.05;
+   if(F.eye)for(const e of eyePts)fldGauss(faceD,e.x,e.y,ew*.95,ew*.95,bm(F.eye),Math.abs(curve(F.eye))*.09,gEye);
+   if(F.pupil)for(const e of eyePts)fldGauss(faceD,e.x,e.y,ew*.45,ew*.45,bm(F.pupil),Math.abs(curve(F.pupil))*.07,gEye);
+   if(F.eshape){const a=curve(F.eshape)*.03;
      for(const e of eyePts)fldGauss(faceD,e.x,e.y,ew*1.0,ew*.5,'bloat',a,gEye)}
    /* Kích thước mũi: phóng/thu CẢ mũi (gốc–sống–đầu–cánh) quanh tâm mũi */
    const alaL=LM[98]||LM[129],alaR=LM[327]||LM[358];
    const noseMid={x:(LM[168].x+noseC.x)/2,y:(LM[168].y+noseC.y)/2};
    const noseRx=Math.max(ew*.7,Math.abs(alaR.x-alaL.x)*.85);
    const noseRy=Math.max(ew*.8,Math.abs(noseC.y-LM[168].y)*.78);
-   if(F.nose)fldGauss(faceD,noseMid.x,noseMid.y,noseRx,noseRy,bm(F.nose),Math.abs(curve(F.nose))*.16,gNose);
+   if(F.nose)fldGauss(faceD,noseMid.x,noseMid.y,noseRx,noseRy,bm(F.nose),Math.abs(curve(F.nose))*.09,gNose);
    /* Chiều rộng mũi: CHỈ cánh mũi hai bên, dời ngang thuần, neo đầu mũi + môi = 0 */
    if(F.nwidth){const gAla=[{...noseC,r:ew*.55},{...lipC,r:dst(noseC,lipC)*.92},
      {...eL,r:dst(noseC,eL)*.92},{...eR,r:dst(noseC,eR)*.92}];
-    const a=curve(F.nwidth)*.55;
+    const a=curve(F.nwidth)*.30;
     fldGauss(faceD,alaL.x,alaL.y,ew*.42,ew*.36,'bloat',a,gAla,true);
     fldGauss(faceD,alaR.x,alaR.y,ew*.42,ew*.36,'bloat',a,gAla,true)}
-   if(F.nbridge)fldGauss(faceD,LM[168].x,LM[168].y,ew*.5,ew*.9,'bloat',curve(F.nbridge)*.12,[{...lipC,r:fw*.15}]);
-   if(F.nroot)fldGauss(faceD,LM[168].x,LM[168].y+ew*.3,ew*.42,ew*.5,'bloat',curve(F.nroot)*.12,[{...lipC,r:fw*.15}]);
+   if(F.nbridge)fldGauss(faceD,LM[168].x,LM[168].y,ew*.5,ew*.9,'bloat',curve(F.nbridge)*.07,[{...lipC,r:fw*.15}]);
+   if(F.nroot)fldGauss(faceD,LM[168].x,LM[168].y+ew*.3,ew*.42,ew*.5,'bloat',curve(F.nroot)*.07,[{...lipC,r:fw*.15}]);
    if(F.lip){const lw=Math.max(.02,Math.hypot(LM[61].x-LM[291].x,LM[61].y-LM[291].y));
-     fldGauss(faceD,lipC.x,lipC.y,lw*.62,lw*.38,bm(F.lip),Math.abs(curve(F.lip))*.14,gLip)}
+     fldGauss(faceD,lipC.x,lipC.y,lw*.62,lw*.38,bm(F.lip),Math.abs(curve(F.lip))*.08,gLip)}
    {const A4=[],an4=(q,dx,dy,sg)=>A4.push({x:q.x,y:q.y,dx,dy,s:sg||ew*asp*.7});
-    if(F.noseLift){const dy=curve(F.noseLift)*fh*.06;an4(noseC,0,dy);an4(alaL,0,dy*.7);an4(alaR,0,dy*.7)}
-    if(F.noseTip)an4(noseC,0,curve(F.noseTip)*fh*.05,ew*asp*.5);
+    if(F.noseLift){const dy=curve(F.noseLift)*fh*.035;an4(noseC,0,dy);an4(alaL,0,dy*.7);an4(alaR,0,dy*.7)}
+    if(F.noseTip)an4(noseC,0,curve(F.noseTip)*fh*.03,ew*asp*.5);
     const lcL=LM[61],lcR=LM[291],lw2=Math.max(.02,Math.hypot(lcL.x-lcR.x,lcL.y-lcR.y));
-    if(F.lipW){const dx=curve(F.lipW)*fw*.06;an4(lcL,-dx,0);an4(lcR,dx,0)}
-    if(F.lipY){const dy=curve(F.lipY)*fh*.06;an4(lipC,0,dy);an4(lcL,0,dy);an4(lcR,0,dy)}
-    if(F.lipX){const dx=curve(F.lipX)*fw*.07;an4(lipC,dx,0);an4(lcL,dx,0);an4(lcR,dx,0)}
-    if(F.lipTilt){const dy=curve(F.lipTilt)*fh*.045;an4(lcL,0,-dy);an4(lcR,0,dy)}
+    if(F.lipW){const dx=curve(F.lipW)*fw*.035;an4(lcL,-dx,0);an4(lcR,dx,0)}
+    if(F.lipY){const dy=curve(F.lipY)*fh*.035;an4(lipC,0,dy);an4(lcL,0,dy);an4(lcR,0,dy)}
+    if(F.lipX){const dx=curve(F.lipX)*fw*.04;an4(lipC,dx,0);an4(lcL,dx,0);an4(lcR,dx,0)}
+    if(F.lipTilt){const dy=curve(F.lipTilt)*fh*.025;an4(lcL,0,-dy);an4(lcR,0,dy)}
     if(A4.length){anchorFieldAdd(A4,faceD);
      applyGuards(faceD,[{...eL,r:fw*.15},{...eR,r:fw*.15}])}
-    if(F.lipFull)fldGauss(faceD,lipC.x,lipC.y,lw2*.55,lw2*.30,'bloat',curve(F.lipFull)*.16,gLip);
-    if(F.lipM){const up=LM[0];fldGauss(faceD,up.x,up.y,lw2*.30,lw2*.22,'pinch',Math.abs(curve(F.lipM))*.20,gLip)}}
+    if(F.lipFull)fldGauss(faceD,lipC.x,lipC.y,lw2*.55,lw2*.30,'bloat',curve(F.lipFull)*.09,gLip);
+    if(F.lipM){const up=LM[0];fldGauss(faceD,up.x,up.y,lw2*.30,lw2*.22,'pinch',Math.abs(curve(F.lipM))*.11,gLip)}}
    blurField(faceD,2);
    applyGuards(faceD,activeGuards);
    if((F.slim||F.hair)&&fgGuards)applyGuards(faceD,fgGuards);
    if(F.fwidth&&fwGuards)applyGuards(faceD,fwGuards);
    for(let i=0;i<G*G*3;i++)faceD[i]=Math.max(-.09,Math.min(.09,faceD[i]))}
+  /* Trần tự nhiên khi chồng nhiều slider + guard tay/nền:
+     tay/khuỷu gần mặt đứng yên; trường taper ngoài mask người nên
+     nền sát mép không bị kéo thành bóng ma. */
+  {const cap=Math.max(.004,Math.min(fw,fh)*.11),handG=[];
+   for(const q of[k.wristL,k.wristR,k.elbowL,k.elbowR])
+    if(q&&!q.hidden&&Math.abs(q.x-fc.x)<fw*1.25&&Math.abs(q.y-fc.y)<fh*1.35)
+     handG.push({x:q.x,y:q.y,r:fw*.42});
+   if(handG.length)applyGuards(faceD,handG);
+   const useMask=autoReady&&maskPadDist;
+   for(let gy=0;gy<G;gy++)for(let gx=0;gx<G;gx++){
+    const i=(gy*G+gx)*3;let x=faceD[i],y=faceD[i+1];if(!x&&!y)continue;
+    if(useMask){const d=maskPadDist[gy*G+gx];
+     if(d>4){const t=Math.max(0,1-(d-4)/12),f=t*t*(3-2*t);x*=f;y*=f}}
+    const m=Math.hypot(x,y);
+    if(m>cap){const s=cap*Math.tanh(m/cap)/m;x*=s;y*=s}
+    faceD[i]=x;faceD[i+1]=y}}
  }
  draw()})}
 function bodyRecompute(){if(brq2)return;brq2=true;requestAnimationFrame(()=>{brq2=false;bodyD.fill(0);htD.fill(0);
@@ -4695,7 +4753,6 @@ function mkAutoDraw(x,w,h){
    Không gọi máy chủ, không tốn điểm. */
 /* Mặc định TẮT hết: mở tab/kéo một slider không tự áp trang điểm/mắt long
    lanh. Nhóm da/mắt/môi/má chỉ bật khi bấm "Làm đẹp một chạm" (BTONE). */
-const BTONE={skin:70,bright:45,eyes:55,lips:45,blush:45,hd:50,bgb:35};
 const BTDEF={on:false,amt:0,skin:0,bright:0,eyes:0,lips:0,blush:0,hd:0,bgb:0,
  hair:0,hairCol:'#7a3b1e',vol:0,
  rmAmt:0,expand:0,bgAmt:0,bgMode:'hong',frame:0,frameStyle:'hong',frameText:'Prettie Bunnie ✿',
@@ -4725,16 +4782,7 @@ function btSl(l,k){return `<div class="r"><span>${l}</span><b data-btv="${k}">${
 function btPanel(){
  const face=!!LM;
  return `<details class="acc" open><summary>✦ Làm đẹp AI — free trên máy</summary><div class="in">
-  <button class="bigbtn" data-btbtn="one">${BT.on?'✦ Làm đẹp lại một chạm':'✦ Làm đẹp một chạm'}</button>
-  <p class="hint">Chạy ngay trên máy của bạn bằng nhận diện mặt/thân — không máy chủ, không tốn điểm, ảnh không rời khỏi máy.${face?'':' Chưa thấy khuôn mặt rõ: da/sáng/nét/mờ nền vẫn chạy, mắt/môi/má chờ nhận diện mặt.'}</p>
-  ${btSl('Cường độ tổng','amt')}
   <div class="rowbtns"><button data-btbtn="undo">↶ Hoàn tác</button><button data-btbtn="redo">↷ Làm lại</button><button data-btbtn="off">Tắt</button><button data-btbtn="reset">⟲ Đặt lại</button></div>
- </div></details>
- <details class="acc"><summary>Tinh chỉnh từng mục</summary><div class="in">
-  ${btSl('Da mịn giữ vân','skin')}${btSl('Sáng da','bright')}${btSl('Mắt long lanh','eyes')}
-  ${btSl('Môi hồng nhẹ','lips')}${btSl('Má hồng tự nhiên','blush')}${btSl('Nét HD','hd')}${btSl('Mờ nền chân dung','bgb')}
-  <p class="hint">Trang điểm look · Lông mi · Tàn nhang nằm ở tab Trang điểm (26 look, mi vẽ sợi thật).</p>
-  <div class="rowbtns"><button data-btbtn="gomk">💄 Mở Trang điểm</button></div>
  </div></details>
  <details class="acc"><summary>Tóc — đổi màu &amp; phồng</summary><div class="in">
   <div class="chips" data-mlabel="Màu tóc">${[['#3a2415','Nâu đen'],['#7a3b1e','Nâu hạt dẻ'],['#b5651d','Đồng'],['#c94f6d','Hồng'],['#5b4a8a','Tím khói'],['#2e6f6a','Xanh rêu'],['#d9b36c','Vàng mật']].map(c=>`<button data-btbtn="hairCol:${c[0]}" class="${BT.hairCol==c[0]?'on':''}"><span class="sw" style="background:${c[0]}"></span>${c[1]}</button>`).join('')}</div>
@@ -4920,11 +4968,6 @@ function btAction(a){
  if(a=='hairview'){btHairView=!btHairView;if(BT.hair<40)BT.hair=65;BT.on=true;btFx=null;render();drawOv();return}
  if(a=='hairclear'){btPushHist();btHairAdd=null;btHairErase=null;btFx=null;render();drawOv();say('Đã xoá nét sửa vùng tóc.');return}
  if(a.startsWith('hairsize:')){btHairSize=+a.slice(9);render();return}
- if(a=='one'){btPushHist();
-  if(!Object.keys(BTONE).some(k=>BT[k]>0))Object.assign(BT,BTONE);
-  if(BT.amt<=0)BT.amt=70;
-  BT.on=true;btFx=null;render();drawOv();
-  say(LM?'Đã làm đẹp AI trên máy — kéo Cường độ tổng để mạnh/nhẹ.':'Đã làm đẹp AI trên máy (chưa thấy mặt rõ nên mắt/môi/má chưa áp).');return}
  if(a=='undo'){btUndo();return}
  if(a=='redo'){btRedoFn();return}
  if(a=='off'){btPushHist();BT.on=false;
@@ -5817,7 +5860,6 @@ function mToolsRender(){const w=$('#mTools');if(!w)return;const cur=mCurTool();
   mToolsRender();mZoneRender();
   const on=w.querySelector('.mtool.on');if(on)on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
  const on=w.querySelector('.mtool.on');
- if(on&&mTools.findIndex(t=>cur&&t.key==cur.key)<5)w.scrollLeft=0;
  if(on){const wr=w.getBoundingClientRect(),br=on.getBoundingClientRect();
   if(br.left<wr.left||br.right>wr.right)on.scrollIntoView({inline:'center',block:'nearest'})}}
 function mStageSync(){document.body.classList.toggle('has-img',!!has);
