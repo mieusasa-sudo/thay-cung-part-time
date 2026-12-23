@@ -700,6 +700,37 @@ header{position:relative;z-index:190}
  body.pb-sub #topBack,body.pb-sub #topUndo,body.pb-sub #topRedo{display:none}
  #topApply{background:#e53935!important}
 }
+/* ===== Khóa trạng thái màn hình (sửa chồng giao diện 23/12) ===== */
+body:not([data-screen="editor"]) header,
+body:not([data-screen="editor"]) #main,
+body:not([data-screen="editor"]) #mainBar,
+body:not([data-screen="editor"]) #layerBtn,
+body:not([data-screen="editor"]) #protBar{display:none!important}
+body[data-screen="editor"] #home{display:none!important}
+/* Một nút Lưu duy nhất: topApply. Nút Xuất/Lưu cũ #ex trùng chức năng. */
+header #ex{display:none!important}
+@media(max-width:760px){
+ header{gap:2px;padding:0 8px;overflow:hidden}
+ header .appicon,header .logo,header #hHomeBtn,#mHelp{display:none!important}
+ #topActions{gap:0;min-width:0;margin-left:auto}
+ #topActions button{padding:7px 6px}
+ #topApply{padding:8px 16px!important;white-space:nowrap}
+ body[data-screen="editor"].pb-main #mainBar{display:flex}
+ body:not([data-screen="editor"]) #mainBar,
+ body:not([data-screen="editor"]) #layerBtn{display:none!important}
+ /* Hàng nổi: bỏ nút trùng thanh trên ở màn chính, không tràn ngang */
+ #mFloat{max-width:100vw;overflow-x:auto;scrollbar-width:none}
+ body.pb-main #mUn,body.pb-main #mRe,body.pb-main #mRs,body.pb-main #mCmp{display:none!important}
+ /* Editor gọn: ẩn tên file, nền đen, hàng BG vừa một hàng */
+ #fn{display:none!important}
+ body.pb-main #st{background:#000}
+ #mFloat{justify-content:flex-start}
+ body.pb-main #mAdd{display:none!important}
+ #topActions button{font-size:17px}
+ header #mX{font-size:22px;padding:4px 10px}
+ body.pb-main #view,body.pb-main #st{background:#000!important}
+ #mFloat{background:#121016!important;border-top:1px solid #2c2635}
+}
 </style>
 </head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pbDiaGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".5" stop-color="#f0abfc"/><stop offset="1" stop-color="#ff2e7e"/></linearGradient></defs></svg>
 
