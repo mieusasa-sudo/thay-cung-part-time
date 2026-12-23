@@ -1162,6 +1162,32 @@ body.pb-sub #mSheet,body[data-detent="expanded"].pb-sub #panel{border-radius:30p
   border-radius:24px;box-shadow:var(--shadow)}
 }
 </style>
+
+<style id="pb-dock-fix">
+/* ===== CỐ ĐỊNH DOCK CHỦ ĐẠO (clip lỗi 24/12) =====
+   Chèn đầu hàng nhưng KHÔNG sticky: cuộn cùng mọi mục, không đè nhãn.
+   Thẻ cao vừa dock (trước: thẻ 84 + padding 16 > dock 92 -> cắt icon/chữ). */
+@media(max-width:820px){
+ body.pb-main #mainBar{height:96px!important;padding:7px 8px!important;
+  overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+  overscroll-behavior-x:contain;scroll-snap-type:x proximity;align-items:stretch}
+ .maincard{position:static!important;flex:0 0 68px;width:68px;height:82px;
+  scroll-snap-align:start;justify-content:flex-start;gap:5px;padding:7px 2px 5px;
+  overflow:hidden}
+ .maincard.fixed{position:static!important;z-index:auto}
+ .mainic{width:42px;height:42px;flex:none;border-radius:14px!important}
+ .mainic svg{width:24px;height:24px}
+ .maincard>span:last-child{display:block;width:100%;min-height:24px;
+  font-size:11px;line-height:1.12;text-align:center;white-space:normal;
+  overflow-wrap:break-word}
+ /* Hàng zoom/toast ngoài warp: không để thanh kính trống kéo dài */
+ body:not([data-tab="liq"]):not([data-tab="face"]) #mFloat{
+  background:transparent!important;border:0;box-shadow:none;backdrop-filter:none;
+  justify-content:flex-end;padding:0 2px;margin:4px 10px}
+ body:not([data-tab="liq"]):not([data-tab="face"]) #mToast{
+  background:var(--glass)!important;box-shadow:var(--shadow)}
+}
+</style>
 </head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pbDiaGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".5" stop-color="#f0abfc"/><stop offset="1" stop-color="#ff2e7e"/></linearGradient></defs></svg>
 
 <div id="home">
@@ -5825,9 +5851,9 @@ $('#mHelpM').addEventListener('click',e=>{if(e.target.id=='mHelpM')e.target.hidd
 $('#mAdd').onclick=()=>$('#f').click();
 const PB_MAIN=[['chen','Chèn','wm','wm'],['cat','Cắt','edit','crop'],['lamsach','Làm sạch','rm','rm'],
  ['aidien','AI Điền','bt','spark'],['reshape','Reshape','liq','reshape'],['nangcao','Nâng Cao','bt','bt'],
- ['mat','Chỉnh sửa khuôn mặt','face','face'],['toneda','Tông màu da','skin','skin'],
+ ['mat','Mặt','face','face'],['toneda','Tông màu da','skin','skin'],
  ['morong','Mở rộng AI','bt','expand'],['dieuchinh','Điều Chỉnh','edit','sliders'],
- ['flash','AI Flash (Beta)','flash','spark']];
+ ['flash','AI Flash','flash','spark']];
 function pbMain(){if(protPaint){protPaint=false;syncProtUI()}delete document.body.dataset.tab;if(!document.querySelector('.maincard'))pbMainBar();document.body.classList.remove('pb-sub');document.body.classList.add('pb-main');
  const ta=$('#topApply');if(ta)ta.textContent='Lưu';drawOv()}
 let pbSnap=null;function pbTakeSnap(){try{pbSnap={P:{...P},BD:{...BD},F:{...F},data:data.slice(),BT:{...BT},MK:{...MK},BL:{...BL},filtSel,tab}}catch(e){pbSnap=null}}function pbRestoreSnap(){if(!pbSnap)return;Object.assign(P,pbSnap.P);Object.assign(BD,pbSnap.BD);Object.assign(F,pbSnap.F);data.set(pbSnap.data);Object.assign(BT,pbSnap.BT);Object.assign(MK,pbSnap.MK);Object.assign(BL,pbSnap.BL);filtSel=pbSnap.filtSel;bodyRecompute();faceRecompute();render(1);draw(true);drawOv()}function pbSub(t){if(t!='liq'&&t!='face'&&protPaint){protPaint=false;syncProtUI()}document.body.dataset.tab=t;if(t=='rm'){try{rmC.getContext('2d').clearRect(0,0,G,G);rmDirty=true}catch(e){}}pbTakeSnap();document.body.classList.remove('pb-main');document.body.classList.add('pb-sub');
