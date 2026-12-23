@@ -732,6 +732,128 @@ header #ex{display:none!important}
  #mFloat{background:#121016!important;border-top:1px solid #2c2635}
 }
 </style>
+
+<style id="pb-redo">
+/* ===== REDO 23/12: một trạng thái, một dock, một panel ===== */
+html{-webkit-text-size-adjust:100%}
+body{overscroll-behavior:none}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#homeScroll,#mZone,#panel,.circrow,.ftabs,#mainBar,#mTools{scrollbar-width:none}
+#homeScroll::-webkit-scrollbar,#mZone::-webkit-scrollbar,#panel::-webkit-scrollbar,
+.circrow::-webkit-scrollbar,.ftabs::-webkit-scrollbar,#mainBar::-webkit-scrollbar,
+#mTools::-webkit-scrollbar{display:none}
+@media(max-width:820px){
+ /* Trang chủ: gọn, không editor lọt vào */
+ .hwrap{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 22px}
+ .hbrand{margin-bottom:14px}.hpills{margin-bottom:20px}.hpills button{min-height:56px;font-size:17px}
+ .hgrid{gap:18px 2px}.hgrid .ic{width:56px;height:56px}
+ /* Editor: header một hàng, một nút Lưu */
+ body[data-screen="editor"]{background:#000}
+ header{height:calc(52px + env(safe-area-inset-top,0px));
+  padding:env(safe-area-inset-top,0px) 8px 0;gap:2px;background:#0d0b10!important;
+  border-bottom:1px solid #241d2e;overflow:hidden}
+ header .appicon,header .logo,header #ex,header #hHomeBtn,#mHelp{display:none!important}
+ #mX{display:flex!important;align-items:center;justify-content:center;width:44px;height:44px;
+  flex:none;font-size:26px;color:#fff;background:none;border-radius:50%}
+ #topActions{display:flex;align-items:center;gap:2px;margin-left:auto;min-width:0}
+ #topActions button{min-width:42px;height:44px;padding:0 7px;font-size:19px;color:#fff;
+  display:flex;align-items:center;justify-content:center;border-radius:12px}
+ #topActions button:active{background:#241e2c}
+ #topBack{display:none!important}
+ body.pb-main #topCancel{display:none!important}
+ body.pb-sub #mX{display:none!important}body.pb-sub #topUndo,body.pb-sub #topRedo{display:flex!important;min-width:36px}body.pb-sub #view,body.pb-sub #st{background:#000!important}body.pb-sub[data-tab=rm] #mSheet,body.pb-sub[data-tab=skin] #mSheet,body.pb-sub[data-tab=flash] #mSheet{display:none!important}body.pb-sub[data-tab=rm] #panel,body.pb-sub[data-tab=skin] #panel,body.pb-sub[data-tab=flash] #panel{display:block!important;order:2;flex:none;max-height:42dvh;overflow-y:auto;background:#121016;color:#f5eef3;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}body.pb-sub[data-tab=rm] #panel>h2,body.pb-sub[data-tab=rm] #panel>.sub,body.pb-sub[data-tab=skin] #panel>h2,body.pb-sub[data-tab=skin] #panel>.sub,body.pb-sub[data-tab=skin] #panel>.prot,body.pb-sub[data-tab=skin] #panel>.protrow,body.pb-sub[data-tab=flash] #panel>h2,body.pb-sub[data-tab=flash] #panel>.sub{display:none!important}body.pb-sub #panel .rmtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}body.pb-sub #panel .rmtop span{font-weight:800}body.pb-sub #panel .rmtop button{background:#241a26;color:#fff;border:0;border-radius:12px;padding:9px 14px;font-weight:700}body.pb-sub #panel .rmbar{display:flex;align-items:center;gap:10px;margin:6px 0}body.pb-sub #panel .rmbar .rmgo{flex:1}body.pb-sub #panel .foundrow{display:flex;gap:10px;overflow-x:auto;padding:8px 2px;scrollbar-width:none}body.pb-sub #panel .foundcard{flex:0 0 74px;background:#1d1620;color:#fff;border:2px solid transparent;border-radius:14px;padding:8px 4px;position:relative}body.pb-sub #panel .foundcard.on{border-color:#ff2e4d}body.pb-sub #panel .foundsw{display:block;width:52px;height:52px;border-radius:50%;margin:0 auto 6px}body.pb-sub #panel .flashrow{display:flex;gap:10px;overflow-x:auto;padding:8px 2px;scrollbar-width:none}body.pb-sub #panel .ftabs{display:flex;background:#241a26;border-radius:14px;padding:4px;gap:4px}body.pb-sub #panel .ftabs button{flex:1;background:transparent;color:#cbb8c9;border:0;border-radius:11px;padding:10px;font-weight:700}body.pb-sub #panel .ftabs button.on{background:#3a2438;color:#fff;box-shadow:inset 0 -3px #ff2e4d}body.pb-sub #panel .rmtop span{white-space:nowrap}body.pb-sub #panel .circrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:6px 0}
+ #topCancel{font-size:15px!important;font-weight:600;min-width:52px!important}
+ #topApply{background:#e53935!important;color:#fff;border-radius:999px!important;
+  font-weight:800;font-size:15px!important;padding:0 18px!important;height:40px!important;
+  min-width:72px!important;margin-left:4px}
+ /* Sân ảnh chiếm hết phần còn lại; dock/panel nằm trong luồng, không phủ ảnh */
+ #main{flex:1;min-height:0;display:flex;flex-direction:column;background:#000;position:relative}
+ #rail,#bar,#strip,#msg,#fn{display:none!important}
+ #st{order:1;flex:1;min-height:0;position:relative;display:flex;flex-direction:column;background:#000}
+ #view{flex:1;min-height:0;overflow:auto;background:#000;position:relative;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ #wrap{margin:auto;padding:0;gap:0}
+ #stage{position:relative;line-height:0}
+ canvas{outline:none!important}
+ body.pb-main #st{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+ /* BG nổi góc dưới trái trên ảnh, một hàng gọn */
+ #mFloat{position:absolute;left:10px;right:auto;bottom:10px;top:auto;z-index:40;
+  display:flex;align-items:center;gap:6px;width:auto;max-width:calc(100vw - 76px);
+  padding:0;background:none!important;border:0;pointer-events:none;overflow:visible}
+ #mFloat button{pointer-events:auto;position:static;transform:none;flex:none}
+ #mAdd,#mUn,#mRe,#mRs,#mCmp{display:none!important}
+ #mBg{order:1;height:42px;min-width:0;max-width:178px;padding:0 34px 0 13px;
+  border-radius:999px;background:rgba(13,11,16,.86);color:#fff;border:1px solid #4a3f57;
+  font-size:13px;font-weight:800;white-space:nowrap;backdrop-filter:blur(8px)}
+ #mBg.on{background:linear-gradient(90deg,#ff5c9e,#e91e63);border-color:transparent}
+ #mEye{order:2}#mPaint{order:3}#mBgRedo{order:4}
+ #mFloat .mprot{width:42px;height:42px;border-radius:50%;background:rgba(13,11,16,.86);
+  color:#fff;border:1px solid #4a3f57;font-size:17px;display:flex;align-items:center;
+  justify-content:center;backdrop-filter:blur(8px)}
+ #mFloat .mprot small{display:none}
+ #mFloat .mprot.on{border-color:#e91e63;color:#ff8fbc}
+ #mZoom{order:5;width:auto;height:38px;padding:0 11px;border-radius:999px;
+  background:rgba(13,11,16,.86);color:#fff;border:1px solid #4a3f57;font-size:12.5px;font-weight:700}
+ #mToast{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);z-index:45;
+  width:max-content;max-width:88vw;padding:9px 14px;border-radius:999px;
+  background:rgba(13,11,16,.9);color:#fff;font-size:13.5px;text-align:center;
+  opacity:0;transition:opacity .25s;pointer-events:none}
+ #mToast.show{opacity:1}
+ body.m-hide-float #mFloat{opacity:0}body.m-hide-float #mFloat button{pointer-events:none}
+ /* Dock chủ đạo: đúng một hàng đáy */
+ body.pb-main #mainBar{display:flex!important;gap:8px;overflow-x:auto;
+  position:fixed;left:0;right:0;bottom:0;z-index:60;background:#0d0b10;
+  border-top:1px solid #241d2e;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+  height:calc(96px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+ body.pb-sub #mainBar,body:not([data-screen="editor"]) #mainBar{display:none!important}
+ .maincard{flex:0 0 auto;width:70px;height:78px;border-radius:16px;background:#1d1826;
+  border:1px solid #352c44;color:#f2e7f2;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:6px;font-size:11px;line-height:1.15;padding:6px 4px;text-align:center}
+ .maincard:active{border-color:#e91e63;background:#2c1622}
+ .maincard.fixed{position:sticky;left:0;background:#2c1622;border-color:#e91e63;z-index:2}
+ .mainic{width:38px;height:38px;border-radius:12px;background:#241e2c;display:flex;
+  align-items:center;justify-content:center;color:#ff8fbc}
+ .mainic svg{width:23px;height:23px}
+ #layerBtn{display:none!important}
+ body.pb-main[data-screen="editor"] #layerBtn{display:flex!important;flex-direction:column;
+  align-items:center;justify-content:center;gap:0;position:fixed;right:10px;
+  bottom:calc(106px + env(safe-area-inset-bottom,0px));z-index:55;width:48px;height:48px;
+  background:rgba(13,11,16,.86);color:#fff;border:1px solid #4a3f57;border-radius:14px;font-size:17px}
+ #layerBtn small{font-size:9.5px;line-height:1}
+ /* Panel con thay dock, ảnh co lại theo, không phủ */
+ body.pb-main #mSheet,body.pb-main #panel{display:none!important}
+ body.pb-sub #mSheet{order:2;display:flex!important;flex-direction:column;flex:none;
+  max-height:40dvh;background:#121016;border-top:1px solid #2c2635;
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+ #mHandle{order:1;height:18px;flex:none;display:flex;align-items:center;justify-content:center;touch-action:none}
+ #mHandle i{width:42px;height:5px;border-radius:3px;background:#3a3147;display:block}
+ #mTools{order:2;flex:none;display:flex;gap:4px;overflow-x:auto;padding:2px 8px 4px;
+  -webkit-overflow-scrolling:touch}
+ .mtool{flex:none;min-width:62px;max-width:88px;height:56px;padding:4px 5px;border-radius:13px;
+  color:#b9aebc;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;font-size:11px;line-height:1.15;text-align:center}
+ .mtool i{font-style:normal;line-height:1}.mtool i svg{width:23px;height:23px;display:block}
+ .mtool.on{background:#2c1622;color:#ff8fbc;font-weight:700}
+ #mZone{order:3;min-height:0;overflow-y:auto;padding:2px 14px 10px;
+  display:flex;flex-direction:column;gap:2px;-webkit-overflow-scrolling:touch}
+ body[data-detent="expanded"].pb-sub #mSheet{display:none!important}
+ body[data-detent="expanded"].pb-sub #panel{order:2;display:block!important;width:auto;
+  height:42dvh;flex:none;overflow-y:auto;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));
+  background:#121016;border-top:1px solid #2c2635;border-radius:18px 18px 0 0}
+ body:not([data-detent="expanded"]) #panel{display:none!important}
+ /* Thanh Tô/Xoá nổi trên panel/dock, kéo được, không che slider */
+ #protBar{z-index:80;bottom:calc(104px + env(safe-area-inset-bottom,0px));
+  width:min(430px,94vw);background:rgba(18,16,22,.96);border-color:#3a3147}
+ body.prot-paint #mSheet,body.prot-paint #mainBar,body.prot-paint #layerBtn{display:none!important}body.prot-paint #protBar{bottom:calc(12px + env(safe-area-inset-bottom,0px))}body.pb-main #mFloat{bottom:calc(106px + env(safe-area-inset-bottom,0px))}
+ #protBar:not([hidden]){display:flex}
+ /* Slider to dễ bám, một slider chính */
+ #mZone input[type=range],#panel input[type=range]{height:52px;touch-action:none}
+ #mZone input[type=range]::-webkit-slider-thumb{width:32px;height:32px;margin-top:-14px}
+ .mz-step{width:42px;height:52px;flex:none}
+ .circrow{padding:10px 2px 4px;gap:12px}
+ .ftabs{gap:16px}
+}
+</style>
 </head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pbDiaGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".5" stop-color="#f0abfc"/><stop offset="1" stop-color="#ff2e7e"/></linearGradient></defs></svg>
 
 <div id="home">
@@ -760,14 +882,14 @@ header #ex{display:none!important}
     <div class="aseg" id="authSeg"><button data-authmode="login" class="on">Đăng nhập</button><button data-authmode="signup">Tạo tài khoản</button></div>
     <div class="amethods" id="authMethods">
      <button data-auth="email" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="#ff2e7e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>Email</button>
-     <button data-auth="phone"><svg viewBox="0 0 24 24" fill="none" stroke="#ff2e7e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.8h3"/></svg>SĐT</button>
+     <button data-auth="phone" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#ff2e7e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.8h3"/></svg>SĐT</button>
      <button data-auth="gmail"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>Gmail</button>
      <button data-auth="discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5865F2" d="M20.317 4.37a19.8 19.8 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.3 18.3 0 0 0-5.487 0 13 13 0 0 0-.617-1.25.08.08 0 0 0-.079-.037A19.7 19.7 0 0 0 3.677 4.37a.1.1 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.08.08 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.08.08 0 0 0 .084-.028 14 14 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13 13 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10 10 0 0 0 .372-.292.07.07 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.07.07 0 0 1 .078.01q.181.149.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.08.08 0 0 0 .084.028 19.8 19.8 0 0 0 6.002-3.03.08.08 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.03M8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418m7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg>Discord</button>
-     <button data-auth="facebook"><i aria-hidden="true" style="color:#1877F2">f</i>Facebook</button>
-     <button data-auth="x"><i aria-hidden="true">𝕏</i>X</button>
-     <button data-auth="github"><i aria-hidden="true">GH</i>GitHub</button>
-     <button data-auth="apple"><i aria-hidden="true">A</i>Apple</button>
-     <button data-auth="microsoft"><i aria-hidden="true" style="color:#00a4ef">⊞</i>Microsoft</button>
+     <button data-auth="facebook" hidden><i aria-hidden="true" style="color:#1877F2">f</i>Facebook</button>
+     <button data-auth="x" hidden><i aria-hidden="true">𝕏</i>X</button>
+     <button data-auth="github" hidden><i aria-hidden="true">GH</i>GitHub</button>
+     <button data-auth="apple" hidden><i aria-hidden="true">A</i>Apple</button>
+     <button data-auth="microsoft" hidden><i aria-hidden="true" style="color:#00a4ef">⊞</i>Microsoft</button>
     </div>
     <form id="authForm" novalidate>
      <div class="afield" id="authNameWrap" hidden><label for="authName">Tên hiển thị</label><input class="txt" id="authName" type="text" autocomplete="name" placeholder="Tên của bạn (không bắt buộc)"></div>
@@ -1072,7 +1194,7 @@ function branchRevert(){if(!bSnap)return;Object.assign(BD,bSnap.BD);
  if(bSnap.widthStyle)widthStyle=bSnap.widthStyle;
  if(bSnap.HL)Object.assign(HL,bSnap.HL);if(bSnap.hlWhole!==undefined)hlWhole=bSnap.hlWhole;
  bodyRecompute();render(1);drawOv();say('Đã huỷ thay đổi ở nhánh này.')}
-const DET={face:'<circle cx="12" cy="12.2" r="7.6"/><circle cx="9.3" cy="11" r=".85" fill="currentColor" stroke="none"/><circle cx="14.7" cy="11" r=".85" fill="currentColor" stroke="none"/><path d="M9.2 14.8c.8 1 1.7 1.5 2.8 1.5s2-.5 2.8-1.5"/><path d="M6.4 13.6c.5.4 1.1.5 1.7.3M17.6 13.6c-.5.4-1.1.5-1.7.3"/>',body:'idle',seg:'idle',err:'',manual:false,legsVisible:false,thighsVisible:false,
+const DET={face:'idle',body:'idle',seg:'idle',err:'',manual:false,legsVisible:false,thighsVisible:false,
  faceSource:'none',kneesVisible:false,hiddenPoints:[]};
 let KP=null,showLM=false,kpDrag=null,detectSeq=0;
 let healC=null,healMode='manual',healLast=null,lastHealMask=null;
@@ -1280,7 +1402,7 @@ if(plateBuilt&&plateSrc==srcC&&protStaleOk()){protScheduleRebuild();return true}
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
 plateVer=protVer;plateSrc=srcC;plateBuilt=true;PERF.plateMs=performance.now()-_pt0;PERF.plateN++;return true;
  }catch(e){return false}}
-function draw(){if(!has)return;const _dt0=performance.now();if(rmDirty){const px=rmC.getContext('2d').getImageData(0,0,G,G).data;rmPx=new Uint8Array(G*G);for(let i=0;i<G*G;i++)rmPx[i]=px[i*4];rmDirty=false}
+function draw(force){if(!has)return;if(IS_MOB&&!force&&draw._drag){const _n=performance.now();if(_n-(draw._t||0)<16){if(!draw._raf)draw._raf=requestAnimationFrame(()=>{draw._raf=0;draw(true)});return}draw._t=_n}const _dt0=performance.now();if(rmDirty){const px=rmC.getContext('2d').getImageData(0,0,G,G).data;rmPx=new Uint8Array(G*G);for(let i=0;i<G*G;i++)rmPx[i]=px[i*4];rmDirty=false}
  if(rgPending&&RG1C){gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.activeTexture(gl.TEXTURE2);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,RG1C);gl.activeTexture(gl.TEXTURE3);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,RG2C);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);rgPending=false}
  dilEnsure();manEnsure();
  const plateOk=(autoOn&&autoReady)?plateEnsure():false;
@@ -1706,7 +1828,7 @@ function loop(){if(!down)return;apply(cur,last);last={...cur};draw();requestAnim
 function pmode(){return protPaint?'prot':tab=='rm'?'rm':tab=='face'&&fsub=='acne'?'heal':tab=='liq'?'brush':(tab=='bt'&&btHairMode)?'bthair':(tab=='bt'&&btBrush)?'btrm':tab=='wm'?'wm':tab=='blur'&&BL.mode=='manual'?'blur':tab=='mk'&&MK.mode=='manual'?'makeup':null}
 cv.onpointerdown=e=>{if(!has||e.button===2||e.button===1)return;const p=pos(e);
  if(e.isPrimary===false){down=false;protLast=null;protCursor=null;return}
- if(protPaint){try{cv.setPointerCapture(e.pointerId)}catch(err){}protHist.push(auto.slice());if(protHist.length>16)protHist.shift();down=true;protLast=p;protCursor=p;protPaintSeg(p,p);return}
+ if(protPaint){try{cv.setPointerCapture(e.pointerId)}catch(err){}protHist.push(auto.slice());if(protHist.length>(IS_MOB?8:16))protHist.shift();down=true;protLast=p;protCursor=p;protPaintSeg(p,p);return}
  if(WM.img&&WM.mode=='single'&&(tab=='wm'||WM.apply)){
   const hk=wmHit(p);
   if(hk=='del'){WM.img=null;WM.url='';WM.origUrl='';wmSel=false;wmSave();render();drawOv();say('Đã xoá sticker.');return}
@@ -1745,7 +1867,7 @@ cv.onpointerdown=e=>{if(!has||e.button===2||e.button===1)return;const p=pos(e);
   if(m=='heal'){down=true;healLast=p;healPaint(p,p);return}
  if(m=='rm'){if(rmMode=='pick'){doPick(p);return}down=true;cur=p;if(rmMode=='lasso'){rmLasso=[p];drawOv();return}rmPaint(p);draw();return}
  if(brushBlocked(p))return;
- hist.push(data.slice());hk.push('d');if(hist.length>30){hist.shift();hk.shift()}redo=[];down=true;cur=p;last={...p};loop()};
+ hist.push(data.slice());hk.push('d');if(hist.length>(IS_MOB?12:30)){hist.shift();hk.shift()}redo=[];down=true;cur=p;last={...p};loop()};
 cv.onpointermove=e=>{if(tab=='liq'&&bsub=='manual'&&has){manCursor=pos(e);if(!down)drawOv()}
  if(!down)return;cur=pos(e);const m=pmode();
  if(wmDrag&&WM.img){const g=wmGeomPx();
@@ -3271,7 +3393,7 @@ function protDrawTint(x,w,h){
   x.fillStyle='rgba(255,46,126,.18)';x.fill();
   x.lineWidth=Math.max(2,w*.004);x.strokeStyle='#ff2e7e';x.stroke()}
  x.restore()}
-function syncProtUI(){
+function syncProtUI(){document.body.classList.toggle('prot-paint',!!protPaint);
  const eye=document.getElementById('mEye'),pa=document.getElementById('mPaint'),bar=document.getElementById('protBar');
  if(eye)eye.classList.toggle('on',!!ck);
  if(pa)pa.classList.toggle('on',!!protPaint);
@@ -4242,10 +4364,10 @@ const BTONE={skin:70,bright:45,eyes:55,lips:45,blush:45,hd:50,bgb:35};
 const BTDEF={on:false,amt:0,skin:0,bright:0,eyes:0,lips:0,blush:0,hd:0,bgb:0,
  hair:0,hairCol:'#7a3b1e',vol:0,
  rmAmt:0,expand:0,bgAmt:0,bgMode:'hong',frame:0,frameStyle:'hong',frameText:'Prettie Bunnie ✿',
- filter:'<path d="M4.6 5.4h14.8c-2 2.6-4 4.9-5.8 6.8v5.4a1.6 1.6 0 0 1-2.4 1.4l-1.4-.8a1.6 1.6 0 0 1-.8-1.4v-4.6c-1.8-1.9-3.8-4.2-5.8-6.8z"/>',filterAmt:0};
+ filter:'goc',filterAmt:0};
 const BT={...BTDEF};
 /* Grid ảnh (Tinh chỉnh): ô 1 mặc định là ảnh đang sửa, các ô khác thêm từ máy */
-const GRDEF={on:false,layout:'4',gap:2,radius:4,bg:'<rect x="3.8" y="5.2" width="16.4" height="13.6" rx="4"/><circle cx="9" cy="10.2" r="1.7"/><path d="M4.8 17.2c1.8-2.2 3.4-3.6 4.9-3.6 1.2 0 2.2 1 3.3 2.2 1.4-1.7 2.8-2.7 4.2-2.7.8 0 1.6.5 2.4 1.4"/>',sel:1,cells:[]};
+const GRDEF={on:false,layout:'4',gap:2,radius:4,bg:'#ffffff',sel:1,cells:[]};
 const GR={...GRDEF,cells:[]};
 const GRLAYOUTS={'2h':[2,1,'2 ngang'],'2v':[1,2,'2 dọc'],'3h':[3,1,'3 ngang'],'3v':[1,3,'3 dọc'],'4':[2,2,'4 ô'],'6h':[3,2,'6 ngang'],'6v':[2,3,'6 dọc'],'9':[3,3,'9 ô']};
 let btHist=[],btRedo=[],btFx=null,btSliderPre=null,btMaskC=null,btBrush=false,btBrushLast=null,btBdBase=null;
@@ -5122,9 +5244,10 @@ vw.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;
   drawOv();e.preventDefault()}
  else if(pinch&&ptrs.size>=2){const p=[...ptrs.values()];
   const d=Math.max(10,Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y));
-  zoom=Math.max(.3,Math.min(6,pinch.z*d/pinch.d));fit(1);
-   vw.scrollLeft=pinch.l-((p[0].x+p[1].x)/2-pinch.mx);
-   vw.scrollTop=pinch.t-((p[0].y+p[1].y)/2-pinch.my);e.preventDefault()}
+  zoom=Math.max(.3,Math.min(6,pinch.z*d/pinch.d));
+   const _sl=pinch.l-((p[0].x+p[1].x)/2-pinch.mx),_st=pinch.t-((p[0].y+p[1].y)/2-pinch.my);
+   if(!pinch.raf)pinch.raf=requestAnimationFrame(()=>{pinch.raf=0;fit(1);
+    vw.scrollLeft=_sl;vw.scrollTop=_st});e.preventDefault()}
  else if(panTouch&&ptrs.size==1){vw.scrollLeft=panTouch.l-(e.clientX-panTouch.x);
   vw.scrollTop=panTouch.t-(e.clientY-panTouch.y)}});
 const ptrEnd=e=>{ptrs.delete(e.pointerId);
@@ -5383,7 +5506,7 @@ const _render0=render;render=function(f){_render0(f);mSync()};
 const _say0=say;say=function(t){_say0(t);mToast(t)};
 const _fit0=fit;fit=function(light){_fit0(light);mStageSync()};
 if(window.ResizeObserver){let mRaf=0;
- new ResizeObserver(()=>{cancelAnimationFrame(mRaf);mRaf=requestAnimationFrame(()=>{if(has)fit()})}).observe($('#view'))}
+ let _vw0=0,_vh0=0;new ResizeObserver(()=>{const v=$('#view');if(Math.abs(v.clientWidth-_vw0)<3&&Math.abs(v.clientHeight-_vh0)<3)return;_vw0=v.clientWidth;_vh0=v.clientHeight;cancelAnimationFrame(mRaf);mRaf=requestAnimationFrame(()=>{if(has)fit(1)})}).observe($('#view'))}
 mMQ.addEventListener&&mMQ.addEventListener('change',()=>{mSync();fit()});
 /* nút nổi + header mobile */
 $('#mX').onclick=()=>{if(has)$('#x').click();else say('Chưa có ảnh nào đang mở.')};
@@ -5396,18 +5519,18 @@ const PB_MAIN=[['chen','Chèn','wm','wm'],['cat','Cắt','edit','crop'],['lamsac
  ['mat','Chỉnh sửa khuôn mặt','face','face'],['toneda','Tông màu da','skin','skin'],
  ['morong','Mở rộng AI','bt','expand'],['dieuchinh','Điều Chỉnh','edit','sliders'],
  ['flash','AI Flash (Beta)','flash','spark']];
-function pbMain(){if(!document.querySelector('.maincard'))pbMainBar();document.body.classList.remove('pb-sub');document.body.classList.add('pb-main');
+function pbMain(){delete document.body.dataset.tab;if(!document.querySelector('.maincard'))pbMainBar();document.body.classList.remove('pb-sub');document.body.classList.add('pb-main');
  const ta=$('#topApply');if(ta)ta.textContent='Lưu';drawOv()}
-function pbSub(t){document.body.classList.remove('pb-main');document.body.classList.add('pb-sub');
+let pbSnap=null;function pbTakeSnap(){try{pbSnap={P:{...P},BD:{...BD},F:{...F},data:data.slice(),BT:{...BT},MK:{...MK},BL:{...BL},filtSel,tab}}catch(e){pbSnap=null}}function pbRestoreSnap(){if(!pbSnap)return;Object.assign(P,pbSnap.P);Object.assign(BD,pbSnap.BD);Object.assign(F,pbSnap.F);data.set(pbSnap.data);Object.assign(BT,pbSnap.BT);Object.assign(MK,pbSnap.MK);Object.assign(BL,pbSnap.BL);filtSel=pbSnap.filtSel;bodyRecompute();faceRecompute();render(1);draw(true);drawOv()}function pbSub(t){document.body.dataset.tab=t;pbTakeSnap();document.body.classList.remove('pb-main');document.body.classList.add('pb-sub');
  const ta=$('#topApply');if(ta)ta.textContent='Áp dụng';
  if(t=='flash'){tab='flash';render();drawOv();return}
  const prevTab=tab;tab=t;if(t=='blur'&&prevTab!='blur')blDefaultLevel();mark();render(1);drawOv()}
 function pbMainBar(){const bar=$('#mainBar');if(!bar)return;try{bcSvg('spark')}catch(e){setTimeout(pbMainBar,300);return}
  bar.innerHTML=PB_MAIN.map(m=>`<button class="maincard${m[0]=='chen'?' fixed':''}" data-main="${m[0]}" data-tab="${m[2]}">
   <span class="mainic">${bcSvg(m[3])}</span><span>${m[1]}</span></button>`).join('');
- bar.querySelectorAll('[data-main]').forEach(b=>b.onclick=()=>pbSub(b.dataset.tab))}
+ bar.querySelectorAll('[data-main]').forEach(b=>b.onclick=()=>{const k=b.dataset.main;if(k=='cat')mSelKey.edit='editgroup:Cắt ảnh';else if(k=='dieuchinh')mSelKey.edit='editgroup:Tuỳ chỉnh';else if(k=='reshape'){bsub='manual';mDetailClosed=false}pbSub(b.dataset.tab);if(k=='aidien'||k=='morong'||k=='nangcao'){const want=k=='nangcao'?'Làm đẹp':'Hậu cảnh';const t=mTools.find(x=>x.label&&x.label.includes(want));if(t){mSelKey[tab]=t.key;mToolsRender();mZoneRender()}}})}
 requestAnimationFrame(()=>pbMainBar());setTimeout(()=>{if(!document.querySelector('.maincard'))pbMainBar()},900);document.body.classList.add('pb-main');
-{const lb=$('#layerBtn');if(lb)lb.onclick=()=>{const e=$('#mEye');if(e)e.click()}}
+{const lb=$('#layerBtn');if(lb)lb.onclick=()=>pbSub('wm')}
 const FLASH_STYLES=[['Velvet Hour','phim','linear-gradient(135deg,#5b2a4a,#c98a5a)'],
  ['Afterglow','nang','linear-gradient(135deg,#ff9e7a,#ffd9a0)'],
  ['Silver Muse','den','linear-gradient(135deg,#cfd4dc,#5a6068)'],
@@ -5428,8 +5551,8 @@ function flashPanel(){return `<div class="rmtop"><button data-flashcancel>Hủy<
  +'<p class="hint">Chạm thẻ mới áp phong cách, không tự áp. Hủy quay về trước.</p>'}
 $('#mUn').onclick=()=>$('#un').click();
 {const tc=$('#topCancel'),ta=$('#topApply'),tr=$('#topRs'),tcp=$('#topCmp');
- if(tc)tc.onclick=()=>pbMain();
- const tb=$('#topBack');if(tb)tb.onclick=()=>{const x=$('#x');if(x)x.click()};
+ if(tc)tc.onclick=()=>{pbRestoreSnap();pbMain();say('Đã huỷ thay đổi.')};
+ const tb=$('#topBack');if(tb)tb.onclick=()=>showHome('main');
  const tu=$('#topUndo'),tre=$('#topRedo');
  if(tu)tu.onclick=()=>$('#un').click();if(tre)tre.onclick=()=>$('#re').click();
  if(ta)ta.onclick=()=>{if(document.body.classList.contains('pb-sub')){pbMain();return}
@@ -5473,8 +5596,8 @@ protBarSync();syncProtUI();
  hd.addEventListener('pointermove',e=>{if(drag&&Math.abs(e.clientY-drag.y)>8)drag.moved=true});
  hd.addEventListener('pointerup',e=>{if(!drag)return;const dy=e.clientY-drag.y;drag=null;
   if(dy<-36)mSetDetent(mDetent=='collapsed'?'normal':'expanded');
-  else if(dy>36)mSetDetent(mDetent=='expanded'?'normal':'collapsed');
-  else mSetDetent(mDetent=='normal'?'collapsed':'normal')});
+  else if(dy>36)mSetDetent('normal');
+  else mSetDetent(mDetent=='expanded'?'normal':'expanded')});
  hd.addEventListener('pointercancel',()=>drag=null)}
 /* chạm 2 lần: phóng vừa màn hình / thu về (ngoài chế độ cọ) + chạm 2 ngón mọi lúc */
 {let lastTap=0,lastXY=null,twoDown=0;
@@ -5527,7 +5650,7 @@ window.BC={WM,AI,drawWM,drawOv,wmHit,wmState:()=>({sel:wmSel,mode:WM.mode,x:WM.x
  BL,blPaint,blEnsure,BT,btAction,btPaintRm,btPaintHair,btHairState:()=>({mode:btHairMode,size:btHairSize,view:btHairView,add:!!btHairAdd,erase:!!btHairErase}),btUndo,btRedoFn,btCompositeInto,btState:()=>({...BT,hist:btHist.length,redo:btRedo.length}),GR,grAction,grCompose,edApply,grState:()=>({on:GR.on,layout:GR.layout,sel:GR.sel,gap:GR.gap,radius:GR.radius,bg:GR.bg,cells:GR.cells.map(c=>!!c)}),MK,MKPRESETS,mkState:()=>({aegyo:MK.aegyo,aegyoAmt:MK.aegyoAmt,hl:MK.hl,hlAmt:MK.hlAmt,lipShape:MK.lipShape,lipShapeAmt:MK.lipShapeAmt}),mkApplyPreset,mkPaint,mkUndo,mkRedoFn,mkClear,mkAutoDraw,mkDrawManual,mkState:()=>({mode:MK.mode,preset:MK.preset,amt:MK.amt,lash:MK.lash,freckles:MK.freckles,hist:mkHist.length,redo:mkRedo.length,hasLayer:!!mkC}),P,MKC,getLM:()=>LM,protPaintSeg,protUndo,toggleEye,togglePaint,redoBg,protState:()=>({paint:protPaint,erase:protErase,brush:protBrush,ck,autoOn,autoReady,bgUserOff,maskQuality,plateQuality,seg:DET.seg,hist:protHist.length,pad:maskPadCells}),autoMask:()=>auto,blUndo,blClear,blCompositeInto,blFaceEllipse,blEffMask,wmEditOpen,wmEditState:()=>({open:WME.open,tool:WME.tool,brush:WME.brush,soft:WME.soft,zoom:WME.zoom,crop:{...WME.crop},hist:WME.hist.length,w:WME.work?WME.work.width:0,h:WME.work?WME.work.height:0,scale:WME.scale,ox:WME.ox,oy:WME.oy}),
  setKP:k=>{KP=k},deliverExport,expIsMobile,expPreview,brush:B,applyBrush:apply,dataField:()=>data,histState:()=>({hist:hist.length,redo:redo.length}),bodyState:()=>({bsub,shapeSel,shapeAmt,eoSel,bustMode,bustPre,hipMode,armMode,armRange,bustPos,widthStyle}),setWidthStyle:v=>{widthStyle=v;bodyRecompute()},setBranch,blSet:(k,v)=>{BL[k]=v;blFx=null;drawOv()},mTools:()=>mTools.map(t=>t.type+':'+t.label),mSelect:k=>{mSelKey[tab]=k;mToolsRender();mZoneRender()}};
 
-try{mpLoad().catch(()=>{})}catch(e){} // tải sẵn model nhận diện, lỗi sẽ báo rõ khi nạp ảnh
+/* Model nhận diện tải lười khi nạp ảnh, mở app không chờ/không tốn pin. */
 </script>
 <script>
 /* ===== Trang chủ + bố cục PrettyUp ===== */
@@ -5713,7 +5836,7 @@ const RAIL_LABEL={liq:'Thân hình',face:'Mặt',mk:'Trang điểm',skin:'Da',bt
 /* trang chủ */
 const FEATURES=[['face','Mặt'],['skin','Da'],['mk','Trang điểm'],['liq','Thân hình'],['rm','Loại bỏ'],
  ['blur','Làm mờ'],['edit','Tinh chỉnh'],['grid','Grid ảnh'],['wm','Nhãn dán'],['bt','Làm đẹp AI'],
- ['heal','Xoá vết'],['drafts','Hộp nháp']];
+ ['heal','Xoá vết'],['flash','AI Flash']];
 let pendingFeature=null;
 $('#hIcon').src=document.querySelector('.appicon').src;
 $('#hCam').innerHTML=bcSvg('cam')+'Máy ảnh';
@@ -5738,14 +5861,14 @@ function enterEditor(feat){document.body.dataset.screen='editor';mDetailClosed=t
  if(feat&&feat!='drafts'){if(feat=='heal'){tab='face';fsub='acne'}
   else if(feat=='grid'){tab='edit';mSelKey.edit='editgroup:Khung·Bộ lọc·Grid';
    if(typeof GR!=='undefined')GR.on=true}
-  else tab=feat;
+  else if(feat=='flash'){tab='flash'}else tab=feat;
   opt=0;if(tab=='blur')blDefaultLevel();
   if(tab=='bt'||tab=='wm'||tab=='blur'){ck=false;orig=0}mark();render(1);drawOv();
   if(feat=='grid'){const d=[...document.querySelectorAll('#panel details.acc')]
     .find(x=>x.querySelector('summary').textContent.includes('Grid ảnh'));
    if(d){d.open=true;d.scrollIntoView({block:'start'})}mSync()}}
  else if(tab=='blur'){blDefaultLevel();mark();render(1);drawOv()}
- requestAnimationFrame(()=>fit())}
+ if(feat&&feat!='drafts')pbSub(tab);else pbMain();requestAnimationFrame(()=>fit())}
 function openFeature(feat){if(feat=='drafts'){showHome('drafts');return}
  if(has){enterEditor(feat);return}
  pendingFeature=feat;$('#f').click()}
@@ -6572,10 +6695,23 @@ mSync();
   applying=false;
  });
  applyTheme(); applyLang();
- mo.observe(document.body,{subtree:true,childList:true,characterData:true,
+ if(lang!=='vi')mo.observe(document.body,{subtree:true,childList:true,characterData:true,
   attributes:true,attributeFilter:['title','placeholder','aria-label']});
  if(window.BC)BC.prefsState=()=>({lang,theme});
 })();
 </script>
 
+
+<script>
+/* REDO glue: trạng thái kéo cho draw-throttle + fit khi xoay máy */
+(()=>{const on=e=>{if(e.target.closest&&e.target.closest('input[type=range],#c,#ov'))draw._drag=true};
+ const off=()=>{if(draw._drag){draw._drag=false;if(has)draw(true)}};
+ document.addEventListener('pointerdown',on,true);
+ document.addEventListener('pointerup',off,true);
+ document.addEventListener('pointercancel',off,true);
+ let rt=0;addEventListener('orientationchange',()=>{clearTimeout(rt);
+  rt=setTimeout(()=>{if(has)fit(1)},250)});
+ if(!document.body.dataset.screen)document.body.dataset.screen='home';
+})();
+</script>
 </body></html>
