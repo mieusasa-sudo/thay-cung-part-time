@@ -1,5 +1,5 @@
 {
- "version": "2.5.0",
- "notes": "2.5.0: Them phong Film Studio (13 cong cu AI Film Studio bo vao Subbie, xai tai cho): Tao hinh ComfyUI ngay trong app (prompt/model/kho/steps), Tao video anh chuyen dong + Wan2.2 qua workflow ComfyUI, Cat ghep FFmpeg (cat/doi kho/chu/toc do/ghep nhac), Phu de nghe thoai ra SRT + dot sub, muc Ket qua, danh sach 13 cong cu (mon nang Fish/AudioCraft/Manim/HyperFrames/Three.js/Blender MCP/LosslessCut mo ngoai). Doi giao dien toan app sang tong matcha hong dau (nen sage, the trang kem bo tron, nut hong dau). Gom ca 2.4.1 Tu dien cam xuc + 2.4.2 don giao dien + 2.4.3 Edit Video mot man hinh.",
+ "version": "2.5.1",
+ "notes": "2.5.1: Sua Film Studio bao HTTP 404 + o Model trong: nap checkpoint tu thu muc ComfyUI ke ca khi ComfyUI chua bat (quet models/checkpoints tren dia gop voi API), thong bao loi tieng Viet ro rang thay HTTP 404 tro (chua bat ComfyUI / chua do thay / chua co checkpoint / model dang diffusion_models Krea2-Wan), bam Bat ComfyUI tu cho va nap lai model, mo tab Film Studio tu kiem tra lai.",
  "url": "subbie-update.b64"
 }
