@@ -1,5 +1,5 @@
 {
- "version": "2.7.5",
- "notes": "2.7.5: Them LoRA DZX Natural Girl Next Door cho model MOSS trong Thu vien LoRA: the anh mau mo ta 1 dong, bam the la tao anh luon, app tu them trigger dzxmodel, chay chuan 30 buoc CFG3 euler sgm_uniform do manh 1.0 (khong chong MOSS Turbo). Cai bang Cai-Krea2-CyberRealistic-GGUF-v8.bat (them DZX 69MB tai tu dong free khong Buzz, file da co thi bo qua). Cap nhat xong tat han Subbie mo lai.",
+ "version": "2.7.6",
+ "notes": "2.7.6: Thu vien LoRA them 2 the moi, bam the la tao anh luon: DZX co gai nha ben cho model MOSS (trigger dzxmodel, 30 buoc CFG3 euler sgm_uniform) va Asian Thick influencer cho Krea2 (trigger asig2, 8 buoc er_sde simple). Cai bang Cai-Krea2-CyberRealistic-GGUF-v8.bat (DZX 69MB + Asian Thick 218MB tai tu dong free khong Buzz, file da co thi bo qua). Cap nhat xong tat han Subbie mo lai.",
  "url": "subbie-update.b64"
 }
