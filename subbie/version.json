@@ -1,5 +1,5 @@
 {
- "version": "2.5.4",
- "notes": "2.5.4: gom 3 sua Film Studio. (1) O Model Tao hinh tu nap lai khi mo o Model, quay lai cua so, truoc khi bam Tao hinh va sau khi tao xong; may chu hoi ca 2 API ComfyUI gop quet dia ke ca extra_model_paths.yaml va symlink. (2) Tao video bo o dan workflow JSON: workflow Wan2.2 dung san trong app, chi nhap prompt chuyen dong + anh dau tuy chon + kho + do dai roi bam Tao video; app tu tim model TI2V 5B hoac cap T2V 14B high/low + umt5 + wan vae, thieu file nao bao ro file do. (3) Negative mac dinh Tao hinh bo sung plastic skin, smooth skin, fake skin, AI look, airbrushed, doll-like, tay/mat loi, watermark + goi y prompt chat luong da that.",
+ "version": "2.6.0",
+ "notes": "2.6.0: doi toan bo giao dien sang bo cuc CapCut (thanh tren, rail cong cu doc ben trai, preview giua, panel thuoc tinh ben phai, timeline duoi cung; Edit Video giu timeline that), giu tong matcha hong dau va moi chuc nang Long Tieng/Sub/Edit Video/Film Studio/Truyen Cam. Logo Subbie phan vang (nen + chu SUB) doi sang mau matcha, favicon cung doi.",
  "url": "subbie-update.b64"
 }
