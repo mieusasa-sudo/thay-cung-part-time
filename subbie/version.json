@@ -1,5 +1,5 @@
 {
- "version": "2.6.2",
- "notes": "2.6.2: Timeline Edit Video gon kieu CapCut (thumbnail + song am tren khoi clip, keo doan phim len/xuong/trai/phai tu do giua cac lop, moi lop co nut khoa/an-hien/tat tieng ap dung ca xem truoc lan xuat video); sua hieu ung zoom Ken Burns chay that o khung xem truoc (3 nut mau Zoom nhe/Zoom ro/Thu nho dan) va xuat video zoom dung, do dai giu nguyen, nhanh hon rat nhieu; AI Edit video khong co tieng khong con chet ma 1 (bo qua phu de, van tach canh dung du an, bao ro tieng Viet); Ket qua Film Studio thanh grid thumbnail anh/video bam xem lon, giu nut Tai/Xoa, khong con danh sach ten file.",
+ "version": "2.6.3",
+ "notes": "2.6.3: Mep vang hai dau clip tren timeline Edit Video sieu mong (vet mau con 3px, vien clip 1px, nut chuyen canh de chong len mep noi) nen hai video khit noi lien nhau, van nam keo trim de dang; sua tai link Instagram/Facebook/TikTok bi chan dang nhap/gioi han doi tuong xem (reel Instagram han che): bo tham so theo doi khoi link, tu thu lai bang cookies Edge roi Chrome tren may da dang nhap san, loi bao ro tieng Viet cach xu ly.",
  "url": "subbie-update.b64"
 }
