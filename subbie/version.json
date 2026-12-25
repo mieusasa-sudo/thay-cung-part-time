@@ -1,5 +1,5 @@
 {
- "version": "2.6.7",
- "notes": "2.6.7: Film Studio Tao hinh nap duoc model .gguf (UnetLoaderGGUF) - dung Krea2 CyberRealistic GGUF cai bang file Cai-Krea2-CyberRealistic-GGUF.bat. Model Krea2 tu chay chuan Turbo 8 steps CFG 1, negative zero-out, khong chay anh du de steps cao. Cap nhat xong tat han Subbie mo lai.",
+ "version": "2.6.8",
+ "notes": "2.6.8: Film Studio Tao hinh model Krea2 tu gan LoRA Real Skin 0.8 + Candid Amateur iPhone 0.7 neu co trong models/loras, tu them trigger r3alsk1n/cndamiph vao prompt, chong anh nhua. Gom ca 2.6.7 nap model GGUF chuan Turbo 8 steps CFG 1. Cai model+LoRA bang Cai-Krea2-CyberRealistic-GGUF.bat. Cap nhat xong tat han Subbie mo lai.",
  "url": "subbie-update.b64"
 }
