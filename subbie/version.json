@@ -1,5 +1,5 @@
 {
- "version": "2.7.10",
- "notes": "2.7.10: Khoi DV camcorder doi thanh muc Mau canh chung (mac dinh thu gon, bam moi mo danh sach mau; DV camcorder la 1 mau trong do, sau them mau khac duoc). Ngay prompt chuyen dong co nut Tao anh luon tu prompt nay: ve anh dau doc 9:16 bang model anh dang chon roi tu gan lam Anh dau cho video; moi the canh cung co nut Tao anh dau. Nut Tao video giu nguyen. Cap nhat xong tat han Subbie mo lai.",
+ "version": "2.7.11",
+ "notes": "2.7.11: Them che do toi toan app (chi tong xanh matcha dam, bo hong dau trong che do toi) - nut Sang/Toi o thanh tren, nho lua chon, chua chon thi theo he thong. Gom ca 2.7.10: muc Mau canh chung (DV camcorder la 1 mau, mac dinh thu gon) + nut Tao anh luon tu prompt nay / Tao anh dau tren the canh: ve anh dau doc 9:16 bang model anh dang chon roi tu gan lam Anh dau cho video. Cap nhat xong tat han Subbie mo lai.",
  "url": "subbie-update.b64"
 }
