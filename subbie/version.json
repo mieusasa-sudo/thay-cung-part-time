@@ -1,5 +1,5 @@
 {
- "version": "2.6.4",
- "notes": "2.6.4: Sua nut Phat trong Edit Video chi phat doan dau roi dung: dong ho phat lien tuc toan timeline, playhead chay qua het cac clip lop chinh noi tiep nhau va ca clip lop phu dai hon lop chinh (tong thoi gian tinh ca lop phu), video chinh + lop phu tu dong bo theo playhead, dung dung cuoi timeline.",
+ "version": "2.6.5",
+ "notes": "2.6.5: Sua Ken Burns dung im khi test: tick zoom/rung la app tu phat thu clip dang chon tu dau de thay hieu ung ngay, co nut Xem thu zoom/rung, tien do zoom tinh theo thoi gian video. Them hieu ung rung (shake) that: preset nhe/vua/manh + do manh + toc do, preview rung va xuat video rung that (phong khung du le, crop dao dong tung frame).",
  "url": "subbie-update.b64"
 }
