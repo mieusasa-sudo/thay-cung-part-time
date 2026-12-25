@@ -1,5 +1,5 @@
 {
- "version": "2.6.6",
- "notes": "2.6.6: Film Studio khoi ComfyUI gon mot hang mot nut Bat ComfyUI, duong dan/kiem tra giau vao nut banh rang Nang cao. O chon model Tao hinh hien tat ca model tai ve: checkpoints + diffusion_models/unet + extra_model_paths + thu muc model quanh ComfyUI, chia nhom, mo ta tieng Viet duoi o chon (realistic/anime/game 3D/Krea2/Wan video...). Chon diffusion thi dung workflow UNET+CLIP+VAE, model ngoai thu muc chuan tu gan vao dung cho. Ket qua Film Studio dang grid thumbnail anh/video (tu 2.6.2) - cap nhat xong tat han Subbie mo lai moi thay.",
+ "version": "2.6.7",
+ "notes": "2.6.7: Film Studio Tao hinh nap duoc model .gguf (UnetLoaderGGUF) - dung Krea2 CyberRealistic GGUF cai bang file Cai-Krea2-CyberRealistic-GGUF.bat. Model Krea2 tu chay chuan Turbo 8 steps CFG 1, negative zero-out, khong chay anh du de steps cao. Cap nhat xong tat han Subbie mo lai.",
  "url": "subbie-update.b64"
 }
