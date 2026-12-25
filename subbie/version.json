@@ -1,5 +1,5 @@
 {
- "version": "2.6.3",
- "notes": "2.6.3: Mep vang hai dau clip tren timeline Edit Video sieu mong (vet mau con 3px, vien clip 1px, nut chuyen canh de chong len mep noi) nen hai video khit noi lien nhau, van nam keo trim de dang; sua tai link Instagram/Facebook/TikTok bi chan dang nhap/gioi han doi tuong xem (reel Instagram han che): bo tham so theo doi khoi link, tu thu lai bang cookies Edge roi Chrome tren may da dang nhap san, loi bao ro tieng Viet cach xu ly.",
+ "version": "2.6.4",
+ "notes": "2.6.4: Sua nut Phat trong Edit Video chi phat doan dau roi dung: dong ho phat lien tuc toan timeline, playhead chay qua het cac clip lop chinh noi tiep nhau va ca clip lop phu dai hon lop chinh (tong thoi gian tinh ca lop phu), video chinh + lop phu tu dong bo theo playhead, dung dung cuoi timeline.",
  "url": "subbie-update.b64"
 }
