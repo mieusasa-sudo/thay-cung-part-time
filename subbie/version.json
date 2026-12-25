@@ -1,5 +1,5 @@
 {
- "version": "2.5.1",
- "notes": "2.5.1: Sua Film Studio bao HTTP 404 + o Model trong: nap checkpoint tu thu muc ComfyUI ke ca khi ComfyUI chua bat (quet models/checkpoints tren dia gop voi API), thong bao loi tieng Viet ro rang thay HTTP 404 tro (chua bat ComfyUI / chua do thay / chua co checkpoint / model dang diffusion_models Krea2-Wan), bam Bat ComfyUI tu cho va nap lai model, mo tab Film Studio tu kiem tra lai.",
+ "version": "2.5.2",
+ "notes": "2.5.2: Film Studio gon lai theo y Nhien: xoa muc Cat ghep FFmpeg va Phu de nghe thoai ra SRT khoi tab Film Studio (cat ghep dung tab Edit Video, phu de dung tab Sub/Long Tieng nhu cu); bo phan zoom/lia anh tinh o muc Tao video, Tao video chi con Wan2.2 qua ComfyUI tao chuyen dong that (dan workflow API JSON, ghi __PROMPT__/__SEED__). Giu Tao hinh, Tao video Wan2.2, Ket qua va danh sach 13 cong cu.",
  "url": "subbie-update.b64"
 }
