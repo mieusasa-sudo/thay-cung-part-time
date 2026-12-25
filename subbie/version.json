@@ -1,5 +1,5 @@
 {
- "version": "2.6.0",
- "notes": "2.6.0: doi toan bo giao dien sang bo cuc CapCut (thanh tren, rail cong cu doc ben trai, preview giua, panel thuoc tinh ben phai, timeline duoi cung; Edit Video giu timeline that), giu tong matcha hong dau va moi chuc nang Long Tieng/Sub/Edit Video/Film Studio/Truyen Cam. Logo Subbie phan vang (nen + chu SUB) doi sang mau matcha, favicon cung doi.",
+ "version": "2.6.1",
+ "notes": "2.6.1: Edit Video co nut Hoan tac/Lam lai (Ctrl+Z/Ctrl+Y, toi da 60 buoc); nhieu layer lop phu xep chong len video chinh (toi da 6 lop, keo doi moc/doi lop, keo tren khung xem truoc doi vi tri, xuat that); o grid Video da tai len de dung lai (+ Chinh / Lop / Nhac nen, tim/loc/keo tha); panel Nhac nen & mau toan video de hieu (slider co so %, nut ve mau goc); gop panel trung: chu tieu de + phu de SRT mot cho duy nhat, nhac nen mot cho duy nhat; thu vien font thu gon mac dinh dong; o nhap chu tieu de nhieu dong; keo gian/thu gon panel trai-thuoc tinh-timeline theo y, nho co panel.",
  "url": "subbie-update.b64"
 }
