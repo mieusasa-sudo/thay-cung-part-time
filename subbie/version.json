@@ -1,5 +1,5 @@
 {
- "version": "2.5.2",
- "notes": "2.5.2: Film Studio gon lai theo y Nhien: xoa muc Cat ghep FFmpeg va Phu de nghe thoai ra SRT khoi tab Film Studio (cat ghep dung tab Edit Video, phu de dung tab Sub/Long Tieng nhu cu); bo phan zoom/lia anh tinh o muc Tao video, Tao video chi con Wan2.2 qua ComfyUI tao chuyen dong that (dan workflow API JSON, ghi __PROMPT__/__SEED__). Giu Tao hinh, Tao video Wan2.2, Ket qua va danh sach 13 cong cu.",
+ "version": "2.5.3",
+ "notes": "2.5.3: sua o Model trong tab Film Studio khong chon duoc model du ComfyUI dang chay va Tao hinh duoc: giao dien tu nap lai danh sach model khi mo o Model, quay lai cua so, truoc khi bam Tao hinh va sau khi tao xong; may chu hoi ca 2 API ComfyUI (/models/checkpoints + object_info) gop voi quet dia ke ca extra_model_paths.yaml va thu muc symlink; dang chay ma chua thay model thi quet lai ngay.",
  "url": "subbie-update.b64"
 }
