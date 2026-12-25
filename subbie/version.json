@@ -1,5 +1,5 @@
 {
- "version": "2.7.9",
- "notes": "2.7.9: Thu vien Checkpoint/Model + LoRA mac dinh thu gon, bam moi xo. Anh minh hoa the la NGUOI (bo meo CyberRealisticXL, bo mat ho Chroma), anh the to hon 152px. Ten the ngan gon nam gon trong khung, khong cut chu: Krea2 Turbo goc Q4 (ban goc nen nhe, nhanh 8 buoc) / Krea2 CyberRealistic v4 (train them nguoi that, da that nhat) / Krea2 SuMei (train SuMei vong 10, thien gai chau A) / CyberRealistic XL (SDXL sach net hoi studio). Cap nhat xong tat han Subbie mo lai.",
+ "version": "2.7.10",
+ "notes": "2.7.10: Khoi DV camcorder doi thanh muc Mau canh chung (mac dinh thu gon, bam moi mo danh sach mau; DV camcorder la 1 mau trong do, sau them mau khac duoc). Ngay prompt chuyen dong co nut Tao anh luon tu prompt nay: ve anh dau doc 9:16 bang model anh dang chon roi tu gan lam Anh dau cho video; moi the canh cung co nut Tao anh dau. Nut Tao video giu nguyen. Cap nhat xong tat han Subbie mo lai.",
  "url": "subbie-update.b64"
 }
