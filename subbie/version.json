@@ -1,5 +1,5 @@
 {
- "version": "2.5.3",
- "notes": "2.5.3: sua o Model trong tab Film Studio khong chon duoc model du ComfyUI dang chay va Tao hinh duoc: giao dien tu nap lai danh sach model khi mo o Model, quay lai cua so, truoc khi bam Tao hinh va sau khi tao xong; may chu hoi ca 2 API ComfyUI (/models/checkpoints + object_info) gop voi quet dia ke ca extra_model_paths.yaml va thu muc symlink; dang chay ma chua thay model thi quet lai ngay.",
+ "version": "2.5.4",
+ "notes": "2.5.4: gom 3 sua Film Studio. (1) O Model Tao hinh tu nap lai khi mo o Model, quay lai cua so, truoc khi bam Tao hinh va sau khi tao xong; may chu hoi ca 2 API ComfyUI gop quet dia ke ca extra_model_paths.yaml va symlink. (2) Tao video bo o dan workflow JSON: workflow Wan2.2 dung san trong app, chi nhap prompt chuyen dong + anh dau tuy chon + kho + do dai roi bam Tao video; app tu tim model TI2V 5B hoac cap T2V 14B high/low + umt5 + wan vae, thieu file nao bao ro file do. (3) Negative mac dinh Tao hinh bo sung plastic skin, smooth skin, fake skin, AI look, airbrushed, doll-like, tay/mat loi, watermark + goi y prompt chat luong da that.",
  "url": "subbie-update.b64"
 }
