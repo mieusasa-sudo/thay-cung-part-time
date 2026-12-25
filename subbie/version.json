@@ -1,5 +1,5 @@
 {
- "version": "2.7.4",
- "notes": "2.7.4: Them ho tro model MOSS-Image SFT trong Film Studio: the moss_image_sft_int8 trong Thu vien, bam la tao anh luon, app tu chon encoder qwen3.5_9b + VAE flux2-vae_small, latent Flux2, Turbo 8 buoc CFG1 neu bat the MOSS Turbo, tat thi 25 buoc CFG2.5 er_sde. Thu vien LoRA: the Checkpoint/Model + LoRA anh mau mo ta 1 dong, bam the tao anh luon, nut Bat/Tat de tron. Cai bang Cai-Krea2-CyberRealistic-GGUF-v7.bat (them MOSS int8 5.41GB + encoder 7.34GB + VAE 0.25GB + Turbo LoRA, tat ca free tai tu dong; MOSS can ComfyUI 0.42+). Cap nhat xong tat han Subbie mo lai.",
+ "version": "2.7.5",
+ "notes": "2.7.5: Them LoRA DZX Natural Girl Next Door cho model MOSS trong Thu vien LoRA: the anh mau mo ta 1 dong, bam the la tao anh luon, app tu them trigger dzxmodel, chay chuan 30 buoc CFG3 euler sgm_uniform do manh 1.0 (khong chong MOSS Turbo). Cai bang Cai-Krea2-CyberRealistic-GGUF-v8.bat (them DZX 69MB tai tu dong free khong Buzz, file da co thi bo qua). Cap nhat xong tat han Subbie mo lai.",
  "url": "subbie-update.b64"
 }
