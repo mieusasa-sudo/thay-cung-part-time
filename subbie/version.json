@@ -1,5 +1,5 @@
 {
- "version": "2.7.0",
- "notes": "2.7.0: Film Studio Tao hinh them o Phong cach Krea2: Anh that candid (mac dinh, Real Skin + Candid + Selfie POV + RawSnap v1 la chinh/thieu v1 dung v2), DreamCoser mong dep (LoRA DreamCoser Realism 0.9 + Real Skin 0.5, tu them trigger dreamcos style), RawSnap v3 LoKr (v3 1.2 + v2 0.35, LoKr nap nhu LoRA thuong). Thieu LoRA cua phong cach da chon app bao ro cach cai. Cai model+LoRA bang Cai-Krea2-CyberRealistic-GGUF-v3.bat (DreamCoser tai tu dong free; Selfie POV, RawSnap v1 va v3 Civitai bat dang nhap thi tai tay theo huong dan). Cap nhat xong tat han Subbie mo lai.",
+ "version": "2.7.1",
+ "notes": "2.7.1: Film Studio Tao hinh o Phong cach Krea2 co 4 lua chon: Anh that candid (mac dinh, Real Skin + Candid + Selfie POV + RawSnap v1 chinh/thieu v1 dung v2), DreamCoser mong dep (DreamCoser Realism 0.9 + Real Skin 0.5), RawSnap v3 LoKr (v3 1.2 + v2 0.35), Raiden cosplay Genshin (Raiden Krea 2 1.0 + DreamCoser 0.6 + Real Skin 0.4, trigger Raiden Shogun Outfit). Thieu LoRA cua phong cach da chon app bao ro cach cai. Cai bang Cai-Krea2-CyberRealistic-GGUF-v4.bat (DreamCoser tai tu dong free; Selfie POV, RawSnap v1/v3, Raiden Civitai bat dang nhap thi tai tay). Cap nhat xong tat han Subbie mo lai.",
  "url": "subbie-update.b64"
 }
