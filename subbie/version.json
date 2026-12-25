@@ -1,5 +1,5 @@
 {
- "version": "2.6.5",
- "notes": "2.6.5: Sua Ken Burns dung im khi test: tick zoom/rung la app tu phat thu clip dang chon tu dau de thay hieu ung ngay, co nut Xem thu zoom/rung, tien do zoom tinh theo thoi gian video. Them hieu ung rung (shake) that: preset nhe/vua/manh + do manh + toc do, preview rung va xuat video rung that (phong khung du le, crop dao dong tung frame).",
+ "version": "2.6.6",
+ "notes": "2.6.6: Film Studio khoi ComfyUI gon mot hang mot nut Bat ComfyUI, duong dan/kiem tra giau vao nut banh rang Nang cao. O chon model Tao hinh hien tat ca model tai ve: checkpoints + diffusion_models/unet + extra_model_paths + thu muc model quanh ComfyUI, chia nhom, mo ta tieng Viet duoi o chon (realistic/anime/game 3D/Krea2/Wan video...). Chon diffusion thi dung workflow UNET+CLIP+VAE, model ngoai thu muc chuan tu gan vao dung cho. Ket qua Film Studio dang grid thumbnail anh/video (tu 2.6.2) - cap nhat xong tat han Subbie mo lai moi thay.",
  "url": "subbie-update.b64"
 }
