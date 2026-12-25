@@ -1,5 +1,5 @@
 {
- "version": "2.7.6",
- "notes": "2.7.6: Thu vien LoRA them 2 the moi, bam the la tao anh luon: DZX co gai nha ben cho model MOSS (trigger dzxmodel, 30 buoc CFG3 euler sgm_uniform) va Asian Thick influencer cho Krea2 (trigger asig2, 8 buoc er_sde simple). Cai bang Cai-Krea2-CyberRealistic-GGUF-v8.bat (DZX 69MB + Asian Thick 218MB tai tu dong free khong Buzz, file da co thi bo qua). Cap nhat xong tat han Subbie mo lai.",
+ "version": "2.7.7",
+ "notes": "2.7.7: Thu vien LoRA them the Gaojingxin mat to de thuong cho model MOSS (trigger gaojingxin, do manh 0.8, 25 buoc CFG3 er_sde), bam the la tao anh luon; cung cac the DZX MOSS va Asian Thick Krea2 o ban truoc. Cai bang Cai-Krea2-CyberRealistic-GGUF-v8.bat (DZX 69MB + Asian Thick 218MB tai tu dong free; Gaojingxin 142MB free nhung Civitai bat dang nhap, file .bat bao link tai tay). Cap nhat xong tat han Subbie mo lai.",
  "url": "subbie-update.b64"
 }
