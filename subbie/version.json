@@ -1,5 +1,5 @@
 {
- "version": "2.7.7",
- "notes": "2.7.7: Thu vien LoRA them the Gaojingxin mat to de thuong cho model MOSS (trigger gaojingxin, do manh 0.8, 25 buoc CFG3 er_sde), bam the la tao anh luon; cung cac the DZX MOSS va Asian Thick Krea2 o ban truoc. Cai bang Cai-Krea2-CyberRealistic-GGUF-v8.bat (DZX 69MB + Asian Thick 218MB tai tu dong free; Gaojingxin 142MB free nhung Civitai bat dang nhap, file .bat bao link tai tay). Cap nhat xong tat han Subbie mo lai.",
+ "version": "2.7.8",
+ "notes": "2.7.8: Film Studio muc Tao video them preset Thu DV camcorder - co gai hem nha dan: 6 the canh x 5 giay (buoc toc, cho meo an, phoi do, ca phe hien nha, vay tay chao, di bo cat den), bam the la nap prompt + tao luon doc 9:16 5 giay seed co dinh giu nhan vat gan giong nhau. Wan2.2 khong co tieng, ghep 6 clip + them tieng o Edit Video. Cap nhat xong tat han Subbie mo lai.",
  "url": "subbie-update.b64"
 }
