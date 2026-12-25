@@ -1,5 +1,5 @@
 {
- "version": "2.6.9",
- "notes": "2.6.9: Film Studio Tao hinh model Krea2 tu gan 4 LoRA real neu co trong models/loras: Real Skin 0.8 + Candid Amateur iPhone 0.7 + Selfie POV 1.0 + RawSnap 0.5 (uu tien RawSnap v1 la chinh, thieu v1 thi dung v2), tu them trigger Selfi3POV/cndamiph/r3alsk1n vao prompt, chong anh nhua. Gom ca nap model GGUF chuan Turbo 8 steps CFG 1. Cai model+LoRA bang Cai-Krea2-CyberRealistic-GGUF-v2.bat (Selfie POV va RawSnap v1 Civitai bat dang nhap thi tai tay theo huong dan trong file). Cap nhat xong tat han Subbie mo lai.",
+ "version": "2.7.0",
+ "notes": "2.7.0: Film Studio Tao hinh them o Phong cach Krea2: Anh that candid (mac dinh, Real Skin + Candid + Selfie POV + RawSnap v1 la chinh/thieu v1 dung v2), DreamCoser mong dep (LoRA DreamCoser Realism 0.9 + Real Skin 0.5, tu them trigger dreamcos style), RawSnap v3 LoKr (v3 1.2 + v2 0.35, LoKr nap nhu LoRA thuong). Thieu LoRA cua phong cach da chon app bao ro cach cai. Cai model+LoRA bang Cai-Krea2-CyberRealistic-GGUF-v3.bat (DreamCoser tai tu dong free; Selfie POV, RawSnap v1 va v3 Civitai bat dang nhap thi tai tay theo huong dan). Cap nhat xong tat han Subbie mo lai.",
  "url": "subbie-update.b64"
 }
