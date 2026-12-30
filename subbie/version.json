@@ -1,5 +1,5 @@
 {
- "version": "2.7.11",
- "notes": "2.7.11: Them che do toi toan app (chi tong xanh matcha dam, bo hong dau trong che do toi) - nut Sang/Toi o thanh tren, nho lua chon, chua chon thi theo he thong. Gom ca 2.7.10: muc Mau canh chung (DV camcorder la 1 mau, mac dinh thu gon) + nut Tao anh luon tu prompt nay / Tao anh dau tren the canh: ve anh dau doc 9:16 bang model anh dang chon roi tu gan lam Anh dau cho video. Cap nhat xong tat han Subbie mo lai.",
+ "version": "2.7.12",
+ "notes": "2.7.12: tab Sub them nhom 'Ghi vao CapCut' - ghi phu de thang vao du an CapCut PC kem 14 font tieng Viet, 6 mau chu, 7 hieu ung dong (nay bat, hien dan, tung chu...), chon co chu + vi tri, xem truoc truc tiep. Dong du an trong CapCut truoc khi ghi, ghi xong mo lai la thay track chu Subbie. Cap nhat xong tat han Subbie mo lai.",
  "url": "subbie-update.b64"
 }
