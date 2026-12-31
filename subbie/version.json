@@ -1,5 +1,5 @@
 {
- "version": "2.7.12",
- "notes": "2.7.12: tab Sub them nhom 'Ghi vao CapCut' - ghi phu de thang vao du an CapCut PC kem 14 font tieng Viet, 6 mau chu, 7 hieu ung dong (nay bat, hien dan, tung chu...), chon co chu + vi tri, xem truoc truc tiep. Dong du an trong CapCut truoc khi ghi, ghi xong mo lai la thay track chu Subbie. Cap nhat xong tat han Subbie mo lai.",
+ "version": "2.7.13",
+ "notes": "2.7.13: them 23 font chu Lam Nghe Edit vao panel Ghi vao CapCut (15 font du dau tieng Viet, 8 font thieu dau ghi ro ngay ten) + 13 tieng SFX ASMR (whoosh, buoc chan, mua, song bien, chim rung...) o muc Nhac trong Edit Video, bam la gan lam nhac nen. SFX da nen nhe cho khoi nang may. Cap nhat xong tat han Subbie mo lai.",
  "url": "subbie-update.b64"
 }
