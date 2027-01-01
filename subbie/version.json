@@ -1,5 +1,5 @@
 {
- "version": "2.7.14",
- "notes": "2.7.14: them tab Affiliate (clone Affiliate Studio) tao video ban hang tu 1-5 anh san pham + ten + yeu cau kich ban + kieu quay, ty le 9:16, chay bang apimuse (muse2api) cua minh thay vi ton xu. Mo tab Affiliate, vao Cai dat nang cao dien Base URL + API key apimuse, bam Luu apimuse roi Kiem tra ket noi thay dau tich xanh la tao duoc. Cap nhat xong tat han Subbie mo lai.",
+ "version": "2.7.15",
+ "notes": "2.7.15: DAI TU giao dien mau 05 Danh sach matcha dau - trang chu Hôm nay lam gi, 01 Long tieng / 02 Auto Sub / 03 Cat ghep / 04 Sang Tao / 05 Affiliate, dan link/chon file 1 lan dung chung, chuot tim bong hoa. Sang Tao be nguyen BFS Tool (Chi BFS/Doi pose/Xoay 360/NSFW/Video/Swap, the model/LoRA, thu vien) chay ComfyUI that + giu Tao hinh/video Film Studio cu. Long tieng bo Trich/Dich (sang Auto Sub), giong 1 hang so xuong + nghe thu, thu vien cuon rieng, tai SRT. Auto Sub video dinh co dinh, ghi CapCut giu nguyen. Cat ghep timeline muot hon (keo trim/playhead/zoom). Affiliate apimuse giu nguyen o muc 05. Cap nhat xong tat han Subbie mo lai.",
  "url": "subbie-update.b64"
 }
