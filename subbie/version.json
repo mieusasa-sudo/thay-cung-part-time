@@ -1,5 +1,5 @@
 {
- "version": "2.7.13",
- "notes": "2.7.13: them 23 font chu Lam Nghe Edit vao panel Ghi vao CapCut (15 font du dau tieng Viet, 8 font thieu dau ghi ro ngay ten) + 13 tieng SFX ASMR (whoosh, buoc chan, mua, song bien, chim rung...) o muc Nhac trong Edit Video, bam la gan lam nhac nen. SFX da nen nhe cho khoi nang may. Cap nhat xong tat han Subbie mo lai.",
+ "version": "2.7.14",
+ "notes": "2.7.14: them tab Affiliate (clone Affiliate Studio) tao video ban hang tu 1-5 anh san pham + ten + yeu cau kich ban + kieu quay, ty le 9:16, chay bang apimuse (muse2api) cua minh thay vi ton xu. Mo tab Affiliate, vao Cai dat nang cao dien Base URL + API key apimuse, bam Luu apimuse roi Kiem tra ket noi thay dau tich xanh la tao duoc. Cap nhat xong tat han Subbie mo lai.",
  "url": "subbie-update.b64"
 }
